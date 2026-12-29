@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gaveta</title>
+<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem linha do tempo por dia, calendário, busca, gavetas de Casa, Carro, Trabalho, Contatos, Notas e Transfer, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#232524">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<style>
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+::placeholder{color:var(--sec);opacity:1}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sec{color:var(--sec);font-size:14px}.amb{color:var(--ambar);font-weight:600}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;background:var(--sel);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--ambar);color:var(--bg)}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;flex:none}
+.linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{height:100vh;height:100dvh;max-width:680px;margin:auto;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+#topo{display:flex;align-items:center;gap:8px;min-height:46px}
+#topo h1{flex:1;font-size:28px;font-weight:700;letter-spacing:-.03em}
+#topo .ico{background:var(--painel);border-radius:22px}
+#topo #voltar{background:none;margin-left:-8px}
+#busca{flex:1;height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--painel)}
+#tiles,.gavs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tiles button,.gavs button{height:72px;padding:11px 12px;border-radius:16px;background:var(--painel);font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
+#tiles .c,.gavs .c{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ambar)}
+#lado,#direita{display:none}
+#meio{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+#vista{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent;display:flex;flex-direction:column;gap:10px}
+#vista.painel{background:var(--painel);border-radius:20px;padding:14px 16px;gap:20px}
+#vista>*{flex:none}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cab h2{font-size:18px}
+.seg{display:flex;padding:3px;border-radius:13px;background:var(--bg)}
+.seg button{height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px}
+.seg [aria-pressed=true]{background:var(--sel)}
+.dia{display:flex;gap:14px}
+.dia>div:first-child{width:56px;flex:none}
+.num{font-size:38px;line-height:.95;font-weight:700;letter-spacing:-.05em}
+.dia .regs{flex:1;display:flex;flex-direction:column;gap:14px}
+.reg{width:100%;display:flex;gap:12px;align-items:flex-start;border-radius:8px}
+.reg>span{flex:1}.reg b{display:block;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.reg .sec{display:block;margin-top:3px;overflow-wrap:anywhere}
+.mini{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+.card{background:var(--painel);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.card .abre{flex:1}.card b{display:block;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.card .corpo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin-top:4px;color:var(--sec);font-size:15px;overflow-wrap:anywhere}
+.card.col{flex-direction:column;align-items:stretch}
+.card.todo{padding:8px 16px 8px 6px;gap:4px}
+.bola{width:24px;height:24px;border:2px solid var(--ambar);border-radius:12px}
+.tit{font-size:16px;font-weight:600;margin:10px 4px 0}
+.lemb{background:var(--sel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.lemb .btn{background:var(--campo)}.lemb .btn.p{background:var(--ambar)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.cal>span{font-size:13px;color:var(--sec);padding-bottom:6px}
+.cal button{height:44px;border-radius:12px;font-weight:600;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cal i{width:5px;height:5px;border-radius:3px}
+.cal .tem i{background:var(--ambar)}.cal .hoje{background:var(--sel)}
+.cal [aria-pressed=true]{background:var(--ambar);color:var(--bg)}.cal [aria-pressed=true].tem i{background:var(--bg)}
+#compor{background:var(--campo);border-radius:18px;padding:6px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+#rascunho{flex:1 1 150px;min-height:46px;max-height:140px;padding:11px 8px 11px 12px;border:0;background:none;resize:none;outline:0;font-size:17px;line-height:24px}
+#compor:focus-within{box-shadow:0 0 0 2px #6A706C}
+#pend{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 0}
+.chip{display:flex;align-items:center;gap:4px;background:var(--sel);border-radius:10px;padding-left:10px;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#aviso{background:var(--campo);border-radius:14px;padding:12px 14px;font-size:15px}
+#toast{position:fixed;left:50%;top:72px;width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+#toast button{min-height:44px;padding:0 12px;text-decoration:underline}
+#solte{position:fixed;inset:12px;border:3px dashed var(--ambar);border-radius:22px;background:#232524e6;display:grid;place-items:center;font-size:24px;font-weight:700;z-index:20;pointer-events:none}
+dialog{border:0;color:var(--ink);background:var(--painel);padding:0;width:min(620px,100vw);max-width:100vw}
+dialog::backdrop{background:#161817b8}
+#editor[open]{display:flex;flex-direction:column;height:min(760px,90dvh);border-radius:22px}
+#editor .barra{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#editor .barra .sec{flex:1}
+#eCorpo{flex:1;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:12px}
+#eCorpo>*{flex:none}
+#eText,#eBody{width:100%;border:0;background:none;resize:none;outline:0;padding:0}
+#eText{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;field-sizing:content}
+#eBody{flex:1 0 150px;font-size:17px;line-height:1.6;field-sizing:content;min-height:150px}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sec);flex:1 1 150px}
+.campo input,.campo select{height:46px;border:0;border-radius:12px;background:var(--campo);color:var(--ink);padding:0 12px;font-size:16px;width:100%}
+.anexo{background:var(--campo);border-radius:14px;overflow:hidden}
+.anexo img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--bg)}
+.anexo div{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px}.anexo span{flex:1;overflow-wrap:anywhere;font-size:15px}
+#eLinks a{color:var(--ambar);display:block;padding:10px 0;overflow-wrap:anywhere}
+#opcoes{border-radius:22px;width:min(440px,calc(100vw - 32px));padding:20px}
+#opcoes[open]{display:flex;flex-direction:column;gap:12px}
+#chegou{border-radius:22px;width:min(480px,calc(100vw - 32px));padding:18px;max-height:92dvh;overflow-y:auto}
+#chegou[open]{display:flex;flex-direction:column;gap:14px}
+#chegou:focus{outline:0}
+#cArqs{display:flex;gap:8px;overflow-x:auto}
+#cArqs img{height:120px;max-width:100%;border-radius:14px;object-fit:cover;flex:none}
+#cArqs span{background:var(--campo);border-radius:12px;padding:10px 14px;font-size:15px;overflow-wrap:anywhere}
+#cTexto{width:100%;min-height:52px;max-height:30dvh;border:0;border-radius:14px;background:var(--campo);padding:13px 14px;font-size:16px;resize:none;field-sizing:content}
+.gavs button{background:var(--sel)}
+.chave{width:100%;min-height:50px;padding:0 14px;border-radius:14px;background:var(--sel);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.chave i{width:40px;height:22px;padding:3px;border-radius:11px;background:#5A605C;display:flex}
+.chave i::after{content:"";width:16px;height:16px;border-radius:8px;background:var(--ink)}
+.chave[aria-pressed=true] i{background:#9A7327;justify-content:flex-end}
+@media(max-width:700px){#chegou{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:26px}#editor[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0}}
+@media(max-width:999px){#botoes[data-t=log]{flex:1 1 220px}#botoes[data-t=log] .btn{flex:1}}
+@media(max-width:999px) and (max-height:520px){#tiles{display:none}}
+@media(min-width:1000px){
+#app{max-width:1500px;padding:24px;display:grid;grid-template-columns:200px minmax(0,1fr) 316px;grid-template-rows:auto minmax(0,1fr);gap:16px 20px}
+#lado{display:flex;flex-direction:column;gap:6px;grid-row:1/3;overflow-y:auto}
+#lado h1{margin:4px 12px 14px;font-size:30px;letter-spacing:-.03em}
+#lado nav{display:contents}
+#lado nav button{height:50px;flex:none;padding:0 14px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+#lado nav button[aria-current]{background:var(--campo)}
+#lado nav span{flex:1}#lado nav em{font-style:normal;font-size:13px;color:var(--ambar)}
+#lado .chave{background:var(--painel);font-size:15px;margin-top:auto;flex:none}
+#lado .btn{background:none;color:var(--sec);flex:none}
+#topo{grid-column:2;grid-row:1}#topo h1{font-size:24px}#busca{flex:0 1 280px}
+#voltar,#lupa,#menu,#tiles{display:none!important}
+#meio{grid-column:2;grid-row:2}#compor{order:-1}
+#vista.painel{border-radius:22px;padding:22px 26px}
+#direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto}
+#calPC{background:var(--painel);border-radius:22px;padding:14px;flex:none}
+#transPC{flex:1 0 auto;padding:18px;border:2px dashed #6A706C;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+#transPC .card{padding:10px 8px 10px 14px}#transPC .card b{font-size:15px}
+.dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
+#toast{top:auto;bottom:28px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="lado"><h1>Gaveta</h1><nav id="nav" aria-label="Gavetas"></nav>
+    <button class="chave" data-a="modo"><span>Modo trabalho</span><i></i></button>
+    <button class="btn" data-a="opcoes">Backup e opções</button></aside>
+  <header id="topo">
+    <button id="voltar" class="ico" data-a="voltar" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="titulo">Gaveta</h1>
+    <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
+    <button id="lupa" class="ico" data-a="lupa" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24"><path id="lupaP" d="M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4"/></svg></button>
+    <button id="menu" class="ico" data-a="opcoes" aria-label="Backup e opções"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
+  </header>
+  <main id="meio">
+    <div id="aviso" role="alert" hidden></div>
+    <div id="tiles"></div>
+    <section id="vista" aria-live="off"></section>
+    <form id="compor">
+      <div id="pend" hidden></div>
+      <textarea id="rascunho" rows="1" aria-label="Escrever"></textarea>
+      <button type="button" class="ico" data-a="clipe" aria-label="Anexar foto ou arquivo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a1.800 1.800 0 0 1-2.500-2.500L14.500 7.500"/></svg></button>
+      <span id="botoes" class="linha"></span>
+    </form>
+  </main>
+  <aside id="direita"><div id="calPC"></div><div id="transPC"></div></aside>
+</div>
+<input id="arquivos" type="file" multiple hidden><input id="restaura" type="file" accept=".json,application/json" hidden>
+<div id="solte" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="editor" aria-label="Editar">
+  <div class="barra"><button class="ico" data-a="fechar" aria-label="Fechar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="eSalvo" class="sec"></span><button class="btn" data-a="copiar">Copiar</button><button class="btn" data-a="apagar">Apagar</button></div>
+  <div id="eCorpo">
+    <textarea id="eText" rows="1" aria-label="Título" placeholder="Título"></textarea>
+    <label class="campo" id="eFoneL">Telefone<input id="eFone" type="tel" autocomplete="off"></label>
+    <textarea id="eBody" aria-label="Texto" placeholder="Escreva aqui"></textarea>
+    <div id="eLinks"></div><div id="eAnexos" style="display:grid;gap:10px"></div>
+    <div class="linha"><button class="btn" data-a="clipeE">Anexar</button><button class="btn" id="eFeito" data-a="feitoE"></button><button class="btn p" id="eGuardar" data-a="guardarE">Guardar de vez</button></div>
+    <div class="linha">
+      <label class="campo">Gaveta<select id="eGav"></select></label>
+      <label class="campo">Dia<input id="eDia" type="date"></label>
+      <label class="campo" id="eLembL">Lembrar em<input id="eLemb" type="date"></label>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="chegou" aria-label="Guardar na Gaveta">
+  <div class="cab"><h2>Guardar na Gaveta</h2><button class="ico" data-a="cSair" aria-label="Não guardar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="cArqs"></div>
+  <textarea id="cTexto" rows="2" aria-label="Texto" placeholder="Escreva algo, se quiser"></textarea>
+  <div id="cOnde"></div>
+</dialog>
+
+<dialog id="opcoes" aria-label="Backup e opções">
+  <div class="cab"><h2>Backup e opções</h2><button class="ico" data-a="fechaOp" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button class="chave" data-a="modo"><span>Modo trabalho</span><i></i></button>
+  <p class="sec">Mostra só Trabalho e Transfer. Nesta versão ele só esconde o resto: os dados continuam neste navegador.</p>
+  <button class="btn p" data-a="instalar" id="instalar" hidden>Instalar na tela inicial</button>
+  <button class="btn p" data-a="backup">Baixar backup</button>
+  <button class="btn" data-a="restaurar">Restaurar backup</button>
+  <p class="sec">Restaurar junta com o que já existe. Se um item estiver nos dois, fica o mais recente.</p>
+  <button class="btn" data-a="limpar" id="limpar">Apagar tudo deste aparelho</button>
+  <p class="sec" id="conta"></p>
+</dialog>
+
+<script>
+{
+/* ---------- Básico ---------- */
+const VERSAO = 'alpha 0.3'; // aparece nas opções e no nome do backup
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hoje = () => iso(new Date());
+const data = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const porExtenso = s => { if (s === hoje()) return 'hoje'; const d = data(s); return d.getDate() + ' de ' + MES[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()); };
+const somaMeses = n => { const d = new Date(), dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+const somaDias = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const tam = b => b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const SEMANA_MS = 7 * 864e5, MAX = 25 * 1048576;
+
+const ICO = {
+  Tudo: 'M4 6h16M4 12h16M4 18h10', Casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  Carro: 'M5.5 17H3v-4l3-1 2-5h8l2 5 3 1v4h-2.5M14.5 17h-5M6 12h12M5.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  Trabalho: 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 7V4h6v3M3 13h18',
+  Contatos: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-5 4-7 8-7s8 2 8 7', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
+  Transfer: 'M4 8h15l-4-4M20 16H5l4 4'
+};
+const GAV = ['Casa','Carro','Trabalho','Contatos','Notas','Transfer'];
+const svg = n => `<svg width="23" height="23" viewBox="0 0 24 24" style="color:var(--ambar);stroke-width:1.8" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
+const ehLog = d => d === 'Casa' || d === 'Carro';
+
+/* ---------- Banco (IndexedDB; se o navegador bloquear, fica só na memória) ---------- */
+let banco = null;
+const mem = new Map();
+const abrir = () => new Promise((ok, erro) => {
+  const r = indexedDB.open('gaveta', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('itens', { keyPath: 'id' }); r.result.createObjectStore('arquivos', { keyPath: 'id' }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); r.onblocked = () => erro(new Error('bloqueado'));
+});
+const mexer = (modo, f) => new Promise((ok, erro) => {
+  const t = banco.transaction(['itens', 'arquivos'], modo); let r;
+  t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => erro(t.error);
+  r = f(t.objectStore('itens'), t.objectStore('arquivos'));
+});
+const canal = 'BroadcastChannel' in self ? new BroadcastChannel('gaveta') : null;
+const falhou = e => { console.error(e); aviso('Não consegui salvar a última mudança. O espaço do navegador pode ter acabado. Baixe um backup agora.'); };
+async function gravar(itens, arqs = []) {
+  arqs.forEach(a => mem.set(a.id, a));
+  if (!banco) return true;
+  try { await mexer('readwrite', (i, a) => { itens.forEach(x => i.put(x)); arqs.forEach(x => a.put(x)); }); canal?.postMessage(1); arqs.forEach(a => mem.delete(a.id)); return true; }
+  catch (e) { falhou(e); return false; }
+}
+async function remover(ids, arqs) {
+  arqs.forEach(i => mem.delete(i));
+  if (!banco) return;
+  try { await mexer('readwrite', (i, a) => { ids.forEach(x => i.delete(x)); arqs.forEach(x => a.delete(x)); }); canal?.postMessage(1); } catch (e) { falhou(e); }
+}
+const arquivo = async id => mem.get(id) || (banco ? await mexer('readonly', (i, a) => a.get(id)) : null);
+
+/* ---------- Cópias imediatas: o que está sendo digitado, antes de ir para o banco ---------- */
+const guardaLocal = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+const leLocal = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+
+/* ---------- Estado ---------- */
+let itens = [], at = 'Tudo', cal = false, dia = '', q = '', buscando = false, limite = 60;
+let mes = hoje().slice(0, 7), pend = [], aberto = null, perguntando = '', trabalho = false, destino = 'compor', dl = null;
+try { trabalho = localStorage.getItem('gaveta-trabalho') === '1'; } catch {}
+const pc = matchMedia('(min-width:1000px)');
+const visiveis = () => trabalho ? ['Trabalho', 'Transfer'] : GAV;
+const seus = () => itens.filter(i => visiveis().includes(i.d));
+const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
+let tempoToast;
+function toast(t, acao, f) {
+  const el = $('toast'); (document.querySelector('dialog[open]') || document.body).append(el); el.innerHTML = `<span>${esc(t)}</span>` + (acao ? `<button>${esc(acao)}</button>` : '');
+  el.hidden = false; if (acao) el.lastChild.onclick = () => { el.hidden = true; f(); };
+  clearTimeout(tempoToast); tempoToast = setTimeout(() => el.hidden = true, acao ? 8000 : 3000);
+}
+
+/* ---------- Itens ---------- */
+const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
+const nome = i => i.text || i.body.split('\n')[0] || i.files[0]?.name || 'Sem título';
+function salvar(i, desenha = true) { i.updated = Date.now(); if (!itens.includes(i)) itens.push(i); const p = gravar([i]); if (desenha) desenhar(); return p; }
+async function apagar(i) {
+  const arqs = (await Promise.all(i.files.map(f => arquivo(f.id)))).filter(Boolean);
+  itens = itens.filter(x => x !== i); await remover([i.id], i.files.map(f => f.id)); desenhar();
+  toast('Apagado', 'Desfazer', async () => { itens.push(i); await gravar([i], arqs); desenhar(); });
+}
+function limparVencidos() {
+  const v = itens.filter(i => i.d === 'Transfer' && i.exp && i.exp < Date.now() && i !== aberto);
+  if (v.length) { itens = itens.filter(i => !v.includes(i)); remover(v.map(i => i.id), v.flatMap(i => i.files.map(f => f.id))); }
+}
+function separaContato(t) {
+  const m = t.match(/\+?\(?\d[\d\s().-]{6,}\d/); if (!m) return null;
+  const limpa = s => s.replace(/^[\s,;:-]+|[\s,;:-]+$/g, '');
+  const antes = limpa(t.slice(0, m.index)), depois = limpa(t.slice(m.index + m[0].length));
+  return { text: antes || depois, phone: m[0].trim(), body: antes ? depois : '' };
+}
+function criar(d, t, arqs, todo) {
+  const [l1, ...resto] = t.trim().split('\n');
+  let x = { text: l1.trim(), body: resto.join('\n').trim(), todo: ehLog(d) && todo };
+  if (d === 'Contatos') x = { ...x, ...separaContato(t.trim()) };
+  const i = novo(d, x); i.files = arqs.map(({ id, name, type, size }) => ({ id, name, type, size }));
+  const gravou = gravar([i], arqs); // antes de desenhar, para a miniatura já achar a foto
+  itens.push(i); dia = ''; if (at === 'Tudo') cal = false; desenhar(); $('vista').scrollTop = 0;
+  return gravou.then(ok => { if (ok) toast('Guardado em ' + d); return ok; });
+}
+function guardar(todo) {
+  const t = $('rascunho').value.trim(); if (!t && !pend.length) { $('rascunho').focus(); return; }
+  const arqs = pend; $('rascunho').value = ''; pend = []; altura(); desenhaPend(); guardaLocal('gaveta-rascunho', '');
+  criar(at === 'Tudo' ? (trabalho ? 'Trabalho' : 'Notas') : at, t, arqs, todo);
+}
+function concluir(i) { i.todo = false; i.date = hoje(); i.remind = ''; perguntando = i.id; at = i.d; dia = ''; limpaBusca(); irHash(); salvar(i); }
+function deVez(i) { i.d = trabalho ? 'Trabalho' : 'Notas'; i.exp = 0; i.date = hoje(); salvar(i); toast('Guardado em ' + i.d); }
+const preparar = lista => {
+  const grandes = [...lista].filter(f => f.size > MAX);
+  if (grandes.length) toast('Arquivo acima de 25 MB não entra: ' + grandes[0].name);
+  return [...lista].filter(f => f.size <= MAX).map(f => ({ id: uid(), name: f.name || 'arquivo', type: f.type, size: f.size, blob: f }));
+};
+async function receber(lista, onde) {
+  const a = preparar(lista); if (!a.length) return;
+  if (onde === 'editor' && aberto) { aberto.files.push(...a.map(({ id, name, type, size }) => ({ id, name, type, size }))); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
+  else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [{ id: f.id, name: f.name, type: f.type, size: f.size }] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
+  else { pend.push(...a); desenhaPend(); $('rascunho').focus(); }
+}
+
+/* ---------- Imagens: carrega do banco e guarda o endereço ---------- */
+const urls = new Map();
+async function carregaImgs(raiz) {
+  for (const im of raiz.querySelectorAll('img[data-f]:not([src])')) {
+    const id = im.dataset.f;
+    if (!urls.has(id)) { const a = await arquivo(id).catch(() => null); if (!a) continue; urls.set(id, URL.createObjectURL(a.blob)); }
+    im.src = urls.get(id);
+  }
+}
+const ehImg = f => /^image\/(png|jpe?g|gif|webp|bmp|avif)$/.test(f.type);
+const mini = i => { const f = i.files.find(ehImg); return f ? `<img class="mini" data-f="${esc(f.id)}" alt="">` : ''; };
+
+/* ---------- Desenho das telas ---------- */
+const resumo = i => [at === 'Tudo' || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? i.body.split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', i.remind ? 'lembrar em ' + porExtenso(i.remind) : ''].filter(Boolean).join(', ');
+const reg = i => { const s = resumo(i); return `<button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc(s)}${i.todo ? (s ? ', ' : '') + '<span class="amb">a fazer</span>' : ''}</span></span>${mini(i)}</button>`; };
+function grupos(pares) {
+  const g = new Map(); pares.forEach(([d, i]) => { if (!g.has(d)) g.set(d, []); g.get(d).push(i); });
+  const agora = hoje();
+  return [...g].map(([d, l]) => { const x = data(d); return `<div class="dia"><div><div class="num"${d === agora ? ' style="color:var(--ambar)"' : ''}>${x.getDate()}</div><div class="sec">${d === agora ? 'hoje' : d.slice(0, 7) === agora.slice(0, 7) ? SEM[x.getDay()] : MES[x.getMonth()].slice(0, 3) + (x.getFullYear() === new Date().getFullYear() ? '' : ' ' + x.getFullYear())}</div></div><div class="regs">${l.map(reg).join('')}</div></div>`; }).join('');
+}
+const base = () => seus().filter(i => i.d !== 'Transfer');
+const datas = i => i.remind && i.remind !== i.date ? [i.date, i.remind] : [i.date];
+const mais = n => n > limite ? '<button class="btn" data-a="mais">Mostrar mais</button>' : '';
+const vazio = t => `<p class="sec" style="font-size:16px;padding:8px 4px">${t}</p>`;
+function calendario() {
+  const [a, m] = mes.split('-').map(Number), ini = new Date(a, m - 1, 1).getDay(), n = new Date(a, m, 0).getDate();
+  const tem = new Set(base().filter(i => at === 'Tudo' || at === 'Transfer' || i.d === at).flatMap(datas));
+  let h = `<div class="cab"><button class="ico" data-a="mesAntes" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="mesHoje" style="min-height:44px;font-size:17px;font-weight:700">${cap(MES[m - 1])}${a === new Date().getFullYear() ? '' : ' de ' + a}</button><button class="ico" data-a="mesDepois" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal">` + ['D','S','T','Q','Q','S','S'].map(l => `<span aria-hidden="true">${l}</span>`).join('') + '<div></div>'.repeat(ini);
+  for (let k = 1; k <= n; k++) { const d = mes + '-' + pad(k); h += `<button data-a="dia" data-d="${d}" class="${tem.has(d) ? 'tem ' : ''}${d === hoje() ? 'hoje' : ''}" aria-pressed="${d === dia}" aria-label="${k} de ${MES[m - 1]}${tem.has(d) ? ', com itens' : ''}">${k}<i></i></button>`; }
+  return h + '</div>';
+}
+function lembretes(f = () => true) {
+  return base().filter(i => i.remind && i.remind <= hoje() && f(i)).sort((a, b) => a.remind < b.remind ? -1 : 1).map(i => `<div class="lemb"><button data-a="abrir" data-id="${esc(i.id)}"><span class="amb" style="font-size:14px">Lembrete de ${porExtenso(i.remind)}, ${i.d}</span><b style="display:block;font-size:17px;overflow-wrap:anywhere">${esc(nome(i))}</b></button><div class="linha"><button class="btn p" data-a="${i.todo ? 'feito' : 'deNovo'}" data-id="${esc(i.id)}">${i.todo ? 'Feito' : 'Fiz de novo'}</button><button class="btn" data-a="adiar" data-id="${esc(i.id)}">Adiar 7 dias</button>${i.todo ? '' : `<button class="btn" data-a="dispensar" data-id="${esc(i.id)}">Dispensar</button>`}</div></div>`).join('');
+}
+const recentes = (a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.created - a.created;
+function linhaTempo() {
+  const agora = hoje(), comCal = cal && !pc.matches;
+  const cab = pc.matches ? '' : `<div class="cab"><h2>${comCal ? 'Calendário' : 'Linha do tempo'}</h2><div class="seg"><button data-a="lista" aria-pressed="${!cal}">Lista</button><button data-a="cal" aria-pressed="${cal}">Calendário</button></div></div>`;
+  if (comCal && !dia) {
+    const de = mes === agora.slice(0, 7) ? agora : mes + '-01';
+    const p = base().flatMap(i => datas(i).map(d => [d, i])).filter(([d]) => d.slice(0, 7) === mes && d >= de).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    return cab + `<div>${calendario()}</div>` + (grupos(p) || vazio('Nada neste mês daqui para a frente.'));
+  }
+  if (dia) return cab + (comCal ? `<div>${calendario()}</div>` : '') + doDia(base());
+  const l = base().filter(i => i.date <= agora).sort(recentes);
+  return cab + lembretes() + (grupos(l.slice(0, limite).map(i => [i.date, i])) || vazio('Ainda não tem nada aqui. Escreva algo, cole um link ou anexe uma foto e guarde.')) + mais(l.length);
+}
+const doDia = l => grupos(l.filter(i => datas(i).includes(dia)).map(i => [dia, i])) || vazio('Nada em ' + porExtenso(dia) + '.');
+function cartaoTransfer(i) {
+  const n = Math.max(1, Math.ceil((i.exp - Date.now()) / 864e5));
+  return `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b><span class="sec">${i.files.length ? tam(i.files.reduce((s, f) => s + f.size, 0)) + ', ' : ''}some em ${n} ${n > 1 ? 'dias' : 'dia'}</span></button><button class="btn" data-a="deVez" data-id="${esc(i.id)}">Guardar</button></div>`;
+}
+const transfers = () => itens.filter(i => i.d === 'Transfer').sort((a, b) => b.created - a.created);
+const AVISO_T = 'Ensaio: some em 7 dias, mas ainda não passa de um aparelho para o outro.';
+function gaveta() {
+  const l = itens.filter(i => i.d === at);
+  if (at === 'Transfer') return vazio(AVISO_T) + transfers().map(cartaoTransfer).join('');
+  if (dia) return doDia(l);
+  if (ehLog(at)) {
+    const fazer = l.filter(i => i.todo).sort((a, b) => (a.remind || '9') < (b.remind || '9') ? -1 : (a.remind || '9') > (b.remind || '9') ? 1 : b.created - a.created), ok = l.filter(i => !i.todo).sort(recentes);
+    return lembretes(i => i.d === at && !i.todo) + '<h2 class="tit amb">A fazer</h2>' + (fazer.map(i => `<div class="card todo"><button class="ico" data-a="feito" data-id="${esc(i.id)}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec">${i.remind ? `<span class="${i.remind <= hoje() ? 'amb' : ''}">Lembrar em ${porExtenso(i.remind)}</span>` : 'Desde ' + porExtenso(i.date)}</span></button>${mini(i)}</div>`).join('') || vazio('Tudo em dia.'))
+      + '<h2 class="tit" style="color:var(--sec)">Feito</h2>' + (ok.slice(0, limite).map(i => `<div class="card col"><button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc([cap(porExtenso(i.date)), i.remind ? 'lembrar em ' + porExtenso(i.remind) : ''].filter(Boolean).join(', '))}</span></span>${mini(i)}</button>${perguntando === i.id ? `<div class="linha"><b style="width:100%;font-size:15px">Lembrar de novo?</b><button class="btn p" data-a="em" data-n="6" data-id="${esc(i.id)}">Em 6 meses</button><button class="btn p" data-a="em" data-n="12" data-id="${esc(i.id)}">Em 1 ano</button><button class="btn" data-a="em" data-n="0" data-id="${esc(i.id)}">Não</button></div>` : ''}</div>`).join('') || vazio('Nada feito ainda.')) + mais(ok.length);
+  }
+  if (at === 'Contatos') return l.sort((a, b) => nome(a).localeCompare(nome(b), 'pt')).map(i => `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b>${i.phone ? `<span style="display:block">${esc(i.phone)}</span>` : ''}${i.body ? `<span class="corpo">${esc(i.body)}</span>` : ''}</button>${i.phone ? (pc.matches ? `<button class="btn" data-a="copiaFone" data-id="${esc(i.id)}">Copiar</button>` : `<a class="btn amb" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">Ligar</a>`) : ''}</div>`).join('') || vazio('Nenhum contato. Digite tudo numa linha, como: Zé eletricista 67 90000-0000 veio rápido');
+  return l.sort((a, b) => b.updated - a.updated).slice(0, limite).map(i => `<button class="card" data-a="abrir" data-id="${esc(i.id)}"><span class="abre"><b>${esc(nome(i))}</b>${i.body && i.text ? `<span class="corpo">${esc(i.body)}</span>` : ''}${i.files.length ? `<span class="sec">${i.files.length > 1 ? i.files.length + ' anexos' : 'Um anexo'}</span>` : ''}</span>${mini(i)}</button>`).join('') + mais(l.length) || vazio('Nenhuma nota aqui.');
+}
+function achados() {
+  const p = norm(q).split(/\s+/).filter(Boolean), so = s => s.replace(/\D/g, '');
+  const l = seus().filter(i => at === 'Tudo' || i.d === at).filter(i => { const t = norm([i.text, i.body, i.phone, so(i.phone), i.d, ...i.files.map(f => f.name)].join(' ')); return p.every(x => t.includes(x)); }).sort(recentes);
+  return grupos(l.slice(0, limite).map(i => [i.date, i])) + mais(l.length) || vazio('Não achei nada com “' + esc(q) + '”.');
+}
+function desenhar() {
+  if (at !== 'Tudo' && !visiveis().includes(at)) at = 'Tudo';
+  const home = at === 'Tudo', L = pc.matches, nota = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
+  $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : home ? (L ? 'Tudo' : 'Gaveta') : at;
+  $('voltar').hidden = home; $('lupa').hidden = false;
+  $('titulo').hidden = !L && buscando; $('busca').hidden = !L && !buscando;
+  $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + at; $('busca').ariaLabel = $('busca').placeholder;
+  $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
+  $('tiles').hidden = !home || buscando;
+  $('tiles').innerHTML = visiveis().map(d => `<button data-a="ir" data-g="${d}"><span class="c">${svg(d)}<span>${nota(d)}</span></span><span>${d}</span></button>`).join('');
+  $('nav').innerHTML = ['Tudo', ...visiveis()].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${d}</span><em>${nota(d)}</em></button>`).join('');
+  document.querySelectorAll('.chave').forEach(b => b.setAttribute('aria-pressed', trabalho));
+  const v = $('vista'); v.className = home || q || dia ? 'painel' : ''; v.innerHTML = q ? achados() : home ? linhaTempo() : gaveta(); carregaImgs(v);
+  if (L) {
+    $('calPC').innerHTML = calendario();
+    $('transPC').innerHTML = `<h2 style="font-size:18px">Transfer</h2><p class="sec">Solte arquivos aqui. ${AVISO_T}</p>` + transfers().slice(0, 6).map(cartaoTransfer).join('');
+  }
+  const r = $('rascunho'); r.placeholder = home ? (L ? 'Escreva ou cole com Ctrl+V' : 'Jogue algo aqui') : ehLog(at) ? 'O que foi ou precisa ser feito?' : at === 'Contatos' ? 'Nome e telefone' : at === 'Transfer' ? 'Texto, link ou arquivo' : 'Nova nota';
+  const bs = ehLog(at) ? 'log' : 'um';
+  if ($('botoes').dataset.t !== bs) { $('botoes').dataset.t = bs; $('botoes').innerHTML = bs === 'log' ? '<button type="button" class="btn p" data-a="aFazer">A fazer</button><button type="button" class="btn" data-a="jaFiz" style="background:#565C58">Já fiz</button>' : '<button type="submit" class="btn p" style="min-height:46px">Guardar</button>'; }
+}
+function desenhaPend() { $('pend').hidden = !pend.length; $('pend').innerHTML = pend.map(f => `<span class="chip">${esc(f.name)}<button type="button" class="ico" data-a="tiraPend" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></span>`).join(''); }
+function altura() { const r = $('rascunho'); r.style.height = 'auto'; r.style.height = Math.min(140, Math.max(46, r.scrollHeight)) + 'px'; }
+function limpaBusca() { q = ''; buscando = false; $('busca').value = ''; }
+
+/* ---------- Navegação (o botão voltar do celular funciona pelo #) ---------- */
+// Fechar uma nota desfaz o passo '#aberto' do histórico; enquanto isso não termina, 'voltando' segura as outras trocas
+let voltando = 0;
+const chegou = () => { clearTimeout(voltando); voltando = 0; irHash(); };
+function saiDaNota() { if (voltando) return; if (location.hash !== '#aberto') return irHash(); voltando = setTimeout(chegou, 400); try { history.back(); } catch { chegou(); } }
+const irHash = () => { if (voltando) return; try { const h = '#' + (aberto ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
+function ir(d) { at = d; dia = ''; limite = 60; if (d !== 'Transfer' || pc.matches) perguntando = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; }
+addEventListener('hashchange', () => {
+  if (voltando) return chegou();
+  const h = location.hash.slice(1) || 'tudo'; if (h === 'aberto') return;
+  if (aberto) fechar(false);
+  const g = ['Tudo', ...visiveis()].find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
+});
+
+/* ---------- Editor ---------- */
+let espera;
+function abrirItem(i) {
+  aberto = i; $('eText').value = i.text; $('eBody').value = i.body; $('eFone').value = i.phone; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
+  $('eGav').innerHTML = visiveis().map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
+  $('eSalvo').textContent = 'Salva sozinho'; ajustaEditor(); desenhaAnexos(); desenhaLinks();
+  if (!$('editor').open) $('editor').showModal(); irHash();
+}
+function ajustaEditor() {
+  const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); $('eFeito').textContent = i.todo ? 'Marcar como feito' : 'Voltar para a fazer'; $('eGuardar').hidden = i.d !== 'Transfer';
+  $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
+}
+function desenhaAnexos() {
+  $('eAnexos').innerHTML = aberto.files.map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs($('eAnexos'));
+}
+function desenhaLinks() { const l = [...new Set(($('eText').value + '\n' + $('eBody').value).match(/https?:\/\/[^\s<>"]+/g) || [])]; $('eLinks').innerHTML = l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(''); }
+function lerEditor() { if (!aberto) return; clearTimeout(espera); espera = 0; const i = aberto; i.text = $('eText').value; i.body = $('eBody').value; i.phone = $('eFone').value; salvar(i, false).then(ok => { if (ok && !espera) guardaLocal('gaveta-urgente', ''); $('eSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; }); }
+for (const id of ['eText', 'eBody', 'eFone']) $(id).addEventListener('input', () => { $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); desenhaLinks(); });
+$('eText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('eBody').focus(); } });
+$('eDia').addEventListener('change', e => { if (e.target.value && e.target.value <= hoje()) { aberto.date = e.target.value; salvar(aberto); } else e.target.value = aberto.date; });
+$('eLemb').addEventListener('change', e => { aberto.remind = e.target.value; salvar(aberto); });
+$('eGav').addEventListener('change', e => { const i = aberto; i.d = e.target.value; i.exp = i.d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (!ehLog(i.d)) { i.todo = false; i.remind = ''; $('eLemb').value = ''; } ajustaEditor(); salvar(i); });
+function fechar(hash = true) {
+  if (!aberto) return; if (espera) lerEditor(); const i = aberto; aberto = null; $('editor').close();
+  if (!i.text.trim() && !i.body.trim() && !i.phone.trim() && !i.files.length) { itens = itens.filter(x => x !== i); remover([i.id], []); }
+  if (hash) saiDaNota(); desenhar();
+}
+$('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+$('editor').addEventListener('close', () => fechar());
+for (const d of ['editor', 'opcoes']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+
+/* ---------- Baixar, backup e restaurar ---------- */
+async function baixar(nomeArq, blob) {
+  if (dl) { try { await dl.save({ filename: nomeArq, data: blob }); return true; } catch (e) { if (e?.code === 'rejected_extension' || e?.code === 'extension_not_enabled') toast('Este tipo de arquivo não pode ser baixado aqui'); else if (e?.code !== 'declined') toast('Não consegui baixar. Tente de novo.'); return false; } }
+  if (self.claude?.use) { toast('O download ainda não está pronto nesta janela. Tente em alguns segundos.'); return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); return true;
+}
+const b64 = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = erro; r.readAsDataURL(blob); });
+async function backup() {
+  toast('Preparando o backup…'); const partes = ['{"app":"gaveta","v":1,"em":"' + new Date().toISOString() + '","itens":' + JSON.stringify(itens) + ',"arquivos":['];
+  let n = 0; for (const f of itens.flatMap(i => i.files)) { const a = await arquivo(f.id); if (a) partes.push((n++ ? ',' : '') + JSON.stringify({ id: a.id, name: a.name, type: a.type, size: a.size, data: await b64(a.blob) })); }
+  partes.push(']}'); if (await baixar('gaveta-' + VERSAO.replace(' ', '-') + '-backup-' + hoje() + '.json', new Blob(partes, { type: 'application/json' }))) toast('Backup baixado');
+}
+const DATA = /^\d{4}-\d{2}-\d{2}$/, txt = v => typeof v === 'string' ? v : '';
+function confere(x) {
+  if (!x || typeof x.id !== 'string' || !GAV.includes(x.d)) return null;
+  return { id: x.id, d: x.d, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
+}
+async function restaurar(f) {
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'gaveta' || !Array.isArray(j.itens)) throw 0;
+    const entram = j.itens.map(confere).filter(x => x && !(itens.find(i => i.id === x.id)?.updated >= x.updated)), ids = new Set(entram.flatMap(i => i.files.map(a => a.id))), arqs = [];
+    for (const a of j.arquivos || []) if (ids.has(a.id)) arqs.push({ id: a.id, name: txt(a.name), type: txt(a.type), size: Number(a.size) || 0, blob: new Blob([Uint8Array.from(atob(a.data), c => c.charCodeAt(0))], { type: txt(a.type) }) });
+    if (!await gravar(entram, arqs)) return;
+    const novos = new Set(entram.map(i => i.id)); itens = itens.filter(i => !novos.has(i.id)).concat(entram); limparVencidos(); $('opcoes').close(); desenhar(); toast(entram.length ? entram.length + (entram.length > 1 ? ' itens restaurados' : ' item restaurado') : 'Já estava tudo aqui');
+  } catch { toast('Este arquivo não é um backup da Gaveta'); }
+}
+async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch { toast('O navegador não deixou copiar'); } }
+
+/* ---------- O que chega pelo Compartilhar do Android (o sw.js deixa separado, aqui pergunta onde guardar) ---------- */
+let vindos = [], cUrls = [];
+async function chegada() {
+  const p = new URLSearchParams(location.search); if (!p.has('compartilhado')) return;
+  try { history.replaceState(null, '', location.pathname); } catch {}
+  try {
+    const c = await caches.open('gaveta-compartilhado'), r = await c.match('dados'); if (!r) throw 0;
+    const j = await r.json(), fs = [];
+    for (const [n, a] of j.arquivos.entries()) { const b = await (await c.match('arquivo-' + n)).blob(); fs.push(new File([b], a.name || 'arquivo', { type: a.type })); }
+    vindos = preparar(fs);
+    const partes = []; for (const t of [j.titulo, j.texto, j.link].map(x => x.trim())) if (t && !partes.some(x => x.includes(t))) partes.push(t);
+    if (partes.length > 1 && partes[1].includes(partes[0])) partes.shift();
+    if (!vindos.length && !partes.length) { await caches.delete('gaveta-compartilhado'); return; }
+    $('cTexto').value = partes.join('\n');
+    cUrls = vindos.map(f => ehImg(f) ? URL.createObjectURL(f.blob) : '');
+    $('cArqs').innerHTML = vindos.map((f, n) => cUrls[n] ? `<img src="${cUrls[n]}" alt="${esc(f.name)}">` : `<span>${esc(f.name)}, ${tam(f.size)}</span>`).join(''); $('cArqs').hidden = !vindos.length;
+    perguntaOnde(); $('chegou').showModal(); $('chegou').focus();
+  } catch { toast('Não consegui receber. Tente compartilhar de novo.'); }
+}
+function perguntaOnde(g) {
+  $('cOnde').innerHTML = g ? `<div class="linha"><button class="btn p" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}" data-t="1">${g}: a fazer</button><button class="btn" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}">${g}: já fiz</button><button class="btn" style="width:100%;background:none;color:var(--sec)" data-a="cOnde">Outra gaveta</button></div>`
+    : `<div class="gavs">${visiveis().map(d => `<button data-a="${ehLog(d) ? 'cOnde' : 'cGuardar'}" data-g="${d}"><span class="c">${svg(d)}</span><span>${d}</span></button>`).join('')}</div>`;
+}
+function cFecha() { vindos = []; cUrls.forEach(u => u && URL.revokeObjectURL(u)); cUrls = []; if ($('chegou').open) $('chegou').close(); try { caches.delete('gaveta-compartilhado'); } catch {} }
+$('chegou').addEventListener('close', cFecha);
+
+/* ---------- Instalação ---------- */
+let convite = null;
+const instalado = () => matchMedia('(display-mode:standalone)').matches;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('instalar').hidden = false; });
+addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = true; });
+
+/* ---------- Toques e cliques ---------- */
+const acoes = {
+  cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
+  cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
+  instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
+  ir: (i, b) => ir(b.dataset.g), voltar: () => ir('Tudo'), abrir: i => abrirItem(i), fechar: () => fechar(),
+  lupa: () => { buscando = !buscando; q = ''; $('busca').value = ''; desenhar(); if (buscando) $('busca').focus(); },
+  lista: () => { cal = false; dia = ''; desenhar(); }, cal: () => { cal = true; dia = ''; mes = hoje().slice(0, 7); desenhar(); },
+  dia: (i, b) => { dia = dia === b.dataset.d ? '' : b.dataset.d; if (at === 'Transfer') { at = 'Tudo'; irHash(); } limpaBusca(); desenhar(); },
+  mesAntes: () => mudaMes(-1), mesDepois: () => mudaMes(1), mesHoje: () => { mes = hoje().slice(0, 7); dia = ''; desenhar(); },
+  mais: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
+  aFazer: () => guardar(true), jaFiz: () => guardar(false), feito: i => concluir(i), feitoE: i => { i = aberto; if (espera) lerEditor(); if (i.todo) { fechar(); concluir(i); } else { i.todo = true; ajustaEditor(); salvar(i); } },
+  em: (i, b) => { perguntando = ''; const n = +b.dataset.n; if (n) { i.remind = somaMeses(n); salvar(i); toast('Vou lembrar em ' + porExtenso(i.remind)); } else desenhar(); },
+  deNovo: i => { i.remind = ''; const n = novo(i.d, { text: i.text, body: i.body }); itens.push(n); gravar([i, n]); concluir(n); },
+  adiar: i => { i.remind = somaDias(7); salvar(i); }, dispensar: i => { i.remind = ''; salvar(i); },
+  deVez: i => deVez(i), guardarE: () => { const i = aberto; fechar(); deVez(i); },
+  apagar: () => { const i = aberto; if (espera) lerEditor(); aberto = null; $('editor').close(); saiDaNota(); apagar(i); },
+  copiar: () => copiar([$('eText').value, $('eFoneL').hidden ? '' : $('eFone').value, $('eBody').value].filter(Boolean).join('\n')), copiaFone: i => copiar(i.phone),
+  clipe: () => { destino = 'compor'; $('arquivos').click(); }, clipeE: () => { destino = 'editor'; $('arquivos').click(); },
+  tiraPend: (i, b) => { pend = pend.filter(f => f.id !== b.dataset.id); desenhaPend(); },
+  baixar: async (i, b) => { const a = await arquivo(b.dataset.id); a ? baixar(a.name, a.blob) : toast('Não achei este arquivo'); },
+  tiraAnexo: async (i, b) => { const it = aberto, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); await gravar([it], a ? [a] : []); if (aberto === it) desenhaAnexos(); desenhar(); }); },
+  opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
+  modo: () => { trabalho = !trabalho; try { localStorage.setItem('gaveta-trabalho', trabalho ? '1' : '0'); } catch {} ir('Tudo'); }, backup, restaurar: () => $('restaura').click(),
+  limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } const l = itens; itens = []; pend = []; guardaLocal('gaveta-urgente', ''); guardaLocal('gaveta-rascunho', ''); $('rascunho').value = ''; altura(); desenhaPend(); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
+};
+function mudaMes(n) { const [a, m] = mes.split('-').map(Number); mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7); dia = ''; desenhar(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a](i, b); });
+$('compor').addEventListener('submit', e => { e.preventDefault(); guardar(true); });
+$('rascunho').addEventListener('input', () => { altura(); guardaLocal('gaveta-rascunho', $('rascunho').value); });
+$('rascunho').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); guardar(true); } });
+$('busca').addEventListener('input', e => { q = e.target.value.trim(); dia = ''; limite = 60; desenhar(); });
+$('arquivos').addEventListener('change', e => { receber(e.target.files, destino); e.target.value = ''; });
+$('restaura').addEventListener('change', e => { if (e.target.files[0]) restaurar(e.target.files[0]); e.target.value = ''; });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length && !e.clipboardData.getData('text/plain')) { e.preventDefault(); receber(f, aberto ? 'editor' : 'compor'); } else if (!f.length && !aberto && !$('opcoes').open && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) $('rascunho').focus(); });
+const alvo = e => aberto ? 'editor' : at === 'Transfer' || e.target.closest?.('#transPC') ? 'transfer' : 'compor';
+const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
+document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', compor: 'Solte para anexar' }[alvo(e)]; });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
+document.addEventListener('drop', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = true; receber(e.dataTransfer.files, alvo(e)); });
+pc.addEventListener('change', () => { buscando = !!q; desenhar(); });
+addEventListener('pagehide', () => espera && lerEditor());
+let diaAtual = hoje();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); } else virada(); });
+function virada() { const n = itens.length; limparVencidos(); if (hoje() !== diaAtual || n !== itens.length) { diaAtual = hoje(); desenhar(); } }
+setInterval(virada, 6e4);
+const ler = async () => { itens = (await mexer('readonly', i => i.getAll())).map(confere).filter(Boolean); };
+if (canal) canal.onmessage = async () => { if (aberto || !banco) return; await ler(); desenhar(); };
+
+/* ---------- Início ---------- */
+function recuperaUrgente() {
+  try {
+    const u = JSON.parse(leLocal('gaveta-urgente') || 'null'), i = u && itens.find(x => x.id === u.id);
+    if (i && u.em > i.updated) { i.text = txt(u.text); i.body = txt(u.body); i.phone = txt(u.phone); salvar(i, false).then(ok => ok && guardaLocal('gaveta-urgente', '')); }
+    else if (u) guardaLocal('gaveta-urgente', '');
+  } catch { guardaLocal('gaveta-urgente', ''); }
+}
+async function iniciar(s = {}) {
+  desenhar();
+  try { banco = await abrir(); await ler(); }
+  catch (e) { console.error(e); banco = null; aviso('Este navegador não deixou salvar os dados. Dá para testar, mas tudo some ao fechar a página.'); }
+  limparVencidos();
+  if (location.hash === '#aberto') try { history.replaceState(null, '', '#tudo'); } catch {}
+  const h = location.hash.slice(1); at = s?.at || ['Tudo', ...visiveis()].find(x => x.toLowerCase() === h) || 'Tudo';
+  $('rascunho').value = $('rascunho').value || s?.rascunho || leLocal('gaveta-rascunho');
+  recuperaUrgente();
+  desenhar(); altura(); const i = itens.find(x => x.id === s?.aberto); if (i) abrirItem(i);
+  await chegada();
+  if (instalado()) navigator.storage?.persist?.().catch(() => {}); // pede ao celular para não apagar os dados sozinho
+  try { dl = await self.claude?.use?.('downloads') || null; } catch {}
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sem modo offline', e));
+const hot = self.claude?.hot;
+hot?.snapshot?.(() => { if (espera) lerEditor(); return { at, rascunho: $('rascunho').value, aberto: aberto?.id }; });
+hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

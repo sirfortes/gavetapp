@@ -1,0 +1,57 @@
+# Gaveta
+
+> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.3**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
+
+Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depois. É um bloco de notas com regras, feito para substituir o grupo do WhatsApp comigo mesmo.
+
+**Abrir:** https://sirfortes.github.io/gavetapp/
+
+## O que já funciona
+
+- **Tudo:** linha do tempo por dia, com calendário e busca
+- **Casa e Carro:** o que está por fazer e o que já foi feito, com lembrete dentro do app
+- **Trabalho e Notas:** notas livres, que salvam sozinhas
+- **Contatos:** nome, telefone e observação, digitados numa linha só
+- Fotos e arquivos anexados, de até 25 MB cada
+- Instalação no celular, uso sem internet e botão Compartilhar do Android
+- Backup e restauração por arquivo
+
+## O que ainda não funciona
+
+- **Sincronização:** cada aparelho tem os seus próprios dados
+- **Transfer:** a ponte entre PC e celular ainda é só um ensaio, nada é enviado
+- **Notificação:** o lembrete só aparece ao abrir o app
+
+O próximo passo é usar o Google Drive para o Transfer e, depois, para sincronizar o resto.
+
+## Onde ficam os dados
+
+Não há servidor nem conta. Notas e anexos ficam só no navegador de cada aparelho, e nada do que se guarda vem para este repositório. Limpar os dados do navegador apaga tudo.
+
+Para levar os itens a outro aparelho, use **Backup e opções**: baixe o backup em um e restaure no outro.
+
+## Instalar no celular
+
+Abra o endereço acima no Chrome do Android e, no menu do navegador, escolha a opção de instalar ou adicionar à tela inicial. No Firefox, o Compartilhar não funciona.
+
+## Arquivos
+
+| Arquivo | O que é |
+| --- | --- |
+| `index.html` | O app inteiro: telas, visual e código |
+| `sw.js` | Faz abrir sem internet e recebe o Compartilhar do Android |
+| `manifest.webmanifest` | Nome, ícone e cores do app instalado |
+| `icones/` | Ícones do app |
+| `fonte/` | Fonte Hanken Grotesk, com licença OFL |
+| `testador/` | Testes automáticos, em Python com Playwright |
+
+## Lançar uma versão
+
+1. Mudar `VERSAO` em `index.html` e em `sw.js`, e a versão deste README.
+2. Rodar o testador:
+
+```
+pip install playwright
+playwright install chromium
+python testador/testador_gaveta_alpha_0.3.py index.html
+```
