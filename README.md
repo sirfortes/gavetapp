@@ -1,6 +1,6 @@
 # Gaveta
 
-> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.3**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
+> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.4**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
 
 Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depois. É um bloco de notas com regras, feito para substituir o grupo do WhatsApp comigo mesmo.
 
@@ -8,7 +8,9 @@ Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depo
 
 ## O que já funciona
 
-- **Tudo:** linha do tempo por dia, com calendário e busca
+- **Início:** o que está por fazer em Casa e Carro, começando pelo que é para hoje
+- **Botão +:** escolhe a gaveta e já abre o item para escrever
+- Calendário e busca em todas as gavetas
 - **Casa e Carro:** o que está por fazer e o que já foi feito, com lembrete dentro do app
 - **Trabalho e Notas:** notas livres, que salvam sozinhas
 - **Contatos:** nome, telefone e observação, digitados numa linha só
@@ -53,5 +55,5 @@ Abra o endereço acima no Chrome do Android e, no menu do navegador, escolha a o
 ```
 pip install playwright
 playwright install chromium
-python testador/testador_gaveta_alpha_0.3.py index.html
+python testador/testador_gaveta_alpha_0.4.py index.html
 ```
