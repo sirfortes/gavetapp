@@ -37,8 +37,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #topo #voltar{background:none;margin-left:-8px}
 #busca{flex:1;height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--painel)}
 #tiles,.gavs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tiles button{height:46px;padding:0 8px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px}
-#tiles svg{width:20px;height:20px}#tiles span{overflow:hidden;text-overflow:ellipsis}
+#tiles{grid-template-columns:repeat(12,minmax(0,1fr))}
+#tiles button{grid-column:span 3;height:60px;padding:0 4px;border-radius:14px;background:var(--painel);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}#tiles button:nth-child(n+5){grid-column:span 4}
+#tiles svg{width:20px;height:20px}#tiles span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gavs button{height:66px;padding:9px 12px;border-radius:16px;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .cols .card{align-items:flex-start}
@@ -46,10 +47,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .tag{min-height:44px;padding:0 14px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;flex:none;max-width:100%;overflow-wrap:anywhere}
 .tag i{font-style:normal;color:var(--sec);font-weight:500}
 .tag[aria-pressed=true]{background:var(--ambar);color:var(--bg)}.tag[aria-pressed=true] i{color:inherit}
-#eTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#eTags .tag{background:var(--sel)}#eTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
-#eTagsL,#eSug{display:contents}
-#eTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
+#eTags,#dTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#eTags .tag,#dTags .tag{background:var(--sel)}#eTags .sug,#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
+#eTagsL,#eSug,#dTagsL,#dSug{display:contents}
+#eTag,#dTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
+.tipo{width:52px;height:52px;border-radius:11px;background:var(--sel);color:var(--ambar);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;overflow:hidden}.tipo img{width:100%;height:100%;object-fit:cover}
+.doc{align-items:center!important}.doc .abre{display:flex;align-items:center;gap:12px;min-width:0}.doc .abre>span:last-child{min-width:0;overflow-wrap:anywhere}.doc b{font-size:16px}
+#dImg{max-width:100%;max-height:34vh;object-fit:contain;border-radius:12px;justify-self:start}#dNomeL,#dObsL,#doc>*{flex:none}
+#dTit{overflow-wrap:anywhere}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px}
 .fotos button{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--painel)}
 .fotos img{width:100%;height:100%;object-fit:cover;display:block}
@@ -97,8 +102,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .cal .tem i{background:var(--ambar)}.cal .hoje{background:var(--sel)}
 .cal [aria-pressed=true]{background:var(--ambar);color:var(--bg)}.cal [aria-pressed=true].tem i{background:var(--bg)}
 #aviso{background:var(--campo);border-radius:14px;padding:12px 14px;font-size:15px}
-#toast{position:fixed;left:50%;top:72px;width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
-#toast button{min-height:44px;padding:0 12px;text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+#toast button{white-space:nowrap;min-height:44px;padding:0 12px;text-decoration:underline}
 #solte{position:fixed;inset:12px;border:3px dashed var(--ambar);border-radius:22px;background:#232524e6;display:grid;place-items:center;font-size:24px;font-weight:700;z-index:20;pointer-events:none}
 dialog{border:0;color:var(--ink);background:var(--painel);padding:0;width:min(620px,100vw);max-width:100vw}
 dialog::backdrop{background:#161817b8}
@@ -190,15 +195,14 @@ dialog::backdrop{background:#161817b8}
 #vista{padding-bottom:26px!important}
 #meio{grid-column:2;grid-row:2}
 #vista.painel{border-radius:22px;padding:22px 26px}
-.tags{flex-wrap:wrap}
+.tags{display:none}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
-#toast{top:auto;bottom:28px}
+#toast{bottom:28px}
 #lado .sub{height:38px;padding:0 14px 0 48px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
 #lixPC{height:44px;flex:none;margin-top:auto;padding:0 14px;border-radius:14px;color:var(--sec);font-weight:600;font-size:15px;display:flex;align-items:center;gap:12px}#lixPC[aria-current]{background:var(--campo);color:var(--ink)}
 #lixCel{display:none}
 .emNotas{grid-template-columns:208px 280px minmax(0,1fr)!important}
 .emNotas #direita{display:none!important}
-.emNotas .tags{display:none}
 .emNotas .cols{grid-template-columns:1fr;gap:4px}.emNotas .card{background:none;padding:11px 12px;border-radius:13px}.emNotas .card b{font-size:16px}
 .emNotas .card .corpo{-webkit-line-clamp:2;font-size:14px}.emNotas .card:hover{background:var(--painel)}.emNotas .card.sel{background:var(--sel)}.emNotas .mini{width:44px;height:44px}
 #nota{position:relative;inset:auto;z-index:1;grid-column:3;grid-row:1/3;background:var(--painel);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
@@ -265,7 +269,7 @@ dialog::backdrop{background:#161817b8}
   <aside id="direita"><div id="calPC"></div><div id="transPC"></div></aside>
 </div>
 <button id="mais" data-a="mais" aria-label="Novo item"><svg width="28" height="28" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
-<input id="arquivos" type="file" multiple hidden><input id="fotosIn" type="file" accept="image/*" multiple hidden><input id="restaura" type="file" accept=".json,application/json" hidden>
+<input id="arquivos" type="file" multiple hidden><input id="docsIn" type="file" multiple hidden><input id="fotosIn" type="file" accept="image/*" multiple hidden><input id="restaura" type="file" accept=".json,application/json" hidden>
 <div id="solte" hidden></div>
 <div id="toast" role="status" hidden></div>
 
@@ -292,6 +296,16 @@ dialog::backdrop{background:#161817b8}
   <div class="barra"><button class="ico" id="fAntes" data-a="fAntes" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fDe" data-a="abrir"></button><button class="ico" id="fDepois" data-a="fDepois" aria-label="Próxima foto"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </dialog>
 
+<dialog id="doc" class="folha" aria-label="Arquivo guardado">
+  <div class="cab"><h2 id="dTit"></h2><button class="ico" data-a="dFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <img id="dImg" alt="" hidden>
+  <p class="sec" id="dInfo"></p>
+  <label class="campo" id="dNomeL">Nome<input id="dNome" autocomplete="off" enterkeyhint="done" maxlength="150"></label>
+  <label class="campo" id="dObsL">Texto que veio junto<input id="dObs" autocomplete="off"></label>
+  <div id="dTags"><span id="dTagsL"></span><input id="dTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="dSug"></span></div>
+  <div class="linha" id="dBotoes"><button class="btn p" id="dBaixar" data-a="baixar" style="flex:1">Baixar</button><button class="btn" data-a="dApaga">Apagar</button></div>
+</dialog>
+
 <dialog id="escolher" class="folha" aria-label="Onde guardar">
   <div class="cab"><h2>Onde guardar?</h2><button class="ico" data-a="naoEscolher" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="gavs" id="escolhas"></div>
@@ -301,6 +315,7 @@ dialog::backdrop{background:#161817b8}
   <div class="cab"><h2>Guardar na Gaveta</h2><button class="ico" data-a="cSair" aria-label="Não guardar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cArqs"></div>
   <textarea id="cTexto" rows="2" aria-label="Texto" placeholder="Escreva algo, se quiser"></textarea>
+  <button class="btn p" id="cSo" data-a="cSo"></button>
   <div id="cOnde"></div>
 </dialog>
 
@@ -315,11 +330,11 @@ dialog::backdrop{background:#161817b8}
   <p class="sec" id="conta"></p>
 </dialog>
 
-<script src="editor/editor.js?v=0.6"></script>
+<script src="editor/editor.js?v=0.7"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.6'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.7'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -342,13 +357,16 @@ const ICO = {
   Carro: 'M5.5 17H3v-4l3-1 2-5h8l2 5 3 1v4h-2.5M14.5 17h-5M6 12h12M5.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   Contatos: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-5 4-7 8-7s8 2 8 7', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
   Galeria: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15 8.500h.01',
+  Documentos: 'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9.500 14.500L12 17l2.500-2.500',
   Transfer: 'M4 8h15l-4-4M20 16H5l4 4', Lixeira: 'M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3'
 };
-const GAV = ['Casa','Carro','Contatos','Notas','Transfer'];               // onde se guarda
-const MENU = ['Casa','Carro','Contatos','Notas','Galeria','Transfer'];    // o que aparece no menu: a Galeria só mostra
+const GAV = ['Casa','Carro','Contatos','Notas','Transfer'];                          // itens que se escrevem
+const SOLTOS = ['Galeria','Documentos'];                                             // arquivos jogados sem nota: um item por arquivo
+const MENU = ['Casa','Carro','Contatos','Notas','Galeria','Documentos','Transfer'];  // a Galeria também mostra as fotos das outras
+const COM_TAG = ['Notas', ...SOLTOS];
 const TELAS = ['Inicio','Calendario','Lixeira', ...MENU];
 const svg = n => `<svg width="23" height="23" viewBox="0 0 24 24" style="color:var(--ambar);stroke-width:1.8" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
-const ehLog = d => d === 'Casa' || d === 'Carro';
+const ehLog = d => d === 'Casa' || d === 'Carro', ehSolto = i => SOLTOS.includes(i.d);
 
 /* ---------- Banco (IndexedDB; se o navegador bloquear, fica só na memória) ---------- */
 let banco = null;
@@ -384,13 +402,14 @@ const leLocal = k => { try { return localStorage.getItem(k) || ''; } catch { ret
 
 /* ---------- Estado ---------- */
 let itens = [], lixo = [], at = 'Inicio', dia = '', q = '', buscando = false, limite = 60;
-let mes = hoje().slice(0, 7), aberto = null, perguntando = '', tag = '', vendo = null, dl = null;
+let mes = hoje().slice(0, 7), aberto = null, doc = null, perguntando = '', tag = '', vendo = null, dl = null;
 const pc = matchMedia('(min-width:1000px)'), larga = matchMedia('(min-width:1280px)'); // mesmos cortes do CSS
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 let tempoToast;
-function toast(t, acao, f) {
-  const el = $('toast'); (document.querySelector('dialog[open]') || document.body).append(el); el.innerHTML = `<span>${esc(t)}</span>` + (acao ? `<button>${esc(acao)}</button>` : '');
-  el.hidden = false; if (acao) el.lastChild.onclick = () => { el.hidden = true; f(); };
+function toast(t, ...acoes) { // acoes: nome, função, nome, função
+  const acao = acoes.length, ns = acoes.filter((x, n) => !(n % 2));
+  const el = $('toast'); (document.querySelector('dialog[open]') || document.body).append(el); el.innerHTML = `<span>${esc(t)}</span>` + ns.map(n => `<button>${esc(n)}</button>`).join('');
+  el.hidden = false; el.querySelectorAll('button').forEach((b, n) => b.onclick = () => { el.hidden = true; acoes[n * 2 + 1](); });
   clearTimeout(tempoToast); tempoToast = setTimeout(() => el.hidden = true, acao ? 8000 : 3000);
 }
 
@@ -401,7 +420,7 @@ const aqui = () => GAV.includes(at) ? at : 'Notas'; // gaveta de quem cola ou so
 const jeito = d => ({ todo: ehLog(d), tags: d === 'Notas' && at === 'Notas' && tag ? [tag] : [] }); // como um item novo começa
 // O texto simples das notas usa '- [ ]', '- ' e '#': nas prévias isso vira sinais discretos
 const limpo = t => t.replace(/^(\s*)- \[x\] /gm, '$1✓ ').replace(/^(\s*)- \[ \] /gm, '$1○ ').replace(/^(\s*)- /gm, '$1• ').replace(/^#{1,2} /gm, '').replace(/\n{2,}/g, '\n').trim();
-const nome = i => i.text || limpo(i.body).split('\n')[0] || i.files[0]?.name || 'Sem título';
+const nome = i => ehSolto(i) && i.files[0]?.name || i.text || limpo(i.body).split('\n')[0] || i.files[0]?.name || 'Sem título';
 function salvar(i, desenha = true) { i.updated = Date.now(); if (!itens.includes(i)) itens.push(i); const p = gravar([i]); if (desenha) desenhar(); return p; }
 const LIXO_MS = 30 * 864e5;
 function apagar(i) { i.lixo = i.updated = Date.now(); itens = itens.filter(x => x !== i); lixo.push(i); gravar([i]); desenhar(); toast('Foi para a lixeira', 'Desfazer', () => devolve(i)); }
@@ -428,18 +447,31 @@ function criar(d, t, arqs, todo) {
   return gravou.then(ok => { if (ok) toast('Guardado em ' + d); return ok; });
 }
 function concluir(i) { i.todo = false; i.date = hoje(); i.remind = ''; perguntando = i.id; dia = ''; limpaBusca(); if (at !== 'Inicio') at = i.d; irHash(); salvar(i); $('vista').scrollTop = 0; }
-function deVez(i) { i.d = 'Notas'; i.exp = 0; i.date = hoje(); salvar(i); toast('Guardado em ' + i.d); }
+function deVez(i) { // arquivo sem texto vira arquivo solto; com texto, vira nota
+  i.exp = 0; i.date = hoje(); if (!i.files.length || i.text || i.body) { i.d = 'Notas'; salvar(i); return toast('Guardado em Notas'); }
+  const [f, ...r] = i.files; i.files = [f]; i.d = casaDe(f); const ns = r.map(x => novo(casaDe(x), { files: [x] })); itens.push(...ns); gravar(ns); salvar(i); avisaSoltos([i, ...ns]);
+}
 const preparar = lista => {
   const grandes = [...lista].filter(f => f.size > MAX);
   if (grandes.length) toast('Arquivo acima de 25 MB não entra: ' + grandes[0].name);
   return [...lista].filter(f => f.size <= MAX).map(f => ({ id: uid(), name: f.name || 'arquivo', type: f.type, size: f.size, blob: f }));
 };
+// Arquivos jogados: cada um vira um item, separado pelo tipo, sem abrir nada
+const casaDe = f => ehImg(f) ? 'Galeria' : 'Documentos';
+function avisaSoltos(ns, desfazer) {
+  const d = ns.filter(i => i.d === 'Documentos').length, g = ns.length - d;
+  toast(d && g ? `${d} em Documentos, ${g} na Galeria` : (ns.length > 1 ? ns.length + ' guardados ' : ehImg(ns[0].files[0]) && g ? 'Guardada ' : 'Guardado ') + (d ? 'em Documentos' : 'na Galeria'), 'Pôr tag', () => { const l = ns.filter(i => itens.includes(i)); if (l.length) abreDoc(l, true); }, ...(desfazer ? ['Desfazer', () => { const l = ns.filter(i => itens.includes(i)); itens = itens.filter(i => !l.includes(i)); remover(l.map(i => i.id), l.flatMap(i => i.files.map(f => f.id))); desenhar(); }] : []));
+}
+async function guardaSoltos(a, d = '', body = '') {
+  const ns = a.map(f => { const g = d || casaDe(f); return novo(g, { body, files: [metaDe(f)], tags: at === g && tag ? [tag] : [] }); }), g = gravar(ns, a);
+  itens.push(...ns); desenhar(); if (await g) { avisaSoltos(ns, true); if (instalado()) navigator.storage?.persist?.().catch(() => {}); }
+}
 async function receber(lista, onde, pos) {
   const a = preparar(lista); if (!a.length) return;
   if (onde === 'editor' && aberto) { aberto.files.push(...a.map(({ id, name, type, size }) => ({ id, name, type, size }))); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
   else if (onde === 'nota' && nota) await poeNaNota(a, pos);
   else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [{ id: f.id, name: f.name, type: f.type, size: f.size }] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
-  else if (onde === 'galeria') { const i = novo('Notas', { files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); if (await g) toast(a.length > 1 ? a.length + ' fotos guardadas em Notas' : 'Foto guardada em Notas'); }
+  else if (onde === 'solto' || onde === 'documentos') await guardaSoltos(a, onde === 'solto' ? '' : 'Documentos');
   else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
 }
 
@@ -486,7 +518,7 @@ const mais = n => n > limite ? '<button class="btn" data-a="ver">Mostrar mais</b
 const vazio = t => `<p class="sec" style="font-size:16px;padding:8px 4px">${t}</p>`;
 function calendario() {
   const [a, m] = mes.split('-').map(Number), ini = new Date(a, m - 1, 1).getDay(), n = new Date(a, m, 0).getDate();
-  const tem = new Set(at === 'Galeria' ? base().filter(i => i.files.some(ehImg)).map(i => i.date) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
+  const tem = new Set(at === 'Documentos' ? docs().map(i => i.date) : at === 'Galeria' ? base().filter(i => i.files.some(ehImg)).map(i => i.date) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
   let h = `<div class="cab"><button class="ico" data-a="mesAntes" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="mesHoje" style="min-height:44px;font-size:17px;font-weight:700">${cap(MES[m - 1])}${a === new Date().getFullYear() ? '' : ' de ' + a}</button><button class="ico" data-a="mesDepois" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal">` + ['D','S','T','Q','Q','S','S'].map(l => `<span aria-hidden="true">${l}</span>`).join('') + '<div></div>'.repeat(ini);
   for (let k = 1; k <= n; k++) { const d = mes + '-' + pad(k); h += `<button data-a="dia" data-d="${d}" class="${tem.has(d) ? 'tem ' : ''}${d === hoje() ? 'hoje' : ''}" aria-pressed="${d === dia}" aria-label="${k} de ${MES[m - 1]}${tem.has(d) ? ', com itens' : ''}">${k}<i></i></button>`; }
   return h + '</div>';
@@ -513,25 +545,33 @@ function agenda() {
   return `<div class="agenda">${calendario()}</div>` + (grupos(p) || vazio('Nada neste mês daqui para a frente.'));
 }
 // Notas: tags no alto e cartões embaixo
-const listaTags = () => { const c = new Map(); itens.filter(i => i.d === 'Notas').forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
+const listaTags = (...ds) => { const c = new Map(); itens.filter(i => ds.includes(i.d)).forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
 const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
 const botaoTag = (t, n, c) => `<button class="${c}" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">`;
 const PINO = '<svg class="pino" viewBox="0 0 24 24" role="img" aria-label="Fixada"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg>';
+const filtros = () => { const ts = listaTags(at); return ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `${botaoTag(t, n, 'tag')}${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : ''; };
+// Documentos: só os arquivos soltos; o que está em nota, Casa ou Carro fica lá
+const docs = () => itens.filter(i => i.d === 'Documentos' && i.files.length);
+const ext = n => (n.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1];
+function documentos() {
+  const l = docs().filter(i => (!tag || i.tags.includes(tag)) && (!dia || i.date === dia) && (!q || bate(i))).sort(recentes);
+  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const f = i.files[0]; return `<div class="card doc"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><span class="tipo">${ehImg(f) ? `<img data-m="${esc(f.id)}" alt="">` : esc(ext(f.name).slice(0, 4).toUpperCase() || 'ARQ')}</span><span><b>${esc(f.name)}</b><span class="sec" style="display:block">${esc([tam(f.size), porExtenso(i.date), ...i.tags.map(t => '#' + t)].join(', '))}</span></span></button><button class="ico" data-a="baixar" data-id="${esc(f.id)}" aria-label="Baixar ${esc(f.name)}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>`; }).join('')}</div>` + mais(l.length)
+    : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : dia ? 'Nenhum documento em ' + porExtenso(dia) + '.' : pc.matches ? 'Nenhum documento. Arraste um arquivo para cá.' : 'Nenhum documento. Toque no + para escolher um arquivo.'));
+}
 function notas() {
-  const ts = listaTags(), l = listaNotas();
-  return (ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `${botaoTag(t, n, 'tag')}${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : '')
-    + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const corpo = limpo(i.body), an = i.files.filter(f => !ehImg(f)).length; return `<button class="card${i === nota ? ' sel' : ''}" data-a="abrir" data-id="${esc(i.id)}"${i === nota ? ' aria-current="true"' : ''}><span class="abre"><b>${esc(nome(i))}</b>${corpo && i.text ? `<span class="corpo">${esc(corpo.slice(0, 300))}</span>` : ''}${an || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), an ? (an > 1 ? an + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${i.pin ? PINO : ''}${mini(i)}</button>`; }).join('')}</div>` + mais(l.length) : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nenhuma nota aqui.'));
+  const l = listaNotas();
+  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const corpo = limpo(i.body), an = i.files.filter(f => !ehImg(f)).length; return `<button class="card${i === nota ? ' sel' : ''}" data-a="abrir" data-id="${esc(i.id)}"${i === nota ? ' aria-current="true"' : ''}><span class="abre"><b>${esc(nome(i))}</b>${corpo && i.text ? `<span class="corpo">${esc(corpo.slice(0, 300))}</span>` : ''}${an || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), an ? (an > 1 ? an + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${i.pin ? PINO : ''}${mini(i)}</button>`; }).join('')}</div>` + mais(l.length) : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nenhuma nota aqui.'));
 }
 function lixeira() {
   const l = [...lixo].sort((a, b) => b.lixo - a.lixo);
   return l.length ? `<div class="cab"><p class="sec" style="font-size:15px">Cada item some 30 dias depois de apagado.</p><button class="btn" data-a="esvazia">Esvaziar</button></div><div class="cols">${l.map(i => { const n = Math.max(1, Math.ceil((i.lixo + LIXO_MS - Date.now()) / 864e5)); return `<div class="card col"><div class="linha" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(nome(i))}</b><span class="sec">${i.d}, some em ${n} ${n > 1 ? 'dias' : 'dia'}</span></div>${mini(i)}</div><div class="linha"><button class="btn" data-a="devolve" data-id="${esc(i.id)}">Restaurar</button><button class="btn" data-a="deVezMesmo" data-id="${esc(i.id)}">Apagar de vez</button></div></div>`; }).join('')}</div>` : vazio('A lixeira está vazia.');
 }
 // Galeria: todas as fotos, menos as do Transfer, que são temporárias
-const fotos = () => base().sort(recentes).flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia));
+const fotos = () => base().sort(recentes).flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia) && (!tag || at !== 'Galeria' || x.i.d === 'Galeria' && x.i.tags.includes(tag)));
 function galeria() {
   const m = new Map(); fotos().forEach(x => { const k = x.i.date.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
-  return [...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2><div class="fotos">${l.map(({ f, i }) => `<button data-a="verFoto" data-f="${esc(f.id)}" aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`; }).join('')
-    || vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As fotos que você anexar em qualquer gaveta aparecem aqui.');
+  return filtros() + ([...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2><div class="fotos">${l.map(({ f, i }) => `<button data-a="verFoto" data-f="${esc(f.id)}" aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`; }).join('')
+    || vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As que você jogar no app ou anexar em qualquer gaveta aparecem aqui.'));
 }
 const doDia = l => grupos(l.filter(i => datas(i).includes(dia)).map(i => [dia, i])) || vazio('Nada em ' + porExtenso(dia) + '.');
 function cartaoTransfer(i) {
@@ -545,6 +585,7 @@ function gaveta() {
   if (at === 'Transfer') return vazio(AVISO_T) + `<div class="cols">${transfers().map(cartaoTransfer).join('')}</div>`;
   if (at === 'Galeria') return galeria();
   if (at === 'Notas') return notas();
+  if (at === 'Documentos') return documentos();
   if (at === 'Lixeira') return lixeira();
   if (dia) return doDia(l);
   if (ehLog(at)) {
@@ -555,7 +596,7 @@ function gaveta() {
   return l.length ? '<div class="cols">' + l.sort((a, b) => nome(a).localeCompare(nome(b), 'pt')).map(i => `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b>${i.phone ? `<span style="display:block">${esc(i.phone)}</span>` : ''}${i.body ? `<span class="corpo">${esc(i.body)}</span>` : ''}</button>${i.phone ? (pc.matches ? `<button class="btn" data-a="copiaFone" data-id="${esc(i.id)}">Copiar</button>` : `<a class="btn amb" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">Ligar</a>`) : ''}</div>`).join('') + '</div>' : vazio('Nenhum contato. Dá para digitar tudo no nome, como: Zé eletricista 67 90000-0000 veio rápido');
 }
 function bate(i) { // todas as palavras buscadas aparecem no item
-  const t = norm([i.text, i.body, i.phone, i.phone.replace(/\D/g, ''), i.d, ...(i.d === 'Notas' ? i.tags.map(x => '#' + x) : []), ...i.files.map(f => f.name)].join(' '));
+  const t = norm([i.text, i.body, i.phone, i.phone.replace(/\D/g, ''), i.d, ...(COM_TAG.includes(i.d) ? i.tags.map(x => '#' + x) : []), ...i.files.map(f => f.name)].join(' '));
   return norm(q).split(/\s+/).filter(Boolean).every(x => t.includes(x));
 }
 function achados() {
@@ -564,7 +605,7 @@ function achados() {
 }
 function desenhar() {
   const L = larga.matches; if ((L && at === 'Calendario') || !TELAS.includes(at)) at = 'Inicio';
-  if (tag && !listaTags().some(x => x[0] === tag)) tag = '';
+  if (tag && !(COM_TAG.includes(at) && listaTags(at).some(x => x[0] === tag))) tag = '';
   const home = at === 'Inicio', conta = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
   $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : rotulo(at);
   $('voltar').hidden = home; $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
@@ -573,10 +614,10 @@ function desenhar() {
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
   $('tiles').hidden = !home || buscando;
   $('tiles').innerHTML = MENU.map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
-  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${d === 'Notas' && at === d ? listaTags().map(([t, n]) => `${botaoTag(t, n, 'sub')}<span>#${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button>`).join('') : ''}`).join('');
+  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${COM_TAG.includes(d) && at === d ? listaTags(d).map(([t, n]) => `${botaoTag(t, n, 'sub')}<span>#${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button>`).join('') : ''}`).join('');
   $('lixPC').lastChild.textContent = 'Lixeira' + (lixo.length ? ' (' + lixo.length + ')' : ''); $('lixPC').toggleAttribute('aria-current', at === 'Lixeira'); $('lixCel').textContent = $('lixPC').lastChild.textContent;
   $('nota').hidden = !(nota || (pc.matches && at === 'Notas')); $('nota').classList.toggle('vazia', !nota);
-  const v = $('vista'); v.className = !['Galeria', 'Notas', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && at !== 'Galeria' && at !== 'Notas' ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
+  const v = $('vista'); v.className = !['Galeria', 'Notas', 'Documentos', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && !COM_TAG.includes(at) ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
   if (L) {
     $('calPC').innerHTML = calendario();
     $('transPC').innerHTML = `<h2 style="font-size:18px">Transfer</h2><p class="sec">Solte arquivos aqui. ${AVISO_T}</p>` + transfers().slice(0, 6).map(cartaoTransfer).join('');
@@ -589,12 +630,13 @@ function limpaBusca() { q = ''; buscando = false; $('busca').value = ''; }
 let voltando = 0;
 const chegou = () => { clearTimeout(voltando); voltando = 0; irHash(); };
 function saiDaNota() { if (voltando) return; if (location.hash !== '#aberto') return irHash(); voltando = setTimeout(chegou, 400); try { history.back(); } catch { chegou(); } }
-const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo || (nota && !pc.matches) ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
+const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo || doc || (nota && !pc.matches) ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
 function ir(d, semAuto) { if (nota && d !== 'Notas') soltaNota(); at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; tag = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; if (!semAuto) autoNota(); }
 addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
+  if (doc) fechaDoc(false);
   if (aberto) fechar(false);
   if (nota && !pc.matches) fechaNota(false);
   const g = TELAS.find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
@@ -605,6 +647,7 @@ let espera, ehNovo = false, fezAgora = false, lembAntes = '';
 function novoItem(d) { const x = jeito(d); d === 'Notas' ? novaNota(x) : abrirItem(novo(d, x), true); }
 function abrirItem(i, n = false) {
   if (i.d === 'Notas') return mostraNota(i, n);
+  if (ehSolto(i)) return abreDoc([i]);
   aberto = i; ehNovo = n; fezAgora = false; $('eCopiar').hidden = n; $('ePronto').hidden = !n; $('eText').value = i.text; $('eBody').value = i.body; $('eFone').value = i.phone; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
   $('eGav').innerHTML = GAV.map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
   $('eSalvo').textContent = 'Salva sozinho'; ajustaEditor(); desenhaAnexos(); desenhaLinks();
@@ -614,25 +657,52 @@ function ajustaEditor() {
   const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
   $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
 }
-function desenhaTags() {
-  const usa = nota.tags, p = norm($('eTag').value.replace(/^#/, '').trim()), foco = document.activeElement === $('eTag');
-  $('eTagsL').innerHTML = usa.map(t => `<button class="tag" data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button>`).join('');
-  $('eSug').innerHTML = foco ? listaTags().map(x => x[0]).filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
-}
-function poeTag(t) {
-  $('eTag').value = ''; let mudou = false;
-  for (let x of t.split(',')) {
-    x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
-    x = listaTags().map(y => y[0]).find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
-    if (!nota.tags.some(y => norm(y) === norm(x))) { nota.tags.push(x); mudou = true; }
+// Campo de tags: um na nota aberta, outro na janela do arquivo solto (que pode valer para vários de uma vez)
+function campoTags(l, c, sug, donos) {
+  l = $(l); c = $(c); sug = $(sug);
+  const todas = () => listaTags(...new Set(donos().map(i => i.d))).map(x => x[0]), usadas = () => { const [i, ...r] = donos(); return i ? i.tags.filter(t => r.every(x => x.tags.includes(t))) : []; };
+  const guarda = () => { const v = donos().filter(i => itens.includes(i)); if (v.length) { v.forEach(i => i.updated = Date.now()); gravar(v); desenhar(); } desenha(); };
+  function desenha() {
+    const usa = usadas(), p = norm(c.value.replace(/^#/, '').trim());
+    l.innerHTML = usa.map(t => `<button class="tag" data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button>`).join('');
+    sug.innerHTML = document.activeElement === c ? todas().filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
   }
-  if (mudou && itens.includes(nota)) salvar(nota); desenhaTags();
+  function poe(t) {
+    c.value = ''; let mudou = false;
+    for (let x of t.split(',')) {
+      x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
+      x = todas().find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
+      for (const i of donos()) if (!i.tags.some(y => norm(y) === norm(x))) { i.tags.push(x); mudou = true; }
+    }
+    mudou ? guarda() : desenha();
+  }
+  const tira = t => { donos().forEach(i => i.tags = i.tags.filter(x => x !== t)); guarda(); };
+  c.addEventListener('input', () => c.value.includes(',') ? poe(c.value) : desenha());
+  c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poe(c.value); } else if (e.key === 'Backspace' && !c.value && usadas().length) tira(usadas().at(-1)); });
+  c.addEventListener('focus', desenha);
+  c.addEventListener('blur', () => { if (donos().length) c.value.trim() ? poe(c.value) : desenha(); });
+  sug.addEventListener('mousedown', e => e.preventDefault()); // escolher uma sugestão não tira o cursor do campo
+  return { desenha, poe, tira, foco: () => c.focus(), fecha: () => { if (c.value.trim()) poe(c.value); } };
 }
-$('eTag').addEventListener('input', e => e.target.value.includes(',') ? poeTag(e.target.value) : desenhaTags());
-$('eTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poeTag(e.target.value); } else if (e.key === 'Backspace' && !e.target.value && nota.tags.length) { nota.tags.pop(); if (itens.includes(nota)) salvar(nota); desenhaTags(); } });
-$('eTag').addEventListener('focus', () => desenhaTags());
-$('eTag').addEventListener('blur', e => { if (nota) e.target.value.trim() ? poeTag(e.target.value) : desenhaTags(); });
-$('eSug').addEventListener('mousedown', e => e.preventDefault()); // escolher uma sugestão não tira o cursor do campo
+const tagsNota = campoTags('eTagsL', 'eTag', 'eSug', () => nota ? [nota] : []), tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []);
+
+/* ---------- Arquivo solto aberto: nome, tags e baixar ---------- */
+function abreDoc(l, naTag = false) {
+  doc = l; const i = l[0], f = i.files[0], um = l.length === 1, im = $('dImg');
+  $('dTit').textContent = um ? 'Guardado em ' + i.d : l.length + ' arquivos'; $('dNomeL').hidden = $('dBotoes').hidden = !um; $('dObsL').hidden = !um || !i.body;
+  $('dInfo').textContent = um ? [ext(f.name).toUpperCase(), tam(f.size), porExtenso(i.date)].filter(Boolean).join(', ') : 'A tag vale para todos eles.';
+  $('dNome').value = ext(f.name) ? f.name.slice(0, -ext(f.name).length - 1) : f.name; $('dObs').value = i.body; $('dBaixar').dataset.id = f.id; $('dTag').value = '';
+  im.hidden = !um || !ehImg(f); im.removeAttribute('src'); if (!im.hidden) endereco(f.id).then(u => { if (u && doc === l) im.src = u; });
+  tagsDoc.desenha(); if (!$('doc').open) $('doc').showModal(); naTag ? tagsDoc.foco() : $('doc').focus(); irHash();
+}
+function lerDoc() {
+  if (doc?.length !== 1) return; const i = doc[0], f = i.files[0], e = ext(f.name), n = $('dNome').value.trim(), nn = n ? n + (e ? '.' + e : '') : f.name, ob = $('dObs').value.trim();
+  if (nn === f.name && ob === i.body || !itens.includes(i)) return; i.files = [{ ...f, name: nn }]; i.body = ob; salvar(i);
+}
+function fechaDoc(hash = true) { if (!doc) return; lerDoc(); tagsDoc.fecha(); doc = null; $('doc').close(); $('dImg').removeAttribute('src'); if (hash) saiDaNota(); desenhar(); }
+for (const c of ['dNome', 'dObs']) { $(c).addEventListener('change', lerDoc); $(c).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); }
+$('doc').addEventListener('close', () => fechaDoc());
+$('doc').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); }); // sem tirar o cursor do campo, a janela não muda de tamanho no meio do clique
 function desenhaAnexos() {
   const cx = $(aberto ? 'eAnexos' : 'nAnexos'); cx.innerHTML = (aberto ? aberto.files : nota.files.filter(f => !ehImg(f))).map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs(cx);
 }
@@ -648,7 +718,7 @@ $('eGav').addEventListener('change', e => { const i = aberto; i.d = e.target.val
   if (i.d === 'Notas') { if (espera) lerEditor(); i.todo = false; i.remind = ''; i.exp = 0; fezAgora = false; ehNovo = false; if (itens.includes(i)) salvar(i, false); fechar(); return itens.includes(i) ? mostraNota(i) : novaNota({}); }
   i.exp = i.d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (!ehLog(i.d)) { i.todo = false; i.remind = ''; $('eLemb').value = ''; fezAgora = false; } else if (ehNovo && !fezAgora) i.todo = true; ajustaEditor(); if (!ehNovo || itens.includes(i)) salvar(i); });
 function fechar(hash = true) {
-  if (!aberto) return; if ($('eTag').value.trim()) poeTag($('eTag').value); if (espera) lerEditor(); const i = aberto, n = ehNovo; aberto = null; ehNovo = false; $('editor').close();
+  if (!aberto) return; if (espera) lerEditor(); const i = aberto, n = ehNovo; aberto = null; ehNovo = false; $('editor').close();
   const vazia = !i.text.trim() && !i.body.trim() && !i.phone.trim() && !i.files.length;
   if (vazia) { if (itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); } }
   else {
@@ -667,7 +737,7 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes', 'escolher']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher', 'doc']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
 /* ---------- Nota aberta ---------- */
 // Firefox ainda não faz a caixa crescer sozinha pelo CSS
@@ -688,7 +758,7 @@ function abrirNota(i, nova = false) {
   ed = E.criar({ onde: $('nDoc'), doc: i.doc && E.paraTexto(i.doc) === i.body ? i.doc : null, texto: i.body, mudou: mudouNota, selecao: pintaBarra, carrega: endereco, abre: verFoto, arquivos: (f, pos) => receber(f, 'nota', pos) });
   const dentro = new Set(E.fotosDe(ed.doc())), fora = i.files.filter(f => ehImg(f) && !dentro.has(f.id)); // fotos de antes do editor, ou do Compartilhar, vão para o fim
   if (fora.length) ed.foto(fora.map(f => ({ id: f.id, w: pc.matches ? 60 : 100 })), 0, true);
-  desenhaTags(); desenhaAnexos(); pintaBarra(); $('nCorpo').scrollTop = 0; $('nota').hidden = false; $('nota').classList.remove('vazia'); cresce('nText');
+  tagsNota.desenha(); desenhaAnexos(); pintaBarra(); $('nCorpo').scrollTop = 0; $('nota').hidden = false; $('nota').classList.remove('vazia'); cresce('nText');
 }
 function mostraNota(i, nova = false) { if (pc.matches && at !== 'Notas') ir('Notas', true); abrirNota(i, nova); irHash(); desenhar(); }
 function novaNota(x) { mostraNota(novo('Notas', x), true); $('nText').focus(); }
@@ -718,7 +788,7 @@ async function poeNaNota(a, pos) {
 }
 // Solta a nota: salva o que falta, joga fora as fotos tiradas e descarta nota em branco
 function soltaNota() {
-  if (!nota) return; if ($('eTag').value.trim()) poeTag($('eTag').value); lerNota(); const i = nota, usa = new Set(i.files.map(f => f.id)), sobra = [...nFiles.keys()].filter(id => !usa.has(id));
+  if (!nota) return; tagsNota.fecha(); lerNota(); const i = nota, usa = new Set(i.files.map(f => f.id)), sobra = [...nFiles.keys()].filter(id => !usa.has(id));
   if (sobra.length) remover([], sobra); if (vaziaNota(i) && itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); }
   nota = null; const e = ed; ed = null; e.fim(); $('nMenuCx').hidden = true;
 }
@@ -767,7 +837,7 @@ const DATA = /^\d{4}-\d{2}-\d{2}$/, txt = v => typeof v === 'string' ? v : '';
 const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t).trim().toLowerCase().slice(0, 30)).filter(Boolean))];
 function confere(x) {
   if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
-  if (!x || typeof x.id !== 'string' || !GAV.includes(x.d)) return null;
+  if (!x || typeof x.id !== 'string' || ![...GAV, ...SOLTOS].includes(x.d)) return null;
   return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
 async function restaurar(f) {
@@ -800,6 +870,7 @@ async function chegada() {
     $('cTexto').value = partes.join('\n');
     cUrls = vindos.map(f => ehImg(f) ? URL.createObjectURL(f.blob) : '');
     $('cArqs').innerHTML = vindos.map((f, n) => cUrls[n] ? `<img src="${cUrls[n]}" alt="${esc(f.name)}">` : `<span>${esc(f.name)}, ${tam(f.size)}</span>`).join(''); $('cArqs').hidden = !vindos.length;
+    const d = new Set(vindos.map(casaDe)); $('cSo').textContent = 'Só guardar ' + (d.size > 1 ? '' : d.has('Galeria') ? 'na Galeria' : d.size ? 'em Documentos' : 'em Notas');
     perguntaOnde(); $('chegou').showModal(); $('chegou').focus();
   } catch { toast('Não consegui receber. Tente compartilhar de novo.'); }
 }
@@ -819,6 +890,7 @@ addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = 
 /* ---------- Toques e cliques ---------- */
 const acoes = {
   cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
+  cSo: () => { const arqs = vindos, t = $('cTexto').value.trim(); $('chegou').close(); arqs.length ? guardaSoltos(arqs, '', arqs.some(f => f.name.includes(t)) ? '' : t.replace(/\s*\n\s*/g, ' ')) : criar('Notas', t, [], false); },
   cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
   ir: (i, b) => { if ($('opcoes').open) $('opcoes').close(); ir(b.dataset.g); }, voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
@@ -827,7 +899,8 @@ const acoes = {
   mesAntes: () => mudaMes(-1), mesDepois: () => mudaMes(1), mesHoje: () => { mes = hoje().slice(0, 7); dia = ''; desenhar(); },
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
   filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
-  poeTag: (i, b) => { poeTag(b.dataset.t); $('eTag').focus(); }, tiraTag: (i, b) => { nota.tags = nota.tags.filter(t => t !== b.dataset.t); if (itens.includes(nota)) salvar(nota); desenhaTags(); },
+  poeTag: (i, b) => { const c = doc ? tagsDoc : tagsNota; c.poe(b.dataset.t); c.foco(); }, tiraTag: (i, b) => (doc ? tagsDoc : tagsNota).tira(b.dataset.t),
+  dFecha: () => fechaDoc(), dApaga: () => { const i = doc[0]; fechaDoc(); apagar(i); },
   nFecha: () => fechaNota(), nFaz: (i, b) => b.dataset.f === 'anexa' ? $('arquivos').click() : ed.faz(b.dataset.f),
   nMenu: () => { const m = $('nMenuCx'); m.hidden = !m.hidden; $('nMais').setAttribute('aria-expanded', !m.hidden); if (!m.hidden) { $('nFixaT').textContent = nota.pin ? 'Tirar do topo' : 'Fixar no topo'; $('nGav').innerHTML = GAV.map(d => `<option${d === 'Notas' ? ' selected' : ''}>${d}</option>`).join(''); $('nDia').max = hoje(); $('nDia').value = nota.date; } },
   nFixa: () => { const i = nota, u = i.updated; i.pin = !i.pin; $('nMenuCx').hidden = true; if (itens.includes(i)) { gravar([i]); i.updated = u; desenhar(); } toast(i.pin ? 'Fixada no topo' : 'Saiu do topo'); },
@@ -837,8 +910,8 @@ const acoes = {
   deVezMesmo: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; return; } await acabaCom(lixo.filter(y => y.id === b.dataset.id)); desenhar(); },
   esvazia: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Esvaziar mesmo?'; return; } await acabaCom([...lixo]); desenhar(); toast('Lixeira vazia'); },
   verFoto: (i, b) => verFoto(b.dataset.f), fFecha: () => fechaFoto(), fAntes: () => passaFoto(-1), fDepois: () => passaFoto(1),
-  mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (GAV.includes(at)) return novoItem(at); $('escolhas').innerHTML = GAV.map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
-  escolhe: (i, b) => { $('escolher').close(); novoItem(b.dataset.g); }, naoEscolher: () => $('escolher').close(),
+  mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (at === 'Documentos') return $('docsIn').click(); if (GAV.includes(at)) return novoItem(at); $('escolhas').innerHTML = ['Casa', 'Carro', 'Contatos', 'Notas', 'Documentos', 'Transfer'].map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
+  escolhe: (i, b) => { $('escolher').close(); b.dataset.g === 'Documentos' ? $('docsIn').click() : novoItem(b.dataset.g); }, naoEscolher: () => $('escolher').close(),
   eFazer: () => situacao(false), eFiz: () => situacao(true), feito: i => concluir(i),
   em: (i, b) => { perguntando = ''; const n = +b.dataset.n; if (n) { i.remind = somaMeses(n); salvar(i); toast('Vou lembrar em ' + porExtenso(i.remind)); } else desenhar(); },
   deNovo: i => { i.remind = ''; const n = novo(i.d, { text: i.text, body: i.body }); itens.push(n); gravar([i, n]); concluir(n); },
@@ -847,7 +920,7 @@ const acoes = {
   apagar: () => { const i = aberto; if (espera) lerEditor(); if (!itens.includes(i)) return fechar(); aberto = null; $('editor').close(); saiDaNota(); apagar(i); },
   copiar: () => copiar([$('eText').value, $('eFoneL').hidden ? '' : $('eFone').value, $('eBody').value].filter(Boolean).join('\n')), copiaFone: i => copiar(i.phone),
   clipeE: () => $('arquivos').click(),
-  baixar: async (i, b) => { const a = await arquivo(b.dataset.id); a ? baixar(a.name, a.blob) : toast('Não achei este arquivo'); },
+  baixar: async (i, b) => { if (doc) lerDoc(); const a = await arquivo(b.dataset.id), f = itens.flatMap(x => x.files).find(x => x.id === b.dataset.id); a ? baixar(f?.name || a.name, a.blob) : toast('Não achei este arquivo'); },
   tiraAnexo: async (i, b) => { if (nota && !aberto) lerNota(); const it = aberto || nota, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); if (nota === it) nFiles.delete(f.id); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); if (nota === it) nFiles.set(f.id, f); await gravar([it], a ? [a] : []); if (aberto === it || nota === it) desenhaAnexos(); desenhar(); }); },
   opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = (lixo.length ? lixo.length + ' na lixeira. ' : '') + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
   backup, restaurar: () => $('restaura').click(),
@@ -867,30 +940,35 @@ document.addEventListener('keydown', e => {
 });
 $('busca').addEventListener('input', e => { q = e.target.value.trim(); dia = ''; limite = 60; desenhar(); });
 $('arquivos').addEventListener('change', e => { receber(e.target.files, aberto ? 'editor' : 'nota'); e.target.value = ''; });
-$('fotosIn').addEventListener('change', e => { receber(e.target.files, 'galeria'); e.target.value = ''; });
+$('fotosIn').addEventListener('change', e => { receber(e.target.files, 'solto'); e.target.value = ''; });
+$('docsIn').addEventListener('change', e => { receber(e.target.files, 'documentos'); e.target.value = ''; });
 $('restaura').addEventListener('change', e => { if (e.target.files[0]) restaurar(e.target.files[0]); e.target.value = ''; });
+// Print colado chega sempre como 'image.png': ganha um nome que dá para achar
+const nomePrint = f => { const d = new Date(); return /^image\.\w+$/i.test(f.name) ? new File([f], `Print ${pad(d.getDate())}-${pad(d.getMonth() + 1)} ${pad(d.getHours())}h${pad(d.getMinutes())}.${ext(f.name)}`, { type: f.type }) : f; };
+const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : at === 'Documentos' ? 'documentos' : 'solto'; // para onde vai o que é jogado nesta tela
 document.addEventListener('paste', e => {
   if (e.defaultPrevented) return;
-  if (['opcoes', 'chegou', 'escolher', 'foto'].some(d => $(d).open)) return;
-  const f = [...(e.clipboardData?.files || [])], t = e.clipboardData?.getData('text/plain') || '';
+  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc'].some(d => $(d).open)) return;
+  const f = [...(e.clipboardData?.files || [])].map(nomePrint), t = e.clipboardData?.getData('text/plain') || '';
   if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
-  if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : at === 'Transfer' ? 'transfer' : 'item'); }
+  if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : destino()); }
   else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); const d = aqui(), c = $(d === 'Notas' ? 'nText' : 'eText'); novoItem(d); c.value = t.trim(); c.dispatchEvent(new Event('input')); }
 });
-const alvo = e => aberto ? 'editor' : nota && e.target.closest?.('#nota') ? 'nota' : at === 'Transfer' || e.target.closest?.('#transPC') ? 'transfer' : 'item';
+const alvo = e => aberto ? 'editor' : nota && e.target.closest?.('#nota') ? 'nota' : e.target.closest?.('#transPC') ? 'transfer' : destino();
+const paraOnde = e => { const t = [...(e.dataTransfer.items || [])].map(x => casaDe({ type: x.type })), g = t.filter(x => x === 'Galeria').length; return !g ? ' em Documentos' : g === t.length ? ' na Galeria' : ''; };
 const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
-document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui() }[alvo(e)]; });
+document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), documentos: 'Solte para guardar em Documentos', solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
-document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); receber(e.dataTransfer.files, alvo(e)); });
+document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); const pasta = [...e.dataTransfer.items].filter(x => x.kind === 'file').map(x => !!x.webkitGetAsEntry?.()?.isDirectory), l = [...e.dataTransfer.files].filter((f, n) => !pasta[n]); if (pasta.includes(true)) toast('Pasta não entra. Solte os arquivos que estão dentro dela.'); if (l.length) receber(l, alvo(e)); });
 for (const m of [pc, larga]) m.addEventListener('change', () => { if ($('escolher').open) $('escolher').close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
-addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); });
+addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); });
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });
 function virada() { const n = itens.length; limparVencidos(); if (hoje() !== diaAtual || n !== itens.length) { diaAtual = hoje(); desenhar(); } }
 setInterval(virada, 6e4);
 const ler = async () => { const l = await mexer('readonly', i => i.getAll()); const t = l.map(confere).filter(Boolean); itens = t.filter(i => !i.lixo); lixo = t.filter(i => i.lixo); return new Set(l.filter(x => x.d === 'Trabalho').map(x => x.id)); };
 if (canal) canal.onmessage = async () => { // outra aba mudou alguma coisa
-  if (aberto || vendo || !banco) return; await ler();
+  if (aberto || vendo || doc || !banco) return; await ler();
   if (nota) { const v = nota, k = itens.findIndex(i => i.id === v.id); if (k >= 0 && (nSuja || itens[k].updated <= v.updated)) itens[k] = v; else if (k >= 0) { const e = ed; nota = null; ed = null; e.fim(); abrirNota(itens[k]); } else if (lixo.some(i => i.id === v.id)) { const e = ed; nota = null; ed = null; e.fim(); if (!pc.matches) saiDaNota(); } }
   desenhar(); autoNota();
 };

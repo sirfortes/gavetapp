@@ -1,6 +1,6 @@
 # Gaveta
 
-> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.6**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
+> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.7**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
 
 Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depois. É um bloco de notas com regras, feito para substituir o grupo do WhatsApp comigo mesmo.
 
@@ -10,11 +10,13 @@ Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depo
 
 - **Início:** o que está por fazer em Casa e Carro, começando pelo que é para hoje
 - **Botão +:** escolhe a gaveta e já abre o item para escrever
+- **Jogou, guardou:** arraste, cole ou compartilhe um arquivo e ele vai sozinho para o lugar certo, sem abrir nada
 - **Lixeira:** guarda por 30 dias o que for apagado
 - Calendário e busca em todas as gavetas
 - **Casa e Carro:** o que está por fazer e o que já foi feito, com lembrete dentro do app
 - **Notas:** lista e nota lado a lado no PC, com tags, texto formatado, listas de marcar e imagens no meio do texto. Salvam sozinhas e aceitam atalhos do Markdown
 - **Galeria:** todas as fotos guardadas, venham de qual gaveta vierem
+- **Documentos:** PDF, Word, planilha e outros arquivos soltos, com tags, para baixar quando precisar
 - **Contatos:** nome, telefone e observação, digitados numa linha só
 - Tela que se adapta do celular ao monitor grande
 - Fotos e arquivos anexados, de até 25 MB cada
@@ -60,5 +62,5 @@ Abra o endereço acima no Chrome do Android e, no menu do navegador, escolha a o
 ```
 pip install playwright
 playwright install chromium
-python testador/testador_gaveta_alpha_0.6.py index.html
+python testador/testador_gaveta_alpha_0.7.py index.html
 ```

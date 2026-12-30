@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.6.
+"""Testador da Gaveta, versao alpha 0.7.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.6.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.7.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -226,8 +226,8 @@ SOLTA = """([tipo, alvo]) => { const d = new DataTransfer(); d.items.add(new Fil
  const e = tipo === 'paste' ? new ClipboardEvent('paste', {clipboardData:d, bubbles:true, cancelable:true}) : new DragEvent(tipo, {dataTransfer:d, bubbles:true, cancelable:true});
  document.querySelector(alvo).dispatchEvent(e); }"""
 
-@teste(22, "Colar print fora de uma nota cria uma nota", ("pc",))
-def _(a): a.p.evaluate(SOLTA, ["paste", "#vista"]); expect(a.p.locator("#nDoc .foto")).to_have_count(1); a.p.wait_for_timeout(500); a.recarregar(); a.ir("Notas"); a.tem("print.png")
+@teste(22, "Colar print fora de uma nota vai para a Galeria", ("pc",))
+def _(a): a.p.evaluate(SOLTA, ["paste", "#vista"]); a.p.wait_for_timeout(300); a.recarregar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1); a.ir("Notas"); a.nao_tem("print.png")
 
 @teste(23, "Arrastar arquivo", ("pc",))
 def _(a):
@@ -245,7 +245,7 @@ def _(a):
     transfer(a); a.tem("some em 7 dias"); a.ir("Inicio"); a.nao_tem("relatorio.txt"); expect(a.calendario().locator(".tem")).to_have_count(0)
 
 @teste(26, "Guardar do Transfer")
-def _(a): transfer(a); a.p.locator("#vista [data-a=deVez]").click(); a.nao_tem("relatorio.txt"); a.ir("Notas"); a.tem("relatorio.txt")
+def _(a): transfer(a); a.p.locator("#vista [data-a=deVez]").click(); a.nao_tem("relatorio.txt"); a.ir("Documentos"); a.tem("relatorio.txt"); a.ir("Notas"); a.nao_tem("relatorio.txt"); a.ir("Transfer"); a.guardar("So texto", gaveta="Transfer"); a.p.locator("#vista [data-a=deVez]").first.click(); a.ir("Notas"); expect(a.itens()).not_to_have_count(0)
 
 @teste(27, "Transfer some em 7 dias (adiantando o relogio)")
 def _(a):
@@ -421,11 +421,11 @@ def _(a):
     a.p.click("#fDepois"); expect(a.p.locator("#fDe")).to_contain_text("Geladeira"); a.p.click("#fDe"); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.titulo()).to_have_value("Geladeira"); a.fechar(); expect(a.p.locator("#titulo")).to_have_text("Galeria")
     a.p.wait_for_timeout(500); assert a.p.url.endswith("#galeria"), a.p.url
 
-@teste("G3", "Galeria: + guarda fotos em Notas")
+@teste("G3", "Galeria: + guarda fotos soltas")
 def _(a):
     a.ir("Galeria"); a.tem("Nenhuma foto ainda")
     with a.p.expect_file_chooser() as c: a.p.locator("[data-a=mais]:visible").click()
-    c.value.set_files([dict(name=n, mimeType=t, buffer=b) for n, t, b in (FOTO_ARQ, FOTO2)]); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2); a.ir("Notas"); expect(a.itens()).to_have_count(1); a.recarregar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2)
+    c.value.set_files([dict(name=n, mimeType=t, buffer=b) for n, t, b in (FOTO_ARQ, FOTO2)]); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2); a.ir("Notas"); expect(a.itens()).to_have_count(0); a.recarregar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2)
 
 @teste("G4", "Galeria: apagar o item tira a foto, e baixar funciona")
 def _(a):
@@ -565,6 +565,70 @@ def _(a):
 # ---------------------------------------------------------------- app instalado
 def pronto(a): a.p.evaluate("navigator.serviceWorker.ready.then(() => new Promise(r => navigator.serviceWorker.controller ? r() : navigator.serviceWorker.addEventListener('controllerchange', r)))")
 
+JOGA = """([tipo, alvo, fs]) => { const d = new DataTransfer(); fs.forEach(([n, t, b]) => d.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], n, { type: t })));
+ const e = tipo === 'paste' ? new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }) : new DragEvent(tipo, { dataTransfer: d, bubbles: true, cancelable: true }); document.querySelector(alvo).dispatchEvent(e); }"""
+PDF_ARQ, DOCX_ARQ = ("conta de luz.pdf", "application/pdf", b"%PDF-1.4 teste"), ("ata.docx", "", b"PK teste")
+def jogar(a, *arqs, tipo="drop", alvo="body"): a.p.evaluate(JOGA, [tipo, alvo, [[n, t, __import__("base64").b64encode(b).decode()] for n, t, b in arqs]])
+def aviso(a, texto): expect(a.p.locator("#toast")).to_contain_text(texto)
+def sem_janela(a): expect(a.p.locator("dialog[open]")).to_have_count(0)
+
+@teste("D1", "Jogar um PDF no Inicio: vai para Documentos sem abrir nada")
+def _(a):
+    jogar(a, PDF_ARQ); aviso(a, "Guardado em Documentos"); sem_janela(a); expect(a.p.locator("#titulo")).to_have_text("Início"); a.ir("Documentos"); a.tem("conta de luz.pdf"); a.recarregar(); a.tem("conta de luz.pdf"); a.ir("Notas"); a.nao_tem("conta de luz"); a.ir("Transfer"); a.nao_tem("conta de luz")
+
+@teste("D2", "Colar um print: vai para a Galeria com nome")
+def _(a):
+    jogar(a, ("image.png", "image/png", FOTO), tipo="paste"); aviso(a, "Guardada na Galeria"); sem_janela(a); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1); a.vista.locator("[data-a=verFoto]").click(); expect(a.p.locator("#fDe")).to_contain_text("Print " + datetime.now().strftime("%d-%m")); a.p.click("#fDe"); expect(a.p.locator("#doc")).to_be_visible(); foto_abre(a, "#dImg"); a.p.click("[data-a=dFecha]"); sem_janela(a); a.ir("Documentos"); a.nao_tem("Print")
+
+@teste("D3", "Varios de uma vez: cada um no seu lugar, tag em todos e desfazer")
+def _(a):
+    jogar(a, PDF_ARQ, DOCX_ARQ, FOTO_ARQ); aviso(a, "2 em Documentos, 1 na Galeria"); a.p.locator("#toast button", has_text="Pôr tag").click(); expect(a.p.locator("#dTit")).to_have_text("3 arquivos"); expect(a.p.locator("#dTag")).to_be_focused(); a.p.fill("#dTag", "Casa Nova"); a.p.press("#dTag", "Enter"); a.p.click("[data-a=dFecha]"); a.ir("Documentos"); expect(a.vista.locator(".doc", has_text="#casa nova")).to_have_count(2)
+    jogar(a, ("outro.pdf", "application/pdf", b"x")); a.tem("outro.pdf"); a.p.locator("#toast button", has_text="Desfazer").click(); a.nao_tem("outro.pdf"); a.filtro("casa nova").click(); expect(a.itens()).to_have_count(2); a.recarregar(); a.nao_tem("outro.pdf"); a.lixeira(); a.nao_tem("outro.pdf")
+
+@teste("D4", "Baixar direto da lista e renomear")
+def _(a):
+    jogar(a, PDF_ARQ); a.ir("Documentos"); arq, nome = a.baixar(lambda: a.vista.locator("[data-a=baixar]").click()); assert nome == "conta de luz.pdf" and arq.read_bytes() == PDF_ARQ[2]
+    a.itens().first.click(); expect(a.p.locator("#dNome")).to_have_value("conta de luz"); a.p.fill("#dNome", "luz dezembro"); arq, nome = a.baixar(lambda: a.p.click("#dBaixar")); assert nome == "luz dezembro.pdf", nome; a.p.click("[data-a=dFecha]"); a.tem("luz dezembro.pdf"); a.recarregar(); a.tem("luz dezembro.pdf"); a.itens().first.click(); a.p.fill("#dNome", ""); a.p.click("[data-a=dFecha]"); a.tem("luz dezembro.pdf")
+
+@teste("D5", "Tags de Documentos separadas das de Notas, e arquivo novo no filtro ja nasce com a tag")
+def _(a):
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("danota"); a.pronto(); a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(0); a.p.fill("#dTag", "contas"); a.p.click("[data-a=dFecha]"); a.tem("#contas"); a.filtro("contas").click(); jogar(a, DOCX_ARQ); a.tem("ata.docx"); expect(a.itens()).to_have_count(2); a.ir("Notas"); expect(a.filtro("contas")).to_have_count(0); expect(a.filtro("danota")).to_have_count(1)
+
+@teste("D14", "Fechar a janela no primeiro clique, mesmo com sugestoes de tag abertas")
+def _(a):
+    jogar(a, PDF_ARQ, DOCX_ARQ); a.ir("Documentos"); a.itens().first.click(); a.por_doc = [a.p.fill("#dTag", t) or a.p.press("#dTag", "Enter") for t in ("contas", "garantia de compra", "imposto de renda", "escola", "igreja nova")]; a.p.click("[data-a=dFecha]"); a.itens().last.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(5); a.p.click("[data-a=dFecha]"); sem_janela(a)
+
+@teste("D6", "Imagem em Documentos aparece nos dois lugares")
+def _(a):
+    a.ir("Documentos"); a.p.set_input_files("#docsIn", [dict(name="rg.png", mimeType="image/png", buffer=FOTO)]); a.tem("rg.png"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+
+@teste("D7", "Busca por nome e por tag; anexo de nota nao entra em Documentos")
+def _(a):
+    jogar(a, PDF_ARQ, DOCX_ARQ); a.guardar("Com anexo", arqs=[NOTA_ARQ]); a.ir("Documentos"); a.nao_tem("relatorio"); a.vista.get_by_text("ata.docx").click(); a.p.fill("#dTag", "reuniao"); a.p.click("[data-a=dFecha]"); a.buscar("conta"); expect(a.itens()).to_have_count(1); a.p.fill("#busca", "#reuniao"); expect(a.itens()).to_have_count(1); a.tem("ata.docx"); a.ir("Inicio"); a.buscar("luz"); a.tem("conta de luz.pdf"); a.itens().first.click(); expect(a.p.locator("#dNome")).to_have_value("conta de luz")
+
+@teste("D8", "Apagar, lixeira e restaurar documento")
+def _(a):
+    jogar(a, PDF_ARQ); a.ir("Documentos"); a.itens().first.click(); a.p.click("[data-a=dApaga]"); a.nao_tem("conta de luz"); a.lixeira(); a.tem("conta de luz.pdf"); a.p.click("[data-a=devolve]"); a.ir("Documentos"); a.tem("conta de luz.pdf"); arq, _n = a.baixar(lambda: a.vista.locator("[data-a=baixar]").click()); assert arq.read_bytes() == PDF_ARQ[2]
+
+@teste("D9", "Documentos e fotos soltas no backup")
+def _(a):
+    jogar(a, PDF_ARQ, FOTO_ARQ); aviso(a, "1 em Documentos, 1 na Galeria"); arq = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.ir("Documentos"); a.nao_tem("conta de luz"); a.restaurar(arq); a.ir("Documentos"); a.tem("conta de luz.pdf"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+
+@teste("D10", "Escolher Documentos no botao novo abre a escolha de arquivo")
+def _(a):
+    with a.p.expect_file_chooser() as fc: a.p.locator("[data-a=mais]:visible").click(); a.p.locator("#escolher [data-g=Documentos]").click()
+    fc.value.set_files([dict(name=PDF_ARQ[0], mimeType=PDF_ARQ[1], buffer=PDF_ARQ[2])]); aviso(a, "Guardado em Documentos"); a.ir("Documentos"); a.tem("conta de luz.pdf")
+
+@teste("D11", "Voltar do celular fecha a janela do documento", ("celular",))
+def _(a): a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); expect(a.p.locator("#doc")).to_be_visible(); a.p.go_back(); expect(a.p.locator("#doc")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Documentos"); a.p.go_back(); expect(a.p.locator("#titulo")).to_have_text("Início")
+
+@teste("D12", "Soltar em nota aberta, Casa e coluna do Transfer continua como antes", ("pc",))
+def _(a):
+    a.ir("Casa"); jogar(a, PDF_ARQ, alvo="#vista"); expect(a.p.locator("#eAnexos .anexo")).to_contain_text("conta de luz.pdf"); a.p.click("#ePronto"); a.ir("Inicio"); jogar(a, DOCX_ARQ, alvo="#transPC"); expect(a.p.locator("#transPC")).to_contain_text("ata.docx"); a.guardar("N"); jogar(a, NOTA_ARQ, alvo="#nCorpo"); expect(a.p.locator("#nAnexos")).to_contain_text("relatorio.txt"); a.ir("Documentos"); expect(a.itens()).to_have_count(0)
+
+@teste("D13", "Arquivo com nome malicioso aparece como texto")
+def _(a): jogar(a, ("<img src=x onerror=window.furou=1>.pdf", "application/pdf", b"x")); a.ir("Documentos"); a.tem("<img src=x"); a.itens().first.click(); a.p.wait_for_timeout(200); assert not a.p.evaluate("window.furou")
+
 def compartilhar(a, titulo="", texto="", link="", arquivos=()):
     """Faz o mesmo pedido que o Android faz ao compartilhar com o app."""
     pronto(a)
@@ -605,6 +669,14 @@ def _(a):
 
 @teste("A7", "Desistir de compartilhar nao guarda nada", ("celular",))
 def _(a): compartilhar(a, texto="Nao quero"); a.p.click("[data-a=cSair]"); a.nao_tem("Nao quero"); a.recarregar(); expect(a.p.locator("#chegou")).to_be_hidden(); a.nao_tem("Nao quero")
+
+@teste("A9", "Compartilhar PDF: So guardar, um toque", ("celular",))
+def _(a):
+    compartilhar(a, texto="Segue a conta", arquivos=[PDF_ARQ]); expect(a.p.locator("#cSo")).to_have_text("Só guardar em Documentos"); a.p.click("#cSo"); expect(a.p.locator("#chegou")).to_be_hidden(); aviso(a, "Guardado em Documentos"); expect(a.p.locator("#titulo")).to_have_text("Início"); a.ir("Documentos"); a.itens().first.click(); expect(a.p.locator("#dObs")).to_have_value("Segue a conta"); a.recarregar(); expect(a.p.locator("#chegou")).to_be_hidden(); a.ir("Documentos"); expect(a.itens()).to_have_count(1)
+
+@teste("A10", "Compartilhar foto e texto com So guardar", ("celular",))
+def _(a):
+    compartilhar(a, arquivos=[FOTO_ARQ]); expect(a.p.locator("#cSo")).to_have_text("Só guardar na Galeria"); a.p.click("#cSo"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1); compartilhar(a, texto="Uma frase"); a.p.click("#cSo"); a.ir("Notas"); a.tem("Uma frase")
 
 @teste("A8", "Compartilhar mostra so onde da para guardar", ("celular",))
 def _(a): compartilhar(a, texto="Oficio"); expect(a.p.locator("#chegou .gavs button")).to_have_count(5); expect(a.p.locator("#chegou [data-g=Galeria]")).to_have_count(0)
