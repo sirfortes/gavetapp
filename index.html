@@ -12,7 +12,7 @@
 <style>
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454;
+:root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454;--lado:#1B1D1C;--aberta:#2F3230;
 /* cor de cada tipo de arquivo: um tema novo só precisa trocar estas variáveis */
 --t-pdf:#E8736A;--t-texto:#74A9E6;--t-planilha:#6FBF82;--t-slides:#E8975A;--t-zip:#E6CF62;--t-arte:#AB8FE0;--t-midia:#DE8BB4;--t-outro:#A5A9A5;--t-ink:#1B1C1C;
 /* bolinhas das tags */
@@ -47,19 +47,25 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .gavs button{height:66px;padding:9px 12px;border-radius:16px;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .cols .card{align-items:flex-start}
-.tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.filtro{display:flex;align-items:center;gap:2px}
+.btT{min-height:44px;max-width:100%;padding:0 14px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;color:var(--sec);display:inline-flex;align-items:center;gap:7px}.btT>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btT.on{color:var(--ambar)}.btT svg{width:17px;height:17px}
+#nTag{background:var(--campo);color:var(--ink);max-width:190px;flex:none}
+#pTag{height:44px;border:0;border-radius:12px;background:var(--campo);padding:0 14px;font-size:16px;flex:none}
+#pLista{display:flex;flex-direction:column;gap:2px;overflow-y:auto;max-height:min(340px,46dvh);scrollbar-width:thin;scrollbar-color:var(--campo) transparent}
+.linT{display:flex;align-items:center;border-radius:12px;flex:none}.linT .cor{width:42px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px}
+.linT .nmT{flex:1;min-height:46px;padding:0 12px 0 2px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;overflow-wrap:anywhere}.linT .nmT:only-child{padding-left:14px}.linT em{font-style:normal;font-weight:400;font-size:13px;color:var(--sec);margin-left:auto}.linT svg{color:var(--ambar);width:20px;height:20px;margin-left:auto}.linT em+svg{margin-left:0}
+@media(hover:hover){.linT:hover{background:#4C514E}}
 .tag{min-height:44px;padding:0 14px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;flex:none;max-width:100%;overflow-wrap:anywhere}
 .pinta{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--b);flex:none}
-.tg{display:inline-flex;align-items:center;gap:6px;margin-left:10px;max-width:100%;vertical-align:bottom}.tg:first-child{margin-left:0}
+.tg{display:inline-flex;align-items:center;gap:6px;margin-right:10px;max-width:100%;vertical-align:bottom}.sec>span:first-child:not(.tg){margin-right:10px}
 .duo{padding:0}.duo button{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding-right:14px;overflow-wrap:anywhere}.duo .cor{width:34px;padding:0 8px 0 14px;flex:none}
 #corMenu h2{font-size:16px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}#cores{display:grid;grid-template-columns:repeat(5,44px);gap:6px;justify-content:start}
 #cores button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#cores .pinta{width:28px;height:28px}#cores [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .tag i{font-style:normal;color:var(--sec);font-weight:500}
-.tag.on{background:var(--ambar);color:var(--bg)}.tag.on i{color:inherit}.tag.on .pinta{box-shadow:0 0 0 2px var(--bg)}
-#eTags,#dTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#eTags .tag,#dTags .tag{background:var(--sel)}#eTags .sug,#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
-#eTagsL,#eSug,#dTagsL,#dSug{display:contents}
-#eTag,#dTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
+#dTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dTags .tag{background:var(--sel)}#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
+#dTagsL,#dSug{display:contents}
+#dTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
 .tipo{width:52px;height:52px;border-radius:11px;background:var(--t,var(--sel));color:var(--t-ink);font-weight:700;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;overflow:hidden}.tipo svg{width:23px;height:23px;stroke-width:1.9}.tipo img{width:100%;height:100%;object-fit:cover}
 .doc{align-items:center!important}.doc .abre{display:flex;align-items:center;gap:12px;min-width:0}.doc .abre>span:last-child{min-width:0;overflow-wrap:anywhere}.doc b{font-size:16px}
 #dImg{max-width:100%;max-height:34vh;object-fit:contain;border-radius:12px;justify-self:start}#dNomeL,#dObsL,#doc>*{flex:none}
@@ -208,8 +214,8 @@ dialog::backdrop{background:#161817b8}
 @media(max-width:999px) and (max-height:520px){body{overflow:auto}#app{height:auto;min-height:100dvh}#vista{overflow:visible}}
 /* Menu à esquerda a partir de 1000px; calendário e Transfer à direita a partir de 1280px */
 @media(min-width:1000px){
-#app{padding:24px;display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px 24px}
-#lado{display:flex;flex-direction:column;gap:6px;grid-row:1/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent}
+#app{padding:24px;display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px 24px}
+#lado{background:var(--lado);margin:-24px 0 -24px -24px;padding:24px 6px 24px 24px;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:6px;grid-row:1/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent}
 #lado h1{margin:4px 12px 12px;font-size:30px;letter-spacing:-.03em}
 #novo{min-height:50px;flex:none;gap:8px;margin-bottom:8px;font-size:16px;border-radius:14px}
 #lado nav{display:contents}
@@ -222,27 +228,27 @@ dialog::backdrop{background:#161817b8}
 #voltar,#menu,#tiles,#mais{display:none!important}
 #vista{padding-bottom:26px!important}
 #nText{scrollbar-width:none}
-#vista:not(.painel),#lado,#direita{scrollbar-gutter:stable;margin-right:-18px;padding-right:8px} /* a barra fica no vão entre as colunas, longe do conteúdo */
+#vista:not(.painel),#direita{scrollbar-gutter:stable;margin-right:-18px;padding-right:8px} /* a barra fica no vão entre as colunas, longe do conteúdo */
 #meio{grid-column:2;grid-row:2}
 #vista.painel{border-radius:22px;padding:22px 26px}
-.tags{display:none}
 .lin{padding:0 6px 0 10px;border-radius:0}.lin .abre{min-height:50px;padding:4px 0}.lin .tipo{width:36px;height:36px}.lin .sub2{display:none}
 .listaCx{container-type:inline-size}
-.lin .col,.cabLin .col{display:block;width:72px}.lin .c-tipo,.cabLin .c-tipo{width:56px}.lin .c-data,.cabLin .c-data{width:138px}.lin .c-tag,.cabLin .c-tag{width:130px}.lin .c-tag{overflow:hidden;white-space:nowrap}.lin .c-tag .tg{margin:0 8px 0 0}
+.lin .col,.cabLin .col{display:block;width:72px}.lin .c-tipo,.cabLin .c-tipo{width:56px}.lin .c-data,.cabLin .c-data{width:138px}.lin .c-tag,.cabLin .c-tag{width:130px}.lin .c-tag{overflow:hidden;white-space:nowrap}
 @container(max-width:760px){.lin .c-tipo,.cabLin .c-tipo{display:none}.lin .c-tag,.cabLin .c-tag{width:104px}}
 .cabLin{display:flex;align-items:center;gap:12px;padding:0 50px 0 58px;border-bottom:1px solid var(--sel)}.cabLin button{height:36px;color:var(--sec);font-size:14px;font-weight:600;white-space:nowrap}.cabLin button:first-child{flex:1}.cabLin [aria-pressed=true]{color:var(--ambar)}
-#verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop,#corMenu::backdrop{background:none}#verMenu .cab{display:none}
+#verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop,#corMenu::backdrop,#tagPanel::backdrop{background:none}#tagPanel .cab{display:none}
+#tagPanel[open]{position:fixed;margin:0;width:290px;padding:10px;gap:8px;border-radius:18px;background:var(--sel)}
+#topo .btT{background:none;padding:0 8px;max-width:150px}#topo .btT:hover{background:var(--painel)}#topo .filtro .ico{width:32px}#nTag{min-height:38px;margin-top:3px;border-radius:12px}
+#verMenu .cab{display:none}
 #corMenu[open]{position:fixed;margin:0;width:auto;max-width:290px;padding:8px 14px 14px;gap:6px;border-radius:18px;background:var(--campo)}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
 #toast{bottom:28px}
-#lado .subL .pinta{flex:none}#lado .subL{display:flex;align-items:center;padding-left:5px;flex:none}#lado .subL .cor{width:42px;height:38px;padding:0;justify-content:center;border-radius:12px}#lado .subL .cor:hover{background:var(--painel)}
-#lado .sub{flex:1;height:38px;padding:0 14px 0 1px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
 #lixPC{height:44px;flex:none;margin-top:auto;padding:0 14px;border-radius:14px;color:var(--sec);font-weight:600;font-size:15px;display:flex;align-items:center;gap:12px}#lixPC[aria-current]{background:var(--campo);color:var(--ink)}
 #lixCel{display:none}
-.emNotas{grid-template-columns:208px 280px minmax(0,1fr)!important}
+.emNotas{grid-template-columns:224px 280px minmax(0,1fr)!important}
 .emNotas #direita{display:none!important}
 .emNotas .cols{grid-template-columns:1fr;gap:4px}.emNotas .card{background:none;padding:11px 12px;border-radius:13px}.emNotas .card b{font-size:16px}
-.emNotas .card .corpo{-webkit-line-clamp:2;font-size:14px}.emNotas .card:hover{background:var(--painel)}.emNotas .card.sel{background:var(--sel)}.emNotas .mini{width:44px;height:44px}
+.emNotas .card .corpo{-webkit-line-clamp:2;font-size:14px}.emNotas .card:hover{background:#292C2B}.emNotas .card.sel{background:var(--aberta)}.emNotas .mini{width:44px;height:44px}
 #nota{position:relative;inset:auto;z-index:1;grid-column:3;grid-row:1/3;background:var(--painel);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 #nBarra{order:0;grid-column:1;grid-row:1;background:none;border:0;padding:12px 0 8px 18px;flex-wrap:wrap}#nBarra button{width:38px;height:38px}#nBarra button:hover{background:var(--campo)}
 #nTopo{grid-column:2;grid-row:1;padding:12px 14px 8px;align-items:flex-start}#nTopo #nVolta{display:none}#nSalvo{line-height:44px;white-space:nowrap}
@@ -255,10 +261,11 @@ dialog::backdrop{background:#161817b8}
 #escolhas button{height:46px;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:0 12px;border-radius:11px;background:none}
 #escolhas button:hover,#escolhas button:focus-visible{background:#565C58;outline:0}
 }
+@media(min-width:1000px) and (max-width:1279px){#nota{grid-template-rows:auto auto minmax(0,1fr)!important}#nTopo{grid-column:1/3!important;padding-bottom:0!important}#nBarra{grid-column:1/3!important;grid-row:2!important}#nBarra button{width:35px!important}#nCorpo{grid-row:3!important}}
 @media(min-width:1280px){
-#app{grid-template-columns:208px minmax(0,1fr) 316px}
+#app{grid-template-columns:224px minmax(0,1fr) 316px}
 #agenda{display:none!important}
-.emNotas{grid-template-columns:208px 330px minmax(0,1fr)!important}
+.emNotas{grid-template-columns:224px 330px minmax(0,1fr)!important}
 #direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent}
 #calPC{background:var(--painel);border-radius:22px;padding:14px;flex:none}
 #transPC{flex:1 0 auto;padding:18px;border:2px dashed #6A706C;border-radius:22px;display:flex;flex-direction:column;gap:10px}
@@ -277,6 +284,7 @@ dialog::backdrop{background:#161817b8}
     <button id="voltar" class="ico" data-a="voltar" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="titulo">Gaveta</h1>
     <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
+    <span id="filtroPC"></span>
     <button id="verPor" class="ico" data-a="verPor" aria-label="Visualização e ordem"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5"/></svg></button>
     <button id="lupa" class="ico" data-a="lupa" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24"><path id="lupaP" d="M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4"/></svg></button>
     <button id="agenda" class="ico" data-a="ir" data-g="Calendario" aria-label="Calendário"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"/></svg></button>
@@ -288,11 +296,10 @@ dialog::backdrop{background:#161817b8}
     <section id="vista" aria-live="off"></section>
   </main>
   <section id="nota" aria-label="Nota aberta" hidden>
-    <div id="nTopo"><button id="nVolta" class="ico" data-a="nFecha" aria-label="Fechar nota"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="nSalvo" class="sec" role="status"></span><button id="nMais" class="ico" data-a="nMenu" aria-label="Opções da nota" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></div>
+    <div id="nTopo"><button id="nVolta" class="ico" data-a="nFecha" aria-label="Fechar nota"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="nSalvo" class="sec" role="status"></span><button id="nTag" class="btT" data-a="tagsMarca"></button><button id="nMais" class="ico" data-a="nMenu" aria-label="Opções da nota" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></div>
     <div id="nBarra" role="toolbar" aria-label="Formatação"></div>
     <div id="nCorpo"><div id="nFolha">
       <textarea id="nText" rows="1" aria-label="Título da nota" placeholder="Título"></textarea>
-      <div id="eTags"><span id="eTagsL"></span><input id="eTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="eSug"></span></div>
       <div id="nDoc"></div>
       <div id="nAnexos"></div>
     </div></div>
@@ -357,6 +364,12 @@ dialog::backdrop{background:#161817b8}
   <div id="verOrdens" role="group" aria-label="Ordenar por"></div>
 </dialog>
 
+<dialog id="tagPanel" class="folha" aria-label="Tags">
+  <div class="cab"><h2>Tags</h2><button class="ico" data-a="pFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <input id="pTag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30">
+  <div id="pLista"></div>
+</dialog>
+
 <dialog id="corMenu" class="folha" aria-label="Cor da tag">
   <div class="cab"><h2 id="corTit"></h2><button class="ico" data-a="corFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cores" role="group" aria-label="Cores"></div>
@@ -381,11 +394,11 @@ dialog::backdrop{background:#161817b8}
   <p class="sec" id="conta"></p>
 </dialog>
 
-<script src="editor/editor.js?v=0.9"></script>
+<script src="editor/editor.js?v=0.10"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.9'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.10'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -514,8 +527,8 @@ function avisaSoltos(ns, desfazer) {
   const d = ns.filter(i => i.d === 'Documentos').length, g = ns.length - d;
   toast(d && g ? `${d} em Documentos, ${g} na Galeria` : (ns.length > 1 ? ns.length + ' guardados ' : ehImg(ns[0].files[0]) && g ? 'Guardada ' : 'Guardado ') + (d ? 'em Documentos' : 'na Galeria'), 'Pôr tag', () => { const l = ns.filter(i => itens.includes(i)); if (l.length) abreDoc(l, true); }, ...(desfazer ? ['Desfazer', () => { const l = ns.filter(i => itens.includes(i)); itens = itens.filter(i => !l.includes(i)); remover(l.map(i => i.id), l.flatMap(i => i.files.map(f => f.id))); desenhar(); }] : []));
 }
-async function guardaSoltos(a, d = '', body = '') {
-  const ns = a.map(f => { const g = d || casaDe(f); return novo(g, { body, files: [metaDe(f)], tags: at === g && tag ? [tag] : [] }); }), g = gravar(ns, a);
+async function guardaSoltos(a, body = '') {
+  const ns = a.map(f => { const g = casaDe(f); return novo(g, { body, files: [metaDe(f)], tags: at === g && tag ? [tag] : [] }); }), g = gravar(ns, a);
   itens.push(...ns); desenhar(); if (await g) { avisaSoltos(ns, true); if (instalado()) navigator.storage?.persist?.().catch(() => {}); }
 }
 async function receber(lista, onde, pos) {
@@ -523,7 +536,7 @@ async function receber(lista, onde, pos) {
   if (onde === 'editor' && aberto) { aberto.files.push(...a.map(metaDe)); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
   else if (onde === 'nota' && nota) await poeNaNota(a, pos);
   else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [metaDe(f)] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
-  else if (onde === 'solto' || onde === 'documentos') await guardaSoltos(a, onde === 'solto' ? '' : 'Documentos');
+  else if (onde === 'solto') await guardaSoltos(a);
   else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(metaDe) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
 }
 
@@ -605,16 +618,17 @@ function agenda() {
 }
 // Notas: tags no alto e cartões embaixo
 const listaTags = (...ds) => { const c = new Map(); itens.filter(i => ds.includes(i.d)).forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
-const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
+const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.created - a.created);
 const CORES = ['cinza', 'vermelho', 'laranja', 'amarelo', 'verde', 'ciano', 'azul', 'roxo', 'rosa']; // os tons vêm do tema (--b-cor)
 const confereCores = o => Object.entries(o && typeof o === 'object' ? o : {}).filter(([t, c]) => CORES.includes(c) && c !== 'cinza');
 let corDe; const leCores = () => { let o; try { o = JSON.parse(leLocal('gaveta-cores')); } catch {} corDe = new Map(confereCores(o)); }; leCores();
 const guardaCores = () => guardaLocal('gaveta-cores', corDe.size ? JSON.stringify(Object.fromEntries(corDe)) : '');
 const bola = t => `<span class="pinta" style="--b:var(--b-${corDe.get(t) || 'cinza'})"></span>`, tagsDe = i => i.tags.map(t => `<span class="tg">${bola(t)}<span>${esc(t)}</span></span>`).join('');
 const botaoCor = t => `<button class="cor" data-a="cor" data-t="${esc(t)}" aria-label="Mudar a cor da tag ${esc(t)}">${bola(t)}</button>`;
-const botaoTag = (t, n, c) => `<button class="${c}" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">`;
 const PINO = '<svg class="pino" viewBox="0 0 24 24" role="img" aria-label="Fixada"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg>';
-const filtros = () => { const ts = listaTags(at); return ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `<span class="tag duo${t === tag ? ' on' : ''}">${botaoCor(t)}${botaoTag(t, n, '')}${esc(t)} <i>${t === tag ? '×' : n}</i></button></span>`).join('')}</div>` : ''; };
+const ETIQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/></svg>';
+const filtroTag = () => listaTags(at).length ? `<div class="filtro"><button class="btT${tag ? ' on' : ''}" data-a="tagsFiltra" aria-haspopup="dialog" aria-label="Filtrar por tag${tag ? ': ' + esc(tag) : ''}">${tag ? bola(tag) : ETIQ}<span>${tag ? esc(tag) : 'Todas as tags'}</span></button>${tag ? '<button class="ico" data-a="tiraFiltro" aria-label="Mostrar todas as tags"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}</div>` : '';
+const filtros = () => pc.matches ? '' : filtroTag(); // no PC o botão fica no topo, ao lado da lupa
 // Documentos: só os arquivos soltos; o que está em nota, Casa ou Carro fica lá
 const docs = () => itens.filter(i => i.d === 'Documentos' && i.files.length);
 const ext = n => (n.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1];
@@ -726,13 +740,13 @@ function desenhar() {
   if (tag && !(COM_TAG.includes(at) && listaTags(at).some(x => x[0] === tag))) tag = '';
   const home = at === 'Inicio', conta = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
   $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : rotulo(at);
-  $('voltar').hidden = home; $('verPor').hidden = !VISTAS[at] || (buscando && !pc.matches); $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
+  $('voltar').hidden = home; $('filtroPC').innerHTML = pc.matches && COM_TAG.includes(at) && !(buscando && at === 'Notas') ? filtroTag() : ''; $('verPor').hidden = !VISTAS[at] || (buscando && !pc.matches); $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
   $('titulo').hidden = buscando && (!pc.matches || at === 'Notas'); $('busca').hidden = !buscando;
-  $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + at; $('busca').ariaLabel = $('busca').placeholder;
+  $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + (tag || at); $('busca').ariaLabel = $('busca').placeholder;
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
   $('tiles').hidden = !home || buscando;
   $('tiles').innerHTML = MENU.map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
-  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${COM_TAG.includes(d) && at === d ? listaTags(d).map(([t, n]) => `<div class="subL">${botaoCor(t)}${botaoTag(t, n, 'sub')}<span>${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button></div>`).join('') : ''}`).join('');
+  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>`).join('');
   $('lixPC').lastChild.textContent = 'Lixeira' + (lixo.length ? ' (' + lixo.length + ')' : ''); $('lixPC').toggleAttribute('aria-current', at === 'Lixeira'); $('lixCel').textContent = $('lixPC').lastChild.textContent;
   $('nota').hidden = !(nota || (pc.matches && at === 'Notas')); $('nota').classList.toggle('vazia', !nota);
   const v = $('vista'); v.className = !['Galeria', 'Notas', 'Documentos', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && !COM_TAG.includes(at) ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
@@ -754,7 +768,7 @@ addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
-  for (const d of ['verMenu', 'corMenu']) if ($(d).open) $(d).close();
+  const soltas = ['verMenu', 'corMenu', 'tagPanel'].filter(d => $(d).open); soltas.forEach(d => $(d).close()); if (soltas.length && (doc || (nota && !pc.matches))) return irHash(); // com algo aberto atrás, voltar fecha só a janelinha
   if (doc) fechaDoc(false);
   if (aberto) fechar(false);
   if (nota && !pc.matches) fechaNota(false);
@@ -776,7 +790,39 @@ function ajustaEditor() {
   const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
   $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
 }
-// Campo de tags: um na nota aberta, outro na janela do arquivo solto (que pode valer para vários de uma vez)
+function juntaTags(donos, texto, todas) {
+  let mudou = false;
+  for (let x of texto.split(',')) {
+    x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
+    x = todas.find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
+    for (const i of donos) if (!i.tags.some(y => norm(y) === norm(x))) { i.tags.push(x); mudou = true; }
+  }
+  return mudou;
+}
+// Painel de tags: 'filtra' escolhe o que a lista mostra; 'marca' põe e tira tags da nota aberta
+let painel = '', pVistas = new Set();
+function abrePainel(modo, b) {
+  painel = modo; pVistas = new Set(); $('pTag').value = ''; $('pTag').placeholder = modo === 'marca' ? 'Buscar ou criar tag' : 'Buscar tag'; $('pTag').ariaLabel = $('pTag').placeholder;
+  pintaPainel(); $('pTag').hidden = modo === 'filtra' && pVistas.size < 8;
+  const e = $('tagPanel'), c = b.getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, Math.min(modo === 'marca' ? c.right - 290 : c.left, innerWidth - 298)) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : '';
+  e.showModal(); pc.matches && !$('pTag').hidden ? $('pTag').focus() : e.focus();
+}
+function pintaPainel() {
+  if (!painel) return; const marca = painel === 'marca', ts = new Map(listaTags(marca ? 'Notas' : at)), tx = $('pTag').value.replace(/^[\s#]+/, '').trim(), p = norm(tx);
+  [...ts.keys(), ...(marca && nota ? nota.tags : [])].forEach(t => pVistas.add(t)); // a que você acabou de tirar continua na lista até fechar
+  const l = [...pVistas].filter(t => norm(t).includes(p)).sort(letras.compare), certo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  const linha = (t, on, n) => `<div class="linT">${botaoCor(t)}<button class="nmT" data-a="${marca ? 'marca' : 'filtra'}" data-t="${esc(t)}" aria-pressed="${on}"><span>${esc(t)}</span>${n ? `<em>${n}</em>` : ''}${on ? certo : ''}</button></div>`;
+  $('pLista').innerHTML = (marca || p ? '' : `<div class="linT"><button class="nmT" data-a="tiraFiltro" aria-pressed="${!tag}"><span>Todas as tags</span>${tag ? '' : certo}</button></div>`)
+    + l.map(t => linha(t, marca ? !!nota?.tags.includes(t) : t === tag, marca ? 0 : ts.get(t) || 0)).join('')
+    + (marca && tx && !l.some(t => norm(t) === p) ? `<div class="linT"><button class="nmT" data-a="criaTag"><span>Criar “${esc(tx.toLowerCase())}”</span></button></div>` : '')
+    || `<p class="sec" style="padding:8px 14px">${tx ? 'Nenhuma tag com esse nome.' : 'Você ainda não tem tags. Escreva o nome da primeira.'}</p>`;
+}
+function mudouTags() { if (itens.includes(nota)) { nota.updated = Date.now(); gravar([nota]); desenhar(); } pintaNTag(); pintaPainel(); }
+function pintaNTag() { const t = nota?.tags || []; $('nTag').innerHTML = !t.length ? ETIQ + '<span>Tags</span>' : t.length === 1 ? `${bola(t[0])}<span>${esc(t[0])}</span>` : `${t.slice(0, 3).map(bola).join('')}<span>${t.length} tags</span>`; $('nTag').ariaLabel = t.length ? 'Tags: ' + t.join(', ') : 'Pôr tags'; }
+$('tagPanel').addEventListener('close', () => { painel = ''; });
+$('pTag').addEventListener('input', pintaPainel);
+$('pTag').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); painel === 'marca' ? acoes.criaTag() : $('pTag').value.trim() && $('pLista').querySelector('[data-a=filtra]')?.click(); });
+// Campo de tags da janela do arquivo solto, que pode valer para vários de uma vez
 function campoTags(l, c, sug, donos) {
   l = $(l); c = $(c); sug = $(sug);
   const todas = () => listaTags(...new Set(donos().map(i => i.d))).map(x => x[0]), usadas = () => { const [i, ...r] = donos(); return i ? i.tags.filter(t => r.every(x => x.tags.includes(t))) : []; };
@@ -787,12 +833,7 @@ function campoTags(l, c, sug, donos) {
     sug.innerHTML = document.activeElement === c ? todas().filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${bola(t)}${esc(t)}</button>`).join('') : '';
   }
   function poe(t) {
-    c.value = ''; let mudou = false;
-    for (let x of t.split(',')) {
-      x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
-      x = todas().find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
-      for (const i of donos()) if (!i.tags.some(y => norm(y) === norm(x))) { i.tags.push(x); mudou = true; }
-    }
+    c.value = ''; const mudou = juntaTags(donos(), t, todas());
     mudou ? guarda() : desenha();
   }
   const tira = t => { donos().forEach(i => i.tags = i.tags.filter(x => x !== t)); guarda(); };
@@ -803,8 +844,8 @@ function campoTags(l, c, sug, donos) {
   for (const x of [l, sug]) x.addEventListener('mousedown', e => e.preventDefault()); // clicar numa tag não tira o cursor do campo, senão a lista se refaz no meio do clique
   return { desenha, poe, tira, foco: () => c.focus(), fecha: () => { if (c.value.trim()) poe(c.value); } };
 }
-const repinta = () => { desenhar(); tagsNota.desenha(); tagsDoc.desenha(); };
-const tagsNota = campoTags('eTagsL', 'eTag', 'eSug', () => nota ? [nota] : []), tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []);
+const repinta = () => { desenhar(); pintaNTag(); pintaPainel(); tagsDoc.desenha(); };
+const tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []);
 
 /* ---------- Arquivo solto aberto: nome, tags e baixar ---------- */
 function abreDoc(l, naTag = false) {
@@ -857,7 +898,7 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu', 'corMenu']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu', 'corMenu', 'tagPanel']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
 /* ---------- Nota aberta ---------- */
 // Firefox ainda não faz a caixa crescer sozinha pelo CSS
@@ -874,11 +915,11 @@ const vaziaNota = i => !i.text.trim() && !i.body.trim() && !i.files.length;
 function abrirNota(i, nova = false) {
   if (nota === i) return; soltaNota(); if (!E) return toast('O editor não carregou. Recarregue a página.');
   nota = i; nNova = nova; nSuja = false; nFiles = new Map(i.files.map(f => [f.id, f]));
-  $('nText').value = i.text; $('nSalvo').textContent = ''; $('eTag').value = ''; $('nMenuCx').hidden = true; $('nMais').setAttribute('aria-expanded', false);
+  $('nText').value = i.text; $('nSalvo').textContent = ''; $('nMenuCx').hidden = true; $('nMais').setAttribute('aria-expanded', false);
   ed = E.criar({ onde: $('nDoc'), doc: i.doc && E.paraTexto(i.doc) === i.body ? i.doc : null, texto: i.body, mudou: mudouNota, selecao: pintaBarra, carrega: endereco, abre: verFoto, arquivos: (f, pos) => receber(f, 'nota', pos) });
   const dentro = new Set(E.fotosDe(ed.doc())), fora = i.files.filter(f => ehImg(f) && !dentro.has(f.id)); // fotos de antes do editor, ou do Compartilhar, vão para o fim
   if (fora.length) ed.foto(fora.map(f => ({ id: f.id, w: pc.matches ? 60 : 100 })), 0, true);
-  tagsNota.desenha(); desenhaAnexos(); pintaBarra(); $('nCorpo').scrollTop = 0; $('nota').hidden = false; $('nota').classList.remove('vazia'); cresce('nText');
+  pintaNTag(); desenhaAnexos(); pintaBarra(); $('nCorpo').scrollTop = 0; $('nota').hidden = false; $('nota').classList.remove('vazia'); cresce('nText');
 }
 function mostraNota(i, nova = false) { if (pc.matches && at !== 'Notas') ir('Notas', true); abrirNota(i, nova); irHash(); desenhar(); }
 function novaNota(x) { mostraNota(novo('Notas', x), true); $('nText').focus(); }
@@ -908,7 +949,7 @@ async function poeNaNota(a, pos) {
 }
 // Solta a nota: salva o que falta, joga fora as fotos tiradas e descarta nota em branco
 function soltaNota() {
-  if (!nota) return; tagsNota.fecha(); lerNota(); const i = nota, usa = new Set(i.files.map(f => f.id)), sobra = [...nFiles.keys()].filter(id => !usa.has(id));
+  if (!nota) return; lerNota(); const i = nota, usa = new Set(i.files.map(f => f.id)), sobra = [...nFiles.keys()].filter(id => !usa.has(id));
   if (sobra.length) remover([], sobra); if (vaziaNota(i) && itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); }
   nota = null; const e = ed; ed = null; e.fim(); $('nMenuCx').hidden = true;
 }
@@ -958,6 +999,7 @@ const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t)
 function confere(x) {
   if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
   if (!x || typeof x.id !== 'string' || ![...GAV, ...SOLTOS].includes(x.d)) return null;
+  if (x.d === 'Documentos' && ehImg({ type: txt(x.files?.[0]?.type) })) x = { ...x, d: 'Galeria' }; // até a 0.9 dava para guardar imagem em Documentos
   return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0, em: Number(f.em) || 0, arq: Number(f.arq) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
 async function restaurar(f) {
@@ -1011,7 +1053,7 @@ addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = 
 /* ---------- Toques e cliques ---------- */
 const acoes = {
   cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
-  cSo: () => { const arqs = vindos, t = $('cTexto').value.trim(); $('chegou').close(); arqs.length ? guardaSoltos(arqs, '', arqs.some(f => f.name.includes(t)) ? '' : t.replace(/\s*\n\s*/g, ' ')) : criar('Notas', t, [], false); },
+  cSo: () => { const arqs = vindos, t = $('cTexto').value.trim(); $('chegou').close(); arqs.length ? guardaSoltos(arqs, arqs.some(f => f.name.includes(t)) ? '' : t.replace(/\s*\n\s*/g, ' ')) : criar('Notas', t, [], false); },
   cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
   ir: (i, b) => { if ($('opcoes').open) $('opcoes').close(); ir(b.dataset.g); }, voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
@@ -1019,12 +1061,16 @@ const acoes = {
   dia: (i, b) => { dia = dia === b.dataset.d ? '' : b.dataset.d; if (at === 'Transfer') { at = 'Inicio'; irHash(); } limpaBusca(); desenhar(); },
   mesAntes: () => mudaMes(-1), mesDepois: () => mudaMes(1), mesHoje: () => { mes = hoje().slice(0, 7); dia = ''; desenhar(); },
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
-  filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
-  poeTag: (i, b) => { const c = doc ? tagsDoc : tagsNota; c.poe(b.dataset.t); c.foco(); }, tiraTag: (i, b) => (doc ? tagsDoc : tagsNota).tira(b.dataset.t),
-  cor: (i, b) => { const t = b.dataset.t, c = b.getBoundingClientRect(), e = $('corMenu'); e.dataset.t = t; e.dataset.onde = b.closest('#nav,#vista,#eTagsL,#dTagsL')?.id || ''; $('corTit').textContent = 'Cor de ' + t;
+  filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; if ($('tagPanel').open) $('tagPanel').close(); desenhar(); $('vista').scrollTop = 0; },
+  tagsFiltra: (i, b) => abrePainel('filtra', b), tagsMarca: (i, b) => abrePainel('marca', b), pFecha: () => $('tagPanel').close(),
+  tiraFiltro: () => { if ($('tagPanel').open) $('tagPanel').close(); tag = ''; limite = 60; desenhar(); $('vista').scrollTop = 0; },
+  marca: (i, b) => { const t = b.dataset.t, k = nota.tags.indexOf(t), busca = $('pTag').value; k < 0 ? nota.tags.push(t) : nota.tags.splice(k, 1); $('pTag').value = ''; mudouTags(); busca && pc.matches ? $('pTag').focus() : [...$('pLista').querySelectorAll('[data-a=marca]')].find(x => x.dataset.t === t)?.focus(); },
+  criaTag: () => { const v = $('pTag').value; if (!v.trim() || !nota) return; $('pTag').value = ''; juntaTags([nota], v, [...pVistas]) ? mudouTags() : pintaPainel(); $('pTag').focus(); },
+  poeTag: (i, b) => { tagsDoc.poe(b.dataset.t); tagsDoc.foco(); }, tiraTag: (i, b) => tagsDoc.tira(b.dataset.t),
+  cor: (i, b) => { const t = b.dataset.t, c = b.getBoundingClientRect(), e = $('corMenu'); e.dataset.t = t; e.dataset.onde = b.closest('#tagPanel,#dTagsL')?.id || ''; $('corTit').textContent = 'Cor de ' + t;
     $('cores').innerHTML = CORES.map(x => `<button data-a="poeCor" data-c="${x}" aria-label="${cap(x)}" aria-pressed="${(corDe.get(t) || 'cinza') === x}"><span class="pinta" style="--b:var(--b-${x})"></span></button>`).join('');
     e.showModal(); e.focus(); const r = e.getBoundingClientRect(); e.style.left = pc.matches ? Math.min(c.left, innerWidth - r.width - 8) + 'px' : ''; e.style.top = pc.matches ? (c.bottom + 4 + r.height > innerHeight ? Math.max(8, c.top - r.height - 4) : c.bottom + 4) + 'px' : ''; },
-  poeCor: (i, b) => { const { t, onde } = $('corMenu').dataset; leCores(); b.dataset.c === 'cinza' ? corDe.delete(t) : corDe.set(t, b.dataset.c); guardaCores(); $('corMenu').close(); repinta(); [...document.querySelectorAll(`#${onde || 'vista'} [data-a=cor]`)].find(x => x.dataset.t === t)?.focus(); }, corFecha: () => $('corMenu').close(),
+  poeCor: (i, b) => { const { t, onde } = $('corMenu').dataset; leCores(); b.dataset.c === 'cinza' ? corDe.delete(t) : corDe.set(t, b.dataset.c); guardaCores(); $('corMenu').close(); repinta(); [...document.querySelectorAll(`#${onde || 'dTagsL'} [data-a=cor]`)].find(x => x.dataset.t === t)?.focus(); }, corFecha: () => $('corMenu').close(),
   verPor: () => { pintaVer(); const e = $('verMenu'), c = $('verPor').getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, c.right - 300) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); e.focus(); }, verFecha: () => $('verMenu').close(),
   modo: (i, b) => mudaVer(v => v.modo = b.dataset.m), ordena: (i, b) => mudaVer(v => { const o = b.dataset.o; v.inv = v.ord === o && !v.inv; v.ord = o; }),
   dFecha: () => fechaDoc(), dApaga: () => { const i = doc[0]; fechaDoc(); apagar(i); },
@@ -1068,14 +1114,14 @@ document.addEventListener('keydown', e => {
 $('busca').addEventListener('input', e => { q = e.target.value.trim(); dia = ''; limite = 60; desenhar(); });
 $('arquivos').addEventListener('change', e => { receber(e.target.files, aberto ? 'editor' : 'nota'); e.target.value = ''; });
 $('fotosIn').addEventListener('change', e => { receber(e.target.files, 'solto'); e.target.value = ''; });
-$('docsIn').addEventListener('change', e => { receber(e.target.files, 'documentos'); e.target.value = ''; });
+$('docsIn').addEventListener('change', e => { receber(e.target.files, 'solto'); e.target.value = ''; });
 $('restaura').addEventListener('change', e => { if (e.target.files[0]) restaurar(e.target.files[0]); e.target.value = ''; });
 // Print colado chega sempre como 'image.png': ganha um nome que dá para achar
 const nomePrint = f => { const d = new Date(); return /^image\.\w+$/i.test(f.name) ? new File([f], `Print ${pad(d.getDate())}-${pad(d.getMonth() + 1)} ${pad(d.getHours())}h${pad(d.getMinutes())}.${ext(f.name)}`, { type: f.type }) : f; };
-const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : at === 'Documentos' ? 'documentos' : 'solto'; // para onde vai o que é jogado nesta tela
+const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : 'solto'; // para onde vai o que é jogado nesta tela
 document.addEventListener('paste', e => {
   if (e.defaultPrevented) return;
-  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu', 'corMenu'].some(d => $(d).open)) return;
+  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu', 'corMenu', 'tagPanel'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])].map(nomePrint), t = e.clipboardData?.getData('text/plain') || '';
   if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : destino()); }
@@ -1084,10 +1130,10 @@ document.addEventListener('paste', e => {
 const alvo = e => aberto ? 'editor' : nota && e.target.closest?.('#nota') ? 'nota' : e.target.closest?.('#transPC') ? 'transfer' : destino();
 const paraOnde = e => { const t = [...(e.dataTransfer.items || [])].map(x => casaDe({ type: x.type })), g = t.filter(x => x === 'Galeria').length; return !g ? ' em Documentos' : g === t.length ? ' na Galeria' : ''; };
 const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
-document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), documentos: 'Solte para guardar em Documentos', solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
+document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
 document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); const pasta = [...e.dataTransfer.items].filter(x => x.kind === 'file').map(x => !!x.webkitGetAsEntry?.()?.isDirectory), l = [...e.dataTransfer.files].filter((f, n) => !pasta[n]); if (pasta.includes(true)) toast('Pasta não entra. Solte os arquivos que estão dentro dela.'); if (l.length) receber(l, alvo(e)); });
-for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu', 'corMenu']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
+for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu', 'corMenu', 'tagPanel']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
 addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); });
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });

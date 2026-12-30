@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.9.
+"""Testador da Gaveta, versao alpha 0.10.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.9.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.10.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -88,7 +88,11 @@ class App:
     def mudar_gaveta(self, g):
         if self.na_nota(): self.p.click("#nMais"); self.p.select_option("#nGav", g)
         else: self.p.select_option("#eGav", g)
-    def filtro(self, tag): return self.p.locator("[data-a=filtra]:visible", has_text=tag)
+    def filtra(self, tag): self.p.locator("[data-a=tagsFiltra]:visible").click(); self.p.locator("#tagPanel [data-a=filtra]", has_text=tag).click(); expect(self.p.locator("#tagPanel")).to_be_hidden()
+    def tags_do_filtro(self):
+        b = self.p.locator("[data-a=tagsFiltra]:visible")
+        if not b.count(): return []
+        b.click(); t = self.p.locator("#tagPanel [data-a=filtra] span").all_inner_texts(); self.p.keyboard.press("Escape"); expect(self.p.locator("#tagPanel")).to_be_hidden(); return t
     def tem(self, texto): expect(self.vista).to_contain_text(texto)
     def nao_tem(self, texto): expect(self.vista).not_to_contain_text(texto)
 
@@ -109,7 +113,9 @@ class App:
         self.opcoes(); arq, nome = self.baixar(lambda: self.p.click("[data-a=backup]")); assert re.fullmatch(r"gaveta-alpha-[\d.]+-backup-[\d-]+\.json", nome), nome; self.p.click("[data-a=fechaOp]"); return arq
     def restaurar(self, arq): self.opcoes(); self.p.set_input_files("#restaura", arq)
     def por_tag(self, *tags):
-        for x in tags: self.p.fill("#eTag", x); self.p.press("#eTag", "Enter")
+        self.p.click("#nTag")
+        for x in tags: self.p.fill("#pTag", x); self.p.press("#pTag", "Enter")
+        self.p.keyboard.press("Escape"); expect(self.p.locator("#tagPanel")).to_be_hidden()
     def lixeira(self):
         if self.celular: self.opcoes(); self.p.click("#lixCel")
         else: self.p.click("#lixPC")
@@ -256,7 +262,7 @@ def _(a):
 def _(a):
     a.guardar("Comum"); a.p.evaluate("""() => new Promise((ok, erro) => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite');
       t.objectStore('itens').put({id: 'velho', d: 'Trabalho', text: 'Oficio antigo', body: '', phone: '', date: '2026-12-01', todo: false, remind: '', files: [], created: 1, updated: 1, exp: 0}); t.oncomplete = () => { r.result.close(); ok(); }; t.onerror = erro; }; })""")
-    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("trabalho"); a.filtro("trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
+    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("trabalho"); a.filtra("trabalho"); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
     assert a.p.evaluate("""() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').get('velho').onsuccess = e => { r.result.close(); ok(e.target.result.d + ' ' + e.target.result.tags); }; }; })""") == "Notas trabalho"
 
 @teste(29, "Trabalho virou tag: backup da 0.4")
@@ -390,20 +396,20 @@ def _(a): a.novo_item("Casa"); a.apagar(); expect(a.p.locator("#editor")).to_be_
 @teste("T1", "Tags: criar, filtrar e mostrar tudo de novo")
 def _(a):
     a.guardar("Sem tag"); a.novo_item(); a.titulo().fill("Pao"); a.por_tag("Receitas", "#cozinha"); a.pronto(); a.tem("receitas"); a.tem("cozinha")
-    f = a.filtro("receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.ir("Notas"); a.tem("receitas")
+    a.filtra("receitas"); a.nao_tem("Sem tag"); a.tem("Pao"); a.filtra("receitas"); a.tem("Sem tag"); a.filtra("receitas"); a.nao_tem("Sem tag"); a.p.locator("[data-a=tiraFiltro]:visible").click(); a.tem("Sem tag"); a.recarregar(); a.ir("Notas"); a.tem("receitas")
 
 @teste("T2", "Tags: nota nova dentro do filtro ja nasce com a tag")
 def _(a):
-    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("jogos"); a.pronto(); a.filtro("jogos").click(); a.novo_item(); expect(a.p.locator("#eTagsL")).to_contain_text("jogos"); a.titulo().fill("Dois"); a.pronto(); expect(a.itens()).to_have_count(2)
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("jogos"); a.pronto(); a.filtra("jogos"); a.novo_item(); expect(a.p.locator("#nTag")).to_contain_text("jogos"); a.titulo().fill("Dois"); a.pronto(); expect(a.itens()).to_have_count(2)
 
 @teste("T3", "Tags: sugestao, repetida e sem acento")
 def _(a):
-    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("música"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL [data-a=tiraTag]")).to_have_count(1)
-    a.pronto(); expect(a.p.locator("[data-a=filtra]:visible")).to_have_count(1)
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("música"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.click("#nTag"); a.p.locator("#pLista [data-a=marca]", has_text="música").click(); a.p.keyboard.press("Escape"); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#nTag")).to_have_text("música")
+    a.pronto(); assert a.tags_do_filtro() == ["música"]
 
 @teste("T4", "Tags: digitada sem Enter tambem vale, e tirar a ultima some com ela")
 def _(a):
-    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.titulo().click(); a.fechar(); a.tem("viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL [data-a=tiraTag]"); a.fechar(); expect(a.p.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("viagem")
+    a.guardar("Nota"); a.abrir("Nota"); a.por_tag("viagem"); a.fechar(); a.tem("viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#nTag"); a.p.click("#pLista [data-a=marca]"); expect(a.p.locator("#pLista [data-a=marca]")).to_have_count(1); a.p.keyboard.press("Escape"); expect(a.p.locator("#nTag")).to_have_text("Tags"); a.fechar(); assert a.tags_do_filtro() == []; a.recarregar(); a.ir("Notas"); a.nao_tem("viagem")
 
 @teste("T5", "Tags: busca e backup")
 def _(a):
@@ -583,7 +589,7 @@ def _(a):
 @teste("D3", "Varios de uma vez: cada um no seu lugar, tag em todos e desfazer")
 def _(a):
     jogar(a, PDF_ARQ, DOCX_ARQ, FOTO_ARQ); aviso(a, "2 em Documentos, 1 na Galeria"); a.p.locator("#toast button", has_text="Pôr tag").click(); expect(a.p.locator("#dTit")).to_have_text("3 arquivos"); expect(a.p.locator("#dTag")).to_be_focused(); a.p.fill("#dTag", "Casa Nova"); a.p.press("#dTag", "Enter"); a.p.click("[data-a=dFecha]"); a.ir("Documentos"); expect(a.vista.locator(".doc", has_text="casa nova")).to_have_count(2)
-    jogar(a, ("outro.pdf", "application/pdf", b"x")); a.tem("outro.pdf"); a.p.locator("#toast button", has_text="Desfazer").click(); a.nao_tem("outro.pdf"); a.filtro("casa nova").click(); expect(a.itens()).to_have_count(2); a.recarregar(); a.nao_tem("outro.pdf"); a.lixeira(); a.nao_tem("outro.pdf")
+    jogar(a, ("outro.pdf", "application/pdf", b"x")); a.tem("outro.pdf"); a.p.locator("#toast button", has_text="Desfazer").click(); a.nao_tem("outro.pdf"); a.filtra("casa nova"); expect(a.itens()).to_have_count(2); a.recarregar(); a.nao_tem("outro.pdf"); a.lixeira(); a.nao_tem("outro.pdf")
 
 @teste("D4", "Baixar direto da lista e renomear")
 def _(a):
@@ -592,15 +598,15 @@ def _(a):
 
 @teste("D5", "Tags de Documentos separadas das de Notas, e arquivo novo no filtro ja nasce com a tag")
 def _(a):
-    a.novo_item(); a.titulo().fill("N"); a.por_tag("danota"); a.pronto(); a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(0); a.p.fill("#dTag", "contas"); a.p.click("[data-a=dFecha]"); a.tem("contas"); a.filtro("contas").click(); jogar(a, DOCX_ARQ); a.tem("ata.docx"); expect(a.itens()).to_have_count(2); a.ir("Notas"); expect(a.filtro("contas")).to_have_count(0); expect(a.filtro("danota")).to_have_count(1)
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("danota"); a.pronto(); a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(0); a.p.fill("#dTag", "contas"); a.p.click("[data-a=dFecha]"); a.tem("contas"); a.filtra("contas"); jogar(a, DOCX_ARQ); a.tem("ata.docx"); expect(a.itens()).to_have_count(2); a.ir("Notas"); assert a.tags_do_filtro() == ["danota"]
 
 @teste("D14", "Fechar a janela no primeiro clique, mesmo com sugestoes de tag abertas")
 def _(a):
     jogar(a, PDF_ARQ, DOCX_ARQ); a.ir("Documentos"); a.itens().first.click(); a.por_doc = [a.p.fill("#dTag", t) or a.p.press("#dTag", "Enter") for t in ("contas", "garantia de compra", "imposto de renda", "escola", "igreja nova")]; a.p.click("[data-a=dFecha]"); a.itens().last.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(5); a.p.click("[data-a=dFecha]"); sem_janela(a)
 
-@teste("D6", "Imagem em Documentos aparece nos dois lugares")
+@teste("D6", "Imagem jogada em Documentos vai para a Galeria")
 def _(a):
-    a.ir("Documentos"); a.p.set_input_files("#docsIn", [dict(name="rg.png", mimeType="image/png", buffer=FOTO)]); a.tem("rg.png"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+    a.ir("Documentos"); a.p.set_input_files("#docsIn", [dict(name="rg.png", mimeType="image/png", buffer=FOTO)]); aviso(a, "Guardada na Galeria"); jogar(a, ("outra.png", "image/png", FOTO), PDF_ARQ); a.tem("conta de luz.pdf"); expect(a.itens()).to_have_count(1); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2)
 
 @teste("D7", "Busca por nome e por tag; anexo de nota nao entra em Documentos")
 def _(a):
@@ -714,7 +720,7 @@ def _(a): a.ir("Documentos"); a.p.click("#verPor"); a.p.go_back(); expect(a.p.lo
 
 def mexe_itens(a, js):
     a.p.evaluate("js => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite'), o = t.objectStore('itens'), f = eval(js); o.getAll().onsuccess = e => e.target.result.forEach(i => { f(i); o.put(i); }); t.oncomplete = () => { r.result.close(); ok(); }; }; })", js); a.recarregar()
-def cor(a, tag, c, onde="visible"): a.p.locator(f"[data-a=cor][data-t='{tag}']:visible").first.click(); a.p.click(f"#corMenu [data-c={c}]"); expect(a.p.locator("#corMenu")).to_be_hidden()
+def cor(a, tag, c): a.p.locator("[data-a=tagsFiltra]:visible").click(); a.p.locator(f"#tagPanel [data-a=cor][data-t='{tag}']").click(); a.p.click(f"#corMenu [data-c={c}]"); expect(a.p.locator("#corMenu")).to_be_hidden(); expect(a.p.locator("#tagPanel")).to_be_visible(); a.p.keyboard.press("Escape"); expect(a.p.locator("#tagPanel")).to_be_hidden()
 def cor_de(a, seletor): return a.p.locator(seletor).first.evaluate("e => getComputedStyle(e).backgroundColor")
 AZUL, VERDE, CINZA = "rgb(106, 163, 234)", "rgb(104, 192, 124)", "rgb(141, 146, 141)"
 
@@ -742,11 +748,11 @@ def _(a):
 
 @teste("T2", "Bolinha: comeca cinza, muda de cor, nao filtra e continua depois de recarregar")
 def _(a):
-    a.novo_item(); a.titulo().fill("N"); a.por_tag("igreja"); a.pronto(); a.ir("Notas"); assert "#igreja" not in a.p.locator("#app").inner_text(); assert cor_de(a, "#vista .card .pinta") == CINZA; cor(a, "igreja", "azul"); assert cor_de(a, "#vista .card .pinta") == AZUL and cor_de(a, "[data-a=cor]:visible .pinta") == AZUL; assert a.p.locator("#vista .card .pinta").first.bounding_box()["width"] == 11; assert a.p.locator("[data-a=cor]:visible .pinta").first.bounding_box()["width"] == 11; expect(a.p.locator("[data-a=filtra][aria-pressed=true]")).to_have_count(0)
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("igreja"); a.pronto(); a.ir("Notas"); assert "#igreja" not in a.p.locator("#app").inner_text(); assert cor_de(a, "#vista .card .pinta") == CINZA; cor(a, "igreja", "azul"); assert cor_de(a, "#vista .card .pinta") == AZUL; assert a.p.locator("#vista .card .pinta").first.bounding_box()["width"] == 11; expect(a.p.locator("[data-a=tagsFiltra]:visible")).to_have_text("Todas as tags")
     a.recarregar(); jogar(a, PDF_ARQ); a.ir("Documentos"); a.itens().first.click(); a.p.fill("#dTag", "igreja"); a.p.press("#dTag", "Enter"); assert cor_de(a, "#dTagsL .pinta") == AZUL; a.p.locator("#dTagsL [data-a=cor]").click(); a.p.click("#corMenu [data-c=verde]"); expect(a.p.locator("#doc")).to_be_visible(); assert cor_de(a, "#dTagsL .pinta") == VERDE; a.p.click("[data-a=dFecha]"); assert cor_de(a, "#vista .card .pinta") == VERDE; cor(a, "igreja", "cinza"); assert cor_de(a, "#vista .card .pinta") == CINZA
 
 @teste("T3", "Cor pela nota aberta, sem tirar a tag")
-def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("estudo"); a.p.locator("#eTagsL [data-a=cor]").click(); a.p.click("#corMenu [data-c=verde]"); assert cor_de(a, "#eTagsL .pinta") == VERDE; expect(a.p.locator("#eTagsL [data-a=tiraTag]")).to_have_count(1); expect(a.titulo()).to_have_value("N")
+def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("estudo"); a.p.click("#nTag"); a.p.click("#pLista [data-a=cor]"); a.p.click("#corMenu [data-c=verde]"); assert cor_de(a, "#nTag .pinta") == VERDE; expect(a.p.locator("#pLista [aria-pressed=true]")).to_have_count(1); a.p.keyboard.press("Escape"); expect(a.titulo()).to_have_value("N")
 
 @teste("T4", "Cores no backup; cor estragada ou tag com nome estranho nao trava")
 def _(a):
@@ -754,7 +760,37 @@ def _(a):
     for ruim in ("xx", '["azul"]', '{"n":"url(x)"}', "7"): a.p.evaluate("v => localStorage.setItem('gaveta-cores', v)", ruim); a.recarregar(); a.ir("Notas"); a.tem("constructor")
 
 @teste("T5", "Voltar do celular fecha a paleta", ("celular",))
-def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("x"); a.pronto(); a.ir("Notas"); a.vista.locator("[data-a=cor]").first.click(); a.p.go_back(); expect(a.p.locator("#corMenu")).to_be_hidden()
+def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("x"); a.pronto(); a.ir("Notas"); a.p.locator("[data-a=tagsFiltra]:visible").click(); a.p.click("#pLista [data-a=cor]"); a.p.go_back(); expect(a.p.locator("#corMenu")).to_be_hidden(); expect(a.p.locator("#tagPanel")).to_be_hidden()
+
+@teste("P1", "Painel da nota: marcar varias, buscar, criar e guardar")
+def _(a):
+    a.novo_item(); a.titulo().fill("Um"); a.por_tag("igreja", "trabalho", "receitas"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.click("#nTag"); assert a.p.locator("#pLista [data-a=marca] span").all_inner_texts() == ["igreja", "receitas", "trabalho"]
+    a.p.locator("#pLista [data-a=marca]", has_text="igreja").click(); a.p.fill("#pTag", "trab"); expect(a.p.locator("#pLista [data-a=marca]")).to_have_count(1); expect(a.p.locator("[data-a=criaTag]")).to_contain_text("trab"); a.p.click("#pLista [data-a=marca]"); a.p.fill("#pTag", "<b>nova"); a.p.click("[data-a=criaTag]"); expect(a.p.locator("#pLista [aria-pressed=true]")).to_have_count(3); expect(a.p.locator("#nTag")).to_have_text("3 tags")
+    a.p.fill("#pTag", "nao criar"); a.p.keyboard.press("Escape"); a.pronto(); a.recarregar(); a.ir("Notas"); a.abrir("Dois"); a.p.click("#nTag"); assert a.p.locator("#pLista [aria-pressed=true] span").all_inner_texts() == ["<b>nova", "igreja", "trabalho"]
+
+@teste("P2", "Menu lateral nao cresce com as tags", ("pc",))
+def _(a):
+    n = a.p.locator("#nav button").count(); a.novo_item(); a.titulo().fill("N"); a.por_tag("um", "dois", "tres"); a.pronto()
+    for g in ("Notas", "Documentos", "Galeria"): a.ir(g); assert a.p.locator("#nav button").count() == n
+    assert a.p.evaluate("getComputedStyle(lado).backgroundColor !== getComputedStyle(document.body).backgroundColor && lado.getBoundingClientRect().top === 0 && lado.getBoundingClientRect().left === 0 && lado.getBoundingClientRect().bottom === innerHeight")
+
+@teste("P3", "Notas por ordem de criacao, com fixada no topo, e editar nao muda o lugar")
+def _(a):
+    for n in ("Primeira", "Segunda", "Terceira"): a.guardar(n); a.p.wait_for_timeout(15)
+    ordem = lambda: [x.strip() for x in a.vista.locator("[data-a=abrir] b").all_inner_texts()]
+    a.ir("Notas"); assert ordem() == ["Terceira", "Segunda", "Primeira"], ordem(); a.abrir("Primeira"); a.titulo().fill("Primeira x"); a.p.wait_for_timeout(600); a.fechar(); assert ordem() == ["Terceira", "Segunda", "Primeira x"], ordem()
+    a.abrir("Segunda"); a.p.click("#nMais"); a.p.click("[data-a=nFixa]"); a.p.wait_for_timeout(200); a.fechar(); assert ordem()[0] == "Segunda", ordem()
+
+@teste("P4", "Imagem que ja estava em Documentos passa para a Galeria com tag, nome e data")
+def _(a):
+    a.ir("Galeria"); a.p.set_input_files("#fotosIn", [dict(name="rg.png", mimeType="image/png", buffer=FOTO)]); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1); mexe_itens(a, "i => { i.d = 'Documentos'; i.tags = ['familia']; i.date = '2025-03-05'; }"); a.ir("Documentos"); a.nao_tem("rg.png"); a.ir("Galeria"); assert a.tags_do_filtro() == ["familia"]; ver(a, "lista"); a.tem("rg.png"); a.tem("5 mar 2025"); a.vista.locator("[data-a=verFoto]").click(); foto_abre(a, "#fImg")
+
+@teste("P5", "Voltar do celular com o painel aberto fecha so o painel", ("celular",))
+def _(a): a.novo_item(); a.titulo().fill("Fica"); a.p.click("#nTag"); a.p.go_back(); expect(a.p.locator("#tagPanel")).to_be_hidden(); expect(a.titulo()).to_have_value("Fica"); expect(a.p.locator("#nota")).to_be_visible(); a.p.go_back(); expect(a.p.locator("#nota")).to_be_hidden()
+
+@teste("P6", "Filtro com muitas tags mostra busca; tag com nome estranho")
+def _(a):
+    a.novo_item(); a.titulo().fill("N"); a.por_tag(*[f"tag {n}" for n in range(9)], '"><i>'); a.pronto(); a.ir("Notas"); a.guardar("Outra"); a.p.locator("[data-a=tagsFiltra]:visible").click(); a.p.fill("#pTag", "tag 7"); expect(a.p.locator("#pLista [data-a=filtra]")).to_have_count(1); a.p.press("#pTag", "Enter"); expect(a.p.locator("#tagPanel")).to_be_hidden(); expect(a.itens()).to_have_count(1); expect(a.p.locator("[data-a=tagsFiltra]:visible")).to_have_text("tag 7"); a.filtra('"><i>'); expect(a.itens()).to_have_count(1)
 
 @teste("A9", "Compartilhar PDF: So guardar, um toque", ("celular",))
 def _(a):
