@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.4.
+"""Testador da Gaveta, versao alpha 0.5.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.4.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.5.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -77,9 +77,8 @@ class App:
     def backup(self):
         self.opcoes(); arq, nome = self.baixar(lambda: self.p.click("[data-a=backup]")); assert re.fullmatch(r"gaveta-alpha-[\d.]+-backup-[\d-]+\.json", nome), nome; self.p.click("[data-a=fechaOp]"); return arq
     def restaurar(self, arq): self.opcoes(); self.p.set_input_files("#restaura", arq)
-    def modo(self):
-        if self.celular: self.opcoes(); self.p.click("#opcoes [data-a=modo]"); self.p.click("[data-a=fechaOp]")
-        else: self.p.click("#lado [data-a=modo]")
+    def por_tag(self, *tags):
+        for x in tags: self.p.fill("#eTag", x); self.p.press("#eTag", "Enter")
     def lembrar(self, d): self.p.fill("#eLemb", d.strftime("%Y-%m-%d"))
     def recarregar(self): self.p.wait_for_timeout(300); self.p.reload(); self.p.wait_for_timeout(300)
 
@@ -112,8 +111,8 @@ def _(a):
 
 @teste(7, "Trocar de gaveta")
 def _(a):
-    a.guardar("Muda"); a.abrir("Muda"); a.p.select_option("#eGav", "Trabalho"); a.fechar()
-    a.ir("Notas"); a.nao_tem("Muda"); a.ir("Trabalho"); a.tem("Muda")
+    a.guardar("Muda"); a.abrir("Muda"); a.p.select_option("#eGav", "Contatos"); a.fechar()
+    a.ir("Notas"); a.nao_tem("Muda"); a.ir("Contatos"); a.tem("Muda")
 
 @teste(8, "Apagar e desfazer, com anexo")
 def _(a):
@@ -218,14 +217,18 @@ def _(a):
     transfer(a); a.p.wait_for_timeout(300); a.p.clock.set_fixed_time(datetime.now() + timedelta(days=6, hours=23)); a.p.reload(); a.ir("Transfer"); a.tem("relatorio.txt")
     a.p.clock.set_fixed_time(datetime.now() + timedelta(days=7, minutes=5)); a.p.reload(); a.p.wait_for_timeout(300); a.ir("Inicio"); a.ir("Transfer"); a.nao_tem("relatorio.txt")
 
-@teste(28, "Modo trabalho esconde o resto")
+@teste(28, "Trabalho virou tag: dados da 0.4 no banco passam para Notas")
 def _(a):
-    a.guardar("Pessoal"); a.ir("Inicio"); a.modo(); a.guardar("Reuniao", gaveta="Trabalho"); a.ir("Inicio"); a.tem("Reuniao"); a.nao_tem("Pessoal")
-    for g in ("Casa", "Carro", "Contatos", "Notas"): expect(a.p.locator(f"[data-a=ir][data-g={g}]:visible")).to_have_count(0)
-    a.buscar("Pessoal"); expect(a.itens()).to_have_count(0)
+    a.guardar("Comum"); a.p.evaluate("""() => new Promise((ok, erro) => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite');
+      t.objectStore('itens').put({id: 'velho', d: 'Trabalho', text: 'Oficio antigo', body: '', phone: '', date: '2026-12-01', todo: false, remind: '', files: [], created: 1, updated: 1, exp: 0}); t.oncomplete = () => { r.result.close(); ok(); }; t.onerror = erro; }; })""")
+    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("#trabalho"); a.vista.locator("[data-a=filtra]", has_text="trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
+    assert a.p.evaluate("""() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').get('velho').onsuccess = e => { r.result.close(); ok(e.target.result.d + ' ' + e.target.result.tags); }; }; })""") == "Notas trabalho"
 
-@teste(29, "No modo trabalho, vai para Trabalho")
-def _(a): a.modo(); a.p.locator("[data-a=mais]:visible").click(); expect(a.p.locator("#escolhas button")).to_have_count(2); a.p.click("[data-a=naoEscolher]"); a.guardar("Oficio", gaveta="Trabalho"); a.modo(); a.ir("Trabalho"); a.tem("Oficio")
+@teste(29, "Trabalho virou tag: backup da 0.4")
+def _(a):
+    r = Path(tempfile.mkdtemp()) / "x.json"; r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(id="t1", d="Trabalho", text="Reuniao", date="2026-12-01", created=1, updated=1)], arquivos=[]))); a.restaurar(r); a.ir("Notas"); a.tem("Reuniao"); a.tem("#trabalho")
+    for g in ("Trabalho",): expect(a.p.locator(f"[data-g={g}]")).to_have_count(0)
+    expect(a.p.get_by_text("Modo trabalho")).to_have_count(0)
 
 def povoar(a):
     a.guardar("Com foto", arqs=[FOTO_ARQ]); a.guardar("Outra nota"); a.ir("Inicio"); a.guardar("Reparo", gaveta="Casa"); a.ir("Inicio")
@@ -335,7 +338,7 @@ def _(a):
     a.p.click("#vista [data-a=deNovo]"); a.vista.get_by_text("Não", exact=True).click(); a.nao_tem("Troca de oleo"); a.ir("Carro"); expect(a.itens()).to_have_count(2)
 
 @teste("I4", "Dentro da gaveta, o + abre direto nela")
-def _(a): a.ir("Trabalho"); a.p.locator("[data-a=mais]:visible").click(); expect(a.p.locator("#escolher")).to_be_hidden(); expect(a.p.locator("#eGav")).to_have_value("Trabalho"); expect(a.p.locator("#eText")).to_be_focused()
+def _(a): a.ir("Contatos"); a.p.locator("[data-a=mais]:visible").click(); expect(a.p.locator("#escolher")).to_be_hidden(); expect(a.p.locator("#eGav")).to_have_value("Contatos"); expect(a.p.locator("#eText")).to_be_focused()
 
 @teste("I5", "Calendario: abrir pelo icone e voltar", ("celular",))
 def _(a): a.calendario(); expect(a.p.locator("#titulo")).to_have_text("Calendário"); a.p.go_back(); expect(a.p.locator("#titulo")).to_have_text("Início"); expect(a.p.locator("#agenda")).to_be_visible()
@@ -347,6 +350,86 @@ def _(a):
 
 @teste("I7", "Apagar item novo ainda vazio")
 def _(a): a.novo_item(); a.p.click("[data-a=apagar]"); expect(a.p.locator("#editor")).to_be_hidden(); a.ir("Notas"); expect(a.itens()).to_have_count(0)
+
+# ---------------------------------------------------------------- novidades da 0.5
+@teste("T1", "Tags: criar, filtrar e mostrar tudo de novo")
+def _(a):
+    a.guardar("Sem tag"); a.novo_item(); a.p.fill("#eText", "Pao"); a.por_tag("Receitas", "#cozinha"); a.p.click("#ePronto"); a.ir("Notas"); a.tem("#receitas"); a.tem("#cozinha")
+    f = a.vista.locator("[data-a=filtra]", has_text="receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.tem("#receitas")
+
+@teste("T2", "Tags: nota nova dentro do filtro ja nasce com a tag")
+def _(a):
+    a.novo_item(); a.p.fill("#eText", "Um"); a.por_tag("jogos"); a.p.click("#ePronto"); a.ir("Notas"); a.vista.locator("[data-a=filtra]").click(); a.novo_item(); expect(a.p.locator("#eTagsL")).to_contain_text("jogos"); a.p.fill("#eText", "Dois"); a.p.click("#ePronto"); expect(a.itens()).to_have_count(2)
+
+@teste("T3", "Tags: sugestao, repetida e sem acento")
+def _(a):
+    a.novo_item(); a.p.fill("#eText", "Um"); a.por_tag("música"); a.p.click("#ePronto"); a.ir("Notas"); a.novo_item(); a.p.fill("#eText", "Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL button")).to_have_count(1)
+    a.p.click("#ePronto"); expect(a.vista.locator("[data-a=filtra]")).to_have_count(1); expect(a.vista.locator("[data-a=filtra]")).to_contain_text("2")
+
+@teste("T4", "Tags: digitada sem Enter tambem vale, e tirar a ultima some com ela")
+def _(a):
+    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.fechar(); a.tem("#viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL button"); a.fechar(); expect(a.vista.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("#viagem")
+
+@teste("T5", "Tags: busca e backup")
+def _(a):
+    a.novo_item(); a.p.fill("#eText", "Praia"); a.por_tag("viagem"); a.p.click("#ePronto"); a.guardar("Outra"); a.ir("Inicio"); a.buscar("#viagem"); a.tem("Praia"); a.nao_tem("Outra"); a.p.click("#lupa"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("#viagem")
+
+@teste("T6", "Tags so aparecem em Notas")
+def _(a): a.novo_item("Casa"); expect(a.p.locator("#eTags")).to_be_hidden(); a.p.select_option("#eGav", "Notas"); expect(a.p.locator("#eTags")).to_be_visible()
+
+FOTO2, FOTO3 = ("b.png", "image/png", FOTO), ("c.png", "image/png", FOTO)
+@teste("G1", "Galeria junta fotos de todas as gavetas, menos Transfer")
+def _(a):
+    a.guardar("Geladeira", gaveta="Casa", arqs=[FOTO_ARQ, NOTA_ARQ]); a.ir("Inicio"); a.guardar("Festa", arqs=[FOTO2, FOTO3]); a.ir("Inicio"); a.guardar(gaveta="Transfer", arqs=[FOTO_ARQ]); a.ir("Galeria")
+    expect(a.vista.locator("[data-a=verFoto]")).to_have_count(3); a.p.wait_for_function("[...document.querySelectorAll('.fotos img')].every(i => i.naturalWidth > 0)", timeout=4000); a.ir("Transfer"); a.p.locator("#vista [data-a=deVez]").click(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(4)
+
+@teste("G2", "Galeria: abrir, passar e ir ate o item")
+def _(a):
+    a.guardar("Geladeira", gaveta="Casa", arqs=[FOTO_ARQ]); a.ir("Inicio"); a.guardar("Festa", arqs=[FOTO2]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").first.click(); expect(a.p.locator("#fConta")).to_have_text("1 de 2"); expect(a.p.locator("#fDe")).to_contain_text("Festa"); expect(a.p.locator("#fAntes")).to_be_hidden()
+    a.p.click("#fDepois"); expect(a.p.locator("#fDe")).to_contain_text("Geladeira"); a.p.click("#fDe"); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.p.locator("#eText")).to_have_value("Geladeira"); a.fechar(); expect(a.p.locator("#titulo")).to_have_text("Galeria")
+    a.p.wait_for_timeout(500); assert a.p.url.endswith("#galeria"), a.p.url
+
+@teste("G3", "Galeria: + guarda fotos em Notas")
+def _(a):
+    a.ir("Galeria"); a.tem("Nenhuma foto ainda")
+    with a.p.expect_file_chooser() as c: a.p.locator("[data-a=mais]:visible").click()
+    c.value.set_files([dict(name=n, mimeType=t, buffer=b) for n, t, b in (FOTO_ARQ, FOTO2)]); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2); a.ir("Notas"); expect(a.itens()).to_have_count(1); a.recarregar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2)
+
+@teste("G4", "Galeria: apagar o item tira a foto, e baixar funciona")
+def _(a):
+    a.guardar("Festa", arqs=[FOTO_ARQ]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").click(); arq, nome = a.baixar(lambda: a.p.click("#fBaixar")); assert nome == FOTO_ARQ[0] and arq.read_bytes() == FOTO; a.p.click("[data-a=fFecha]"); a.ir("Notas"); a.abrir("Festa"); a.p.click("[data-a=apagar]"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(0)
+
+@teste("G5", "Galeria: voltar do celular fecha a foto", ("celular",))
+def _(a): a.guardar("Festa", arqs=[FOTO_ARQ]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").click(); a.p.go_back(); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Galeria"); a.p.go_back(); expect(a.p.locator("#titulo")).to_have_text("Início")
+
+@teste("G6", "Galeria: busca pelo nome do item")
+def _(a): a.guardar("Geladeira", gaveta="Casa", arqs=[FOTO_ARQ]); a.ir("Inicio"); a.guardar("Festa", arqs=[FOTO2]); a.ir("Galeria"); a.buscar("gelad"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+
+@teste("P1", "Menu do Novo abre grudado no botao, com teclado", ("pc",))
+def _(a):
+    a.p.click("#novo"); b, m = a.p.locator("#novo").bounding_box(), a.p.locator("#escolher").bounding_box(); assert abs(m["x"] - b["x"]) < 2 and 0 < m["y"] - b["y"] - b["height"] < 12, (b, m)
+    a.p.keyboard.press("ArrowDown"); a.p.keyboard.press("Enter"); expect(a.p.locator("#eGav")).to_have_value("Carro"); a.fechar(); a.p.click("#novo"); a.p.keyboard.press("Escape"); expect(a.p.locator("#escolher")).to_be_hidden(); a.p.click("#novo"); a.p.mouse.click(b["x"] + 20, b["y"] + 20); expect(a.p.locator("#escolher")).to_be_hidden()
+
+@teste("P2", "Lupa: abre, fecha e atalho /", ("pc",))
+def _(a):
+    a.guardar("Nota"); b = a.p.locator("#busca"); expect(b).to_be_hidden(); a.p.click("#lupa"); expect(b).to_be_focused(); a.p.keyboard.press("Escape"); expect(b).to_be_hidden(); a.p.keyboard.press("/"); expect(b).to_be_focused(); expect(b).to_have_value(""); a.item("Nota").click(); expect(a.p.locator("#editor")).to_be_visible(); expect(b).to_be_hidden()
+    a.p.focus("#eBody"); a.p.keyboard.type("1/2"); expect(a.p.locator("#eBody")).to_have_value("1/2"); a.fechar(); a.p.keyboard.press("/"); a.p.keyboard.type("nota"); a.p.locator("#titulo").click(); expect(b).to_be_visible()
+
+@teste("L1", "Todas as telas usam a largura inteira, sem barra de lado", ("pc",))
+def _(a):
+    a.guardar("Um nome de nota bem comprido para testar a quebra de linha em telas estreitas"); a.ir("Inicio"); a.guardar("Reparo", gaveta="Casa")
+    for larg, alt in ((320, 640), (360, 740), (600, 800), (768, 1024), (844, 390), (1000, 700), (1080, 1920), (1279, 800), (1366, 768), (1920, 1080), (3440, 1440)):
+        a.p.set_viewport_size(dict(width=larg, height=alt))
+        for g in ("Inicio", "Casa", "Contatos", "Notas", "Galeria", "Transfer"):
+            a.p.evaluate("g => { location.hash = g.toLowerCase() }", g); a.p.wait_for_timeout(60); m = a.p.evaluate("""() => { const e = document.documentElement, f = [...document.querySelectorAll('#lado, #meio, #direita')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return [e.scrollWidth, Math.min(...f.map(x => x.left)), innerWidth - Math.max(...f.map(x => x.right))] }""")
+            assert m[0] <= larg and m[1] <= 24 and m[2] <= 24, (larg, g, m)
+
+@teste("L2", "Monitor em pe: calendario vai para o icone", ("pc",))
+def _(a): a.p.set_viewport_size(dict(width=1080, height=1920)); expect(a.p.locator("#direita")).to_be_hidden(); a.p.click("#agenda"); expect(a.p.locator("#vista .cal")).to_be_visible(); a.p.set_viewport_size(dict(width=1600, height=900)); expect(a.p.locator("#calPC .cal")).to_be_visible(); expect(a.p.locator("#titulo")).to_have_text("Início")
+
+@teste("L3", "Texto do lembrete em Casa")
+def _(a):
+    a.guardar("Hoje", gaveta="Casa"); a.abrir("Hoje"); a.lembrar(HOJE); a.fechar(); expect(a.item("Hoje")).to_contain_text("Para hoje"); a.abrir("Hoje"); a.lembrar(HOJE - timedelta(2)); a.fechar(); expect(a.item("Hoje")).to_contain_text("Era para"); a.nao_tem("Lembrar em")
 
 # ---------------------------------------------------------------- app instalado
 def pronto(a): a.p.evaluate("navigator.serviceWorker.ready.then(() => new Promise(r => navigator.serviceWorker.controller ? r() : navigator.serviceWorker.addEventListener('controllerchange', r)))")
@@ -392,8 +475,8 @@ def _(a):
 @teste("A7", "Desistir de compartilhar nao guarda nada", ("celular",))
 def _(a): compartilhar(a, texto="Nao quero"); a.p.click("[data-a=cSair]"); a.nao_tem("Nao quero"); a.recarregar(); expect(a.p.locator("#chegou")).to_be_hidden(); a.nao_tem("Nao quero")
 
-@teste("A8", "Compartilhar no modo trabalho", ("celular",))
-def _(a): a.modo(); compartilhar(a, texto="Oficio"); expect(a.p.locator("#chegou .gavs button")).to_have_count(2)
+@teste("A8", "Compartilhar mostra so onde da para guardar", ("celular",))
+def _(a): compartilhar(a, texto="Oficio"); expect(a.p.locator("#chegou .gavs button")).to_have_count(5); expect(a.p.locator("#chegou [data-g=Galeria]")).to_have_count(0)
 
 
 # ---------------------------------------------------------------- motor

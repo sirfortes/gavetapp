@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gaveta</title>
-<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que está por fazer em Casa e Carro, calendário, busca, gavetas de Casa, Carro, Trabalho, Contatos, Notas e Transfer, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
+<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que está por fazer em Casa e Carro, calendário, busca, gavetas de Casa, Carro, Contatos, Notas com tags e Transfer, galeria com todas as fotos, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#232524">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,15 +30,37 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#app{height:100vh;height:100dvh;max-width:680px;margin:auto;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+#app{height:100vh;height:100dvh;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
 #topo{display:flex;align-items:center;gap:8px;min-height:46px}
 #topo h1{flex:1;font-size:28px;font-weight:700;letter-spacing:-.03em}
 #topo .ico{background:var(--painel);border-radius:22px}
 #topo #voltar{background:none;margin-left:-8px}
 #busca{flex:1;height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--painel)}
 #tiles,.gavs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tiles button,.gavs button{height:66px;padding:9px 12px;border-radius:16px;background:var(--painel);font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
-#tiles .c,.gavs .c{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ambar)}
+#tiles button{height:46px;padding:0 8px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px}
+#tiles svg{width:20px;height:20px}#tiles span{overflow:hidden;text-overflow:ellipsis}
+.gavs button{height:66px;padding:9px 12px;border-radius:16px;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.cols .card{align-items:flex-start}
+.tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tag{min-height:44px;padding:0 14px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;flex:none;max-width:100%;overflow-wrap:anywhere}
+.tag i{font-style:normal;color:var(--sec);font-weight:500}
+.tag[aria-pressed=true]{background:var(--ambar);color:var(--bg)}.tag[aria-pressed=true] i{color:inherit}
+#eTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#eTags .tag{background:var(--sel)}#eTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
+#eTagsL,#eSug{display:contents}
+#eTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px}
+.fotos button{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--painel)}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+#foto{width:100vw;height:100dvh;max-width:none;max-height:none;background:#1B1D1C}
+#foto[open]{display:flex;flex-direction:column}
+#foto .barra{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#foto .barra .sec{flex:1}
+#fImg{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:pan-y}
+#foto .ico{background:var(--painel)}
+#fDe{flex:1;border-radius:14px;padding:8px 12px;background:var(--painel);min-height:52px}
+#fDe b{display:block;overflow-wrap:anywhere;line-height:1.3}
 #lado,#direita{display:none}
 #meio{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 #vista{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent;display:flex;flex-direction:column;gap:10px}
@@ -66,8 +88,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .tit{font-size:16px;font-weight:600;margin:10px 4px 0}
 .tit.p{font-size:14px;color:var(--sec);margin-top:8px}.tit.p.amb{color:var(--ambar)}
 .card.todo .btn{padding:0 12px;font-size:14px}
-#mais{position:fixed;right:max(18px,calc(50vw - 322px));bottom:20px;width:64px;height:64px;border-radius:22px;background:var(--ambar);color:var(--bg);display:grid;place-items:center;z-index:5}
-#novo{display:none}
+#mais{position:fixed;right:18px;bottom:20px;width:64px;height:64px;border-radius:22px;background:var(--ambar);color:var(--bg);display:grid;place-items:center;z-index:5}
 #vista{padding-bottom:96px!important}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .cal>span{font-size:13px;color:var(--sec);padding-bottom:6px}
@@ -105,49 +126,58 @@ dialog::backdrop{background:#161817b8}
 #cArqs span{background:var(--campo);border-radius:12px;padding:10px 14px;font-size:15px;overflow-wrap:anywhere}
 #cTexto{width:100%;min-height:52px;max-height:30dvh;border:0;border-radius:14px;background:var(--campo);padding:13px 14px;font-size:16px;resize:none;field-sizing:content}
 .gavs button{background:var(--sel)}
-.chave{width:100%;min-height:50px;padding:0 14px;border-radius:14px;background:var(--sel);font-weight:600;display:flex;align-items:center;justify-content:space-between}
-.chave i{width:40px;height:22px;padding:3px;border-radius:11px;background:#5A605C;display:flex}
-.chave i::after{content:"";width:16px;height:16px;border-radius:8px;background:var(--ink)}
-.chave[aria-pressed=true] i{background:#9A7327;justify-content:flex-end}
+@media(min-width:700px){#tiles{grid-template-columns:repeat(6,minmax(0,1fr))}#tiles button{padding:0 12px;font-size:15px}.fotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.agenda{max-width:440px}}
 @media(max-width:700px){.folha{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:26px}#editor[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0}}
 @media(max-width:999px) and (max-height:520px){body{overflow:auto}#app{height:auto;min-height:100dvh}#vista{overflow:visible}}
+/* Menu à esquerda a partir de 1000px; calendário e Transfer à direita a partir de 1280px */
 @media(min-width:1000px){
-#app{max-width:1500px;padding:24px;display:grid;grid-template-columns:200px minmax(0,1fr) 316px;grid-template-rows:auto minmax(0,1fr);gap:16px 20px}
-#lado{display:flex;flex-direction:column;gap:6px;grid-row:1/3;overflow-y:auto}
-#lado h1{margin:4px 12px 14px;font-size:30px;letter-spacing:-.03em}
+#app{padding:24px;display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px 24px}
+#lado{display:flex;flex-direction:column;gap:6px;grid-row:1/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent}
+#lado h1{margin:4px 12px 12px;font-size:30px;letter-spacing:-.03em}
+#novo{min-height:50px;flex:none;gap:8px;margin-bottom:8px;font-size:16px;border-radius:14px}
 #lado nav{display:contents}
-#lado nav button{height:50px;flex:none;padding:0 14px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+#lado nav button{height:48px;flex:none;padding:0 14px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:12px}
 #lado nav button[aria-current]{background:var(--campo)}
 #lado nav span{flex:1}#lado nav em{font-style:normal;font-size:13px;color:var(--ambar)}
-#lado .chave{background:var(--painel);font-size:15px;margin-top:auto;flex:none}
-#lado .btn{background:none;color:var(--sec);flex:none}
-#topo{grid-column:2;grid-row:1}#topo h1{font-size:24px}#busca{flex:0 1 280px}
-#voltar,#lupa,#menu,#agenda,#tiles,#mais{display:none!important}
-#novo{display:inline-flex;gap:8px;min-height:46px}
+#lado #opPC{background:none;color:var(--sec);flex:none;margin-top:auto}
+#topo{grid-column:2;grid-row:1}#topo h1{font-size:24px}#busca{flex:0 1 380px}
+#topo .ico{background:none;color:var(--sec)}#topo .ico:hover{background:var(--painel);color:var(--ink)}
+#voltar,#menu,#tiles,#mais{display:none!important}
 #vista{padding-bottom:26px!important}
 #meio{grid-column:2;grid-row:2}
 #vista.painel{border-radius:22px;padding:22px 26px}
+.tags{flex-wrap:wrap}
+.dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
+#toast{top:auto;bottom:28px}
+#escolher[open]{position:fixed;margin:0;width:208px;padding:6px;border-radius:16px;background:var(--sel);gap:0;max-height:none}
+#escolher::backdrop{background:none}
+#escolher .cab{display:none}
+#escolhas{grid-template-columns:1fr;gap:2px}
+#escolhas button{height:46px;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:0 12px;border-radius:11px;background:none}
+#escolhas button:hover,#escolhas button:focus-visible{background:#565C58;outline:0}
+}
+@media(min-width:1280px){
+#app{grid-template-columns:208px minmax(0,1fr) 316px}
+#agenda{display:none!important}
 #direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto}
 #calPC{background:var(--painel);border-radius:22px;padding:14px;flex:none}
 #transPC{flex:1 0 auto;padding:18px;border:2px dashed #6A706C;border-radius:22px;display:flex;flex-direction:column;gap:10px}
 #transPC .card{padding:10px 8px 10px 14px}#transPC .card b{font-size:15px}
-.dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
-#toast{top:auto;bottom:28px}
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <aside id="lado"><h1>Gaveta</h1><nav id="nav" aria-label="Gavetas"></nav>
-    <button class="chave" data-a="modo"><span>Modo trabalho</span><i></i></button>
-    <button class="btn" data-a="opcoes">Backup e opções</button></aside>
+  <aside id="lado"><h1>Gaveta</h1>
+    <button id="novo" class="btn p" data-a="mais"><svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
+    <nav id="nav" aria-label="Gavetas"></nav>
+    <button id="opPC" class="btn" data-a="opcoes">Backup e opções</button></aside>
   <header id="topo">
     <button id="voltar" class="ico" data-a="voltar" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="titulo">Gaveta</h1>
     <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
     <button id="lupa" class="ico" data-a="lupa" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24"><path id="lupaP" d="M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4"/></svg></button>
     <button id="agenda" class="ico" data-a="ir" data-g="Calendario" aria-label="Calendário"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"/></svg></button>
-    <button id="novo" class="btn p" data-a="mais"><svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
     <button id="menu" class="ico" data-a="opcoes" aria-label="Backup e opções"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
   </header>
   <main id="meio">
@@ -158,7 +188,7 @@ dialog::backdrop{background:#161817b8}
   <aside id="direita"><div id="calPC"></div><div id="transPC"></div></aside>
 </div>
 <button id="mais" data-a="mais" aria-label="Novo item"><svg width="28" height="28" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
-<input id="arquivos" type="file" multiple hidden><input id="restaura" type="file" accept=".json,application/json" hidden>
+<input id="arquivos" type="file" multiple hidden><input id="fotosIn" type="file" accept="image/*" multiple hidden><input id="restaura" type="file" accept=".json,application/json" hidden>
 <div id="solte" hidden></div>
 <div id="toast" role="status" hidden></div>
 
@@ -169,6 +199,7 @@ dialog::backdrop{background:#161817b8}
     <textarea id="eText" rows="1" aria-label="Título" placeholder="Título"></textarea>
     <label class="campo" id="eFoneL">Telefone<input id="eFone" type="tel" autocomplete="off"></label>
     <textarea id="eBody" aria-label="Texto" placeholder="Escreva aqui"></textarea>
+    <div id="eTags"><span id="eTagsL"></span><input id="eTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="eSug"></span></div>
     <div id="eLinks"></div><div id="eAnexos" style="display:grid;gap:10px"></div>
     <div class="linha"><button class="btn" data-a="clipeE">Anexar</button><button class="btn p" id="eGuardar" data-a="guardarE">Guardar de vez</button></div>
     <div class="linha">
@@ -177,6 +208,12 @@ dialog::backdrop{background:#161817b8}
       <label class="campo" id="eLembL">Lembrar em<input id="eLemb" type="date"></label>
     </div>
   </div>
+</dialog>
+
+<dialog id="foto" aria-label="Foto">
+  <div class="barra"><button class="ico" data-a="fFecha" aria-label="Fechar foto"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="fConta" class="sec"></span><button class="btn" id="fBaixar" data-a="baixar">Baixar</button></div>
+  <img id="fImg" alt="">
+  <div class="barra"><button class="ico" id="fAntes" data-a="fAntes" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fDe" data-a="abrir"></button><button class="ico" id="fDepois" data-a="fDepois" aria-label="Próxima foto"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </dialog>
 
 <dialog id="escolher" class="folha" aria-label="Onde guardar">
@@ -193,8 +230,6 @@ dialog::backdrop{background:#161817b8}
 
 <dialog id="opcoes" aria-label="Backup e opções">
   <div class="cab"><h2>Backup e opções</h2><button class="ico" data-a="fechaOp" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <button class="chave" data-a="modo"><span>Modo trabalho</span><i></i></button>
-  <p class="sec">Mostra só Trabalho e Transfer. Nesta versão ele só esconde o resto: os dados continuam neste navegador.</p>
   <button class="btn p" data-a="instalar" id="instalar" hidden>Instalar na tela inicial</button>
   <button class="btn p" data-a="backup">Baixar backup</button>
   <button class="btn" data-a="restaurar">Restaurar backup</button>
@@ -206,7 +241,7 @@ dialog::backdrop{background:#161817b8}
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.4'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.5'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -227,11 +262,13 @@ const SEMANA_MS = 7 * 864e5, MAX = 25 * 1048576;
 const ICO = {
   Inicio: 'M4 6h16M4 12h16M4 18h10', Casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
   Carro: 'M5.5 17H3v-4l3-1 2-5h8l2 5 3 1v4h-2.5M14.5 17h-5M6 12h12M5.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
-  Trabalho: 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 7V4h6v3M3 13h18',
   Contatos: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-5 4-7 8-7s8 2 8 7', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
+  Galeria: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15 8.500h.01',
   Transfer: 'M4 8h15l-4-4M20 16H5l4 4'
 };
-const GAV = ['Casa','Carro','Trabalho','Contatos','Notas','Transfer'];
+const GAV = ['Casa','Carro','Contatos','Notas','Transfer'];               // onde se guarda
+const MENU = ['Casa','Carro','Contatos','Notas','Galeria','Transfer'];    // o que aparece no menu: a Galeria só mostra
+const TELAS = ['Inicio','Calendario', ...MENU];
 const svg = n => `<svg width="23" height="23" viewBox="0 0 24 24" style="color:var(--ambar);stroke-width:1.8" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const ehLog = d => d === 'Casa' || d === 'Carro';
 
@@ -269,11 +306,8 @@ const leLocal = k => { try { return localStorage.getItem(k) || ''; } catch { ret
 
 /* ---------- Estado ---------- */
 let itens = [], at = 'Inicio', dia = '', q = '', buscando = false, limite = 60;
-let mes = hoje().slice(0, 7), aberto = null, perguntando = '', trabalho = false, dl = null;
-try { trabalho = localStorage.getItem('gaveta-trabalho') === '1'; } catch {}
-const pc = matchMedia('(min-width:1000px)');
-const visiveis = () => trabalho ? ['Trabalho', 'Transfer'] : GAV;
-const seus = () => itens.filter(i => visiveis().includes(i.d));
+let mes = hoje().slice(0, 7), aberto = null, perguntando = '', tag = '', vendo = null, dl = null;
+const pc = matchMedia('(min-width:1000px)'), larga = matchMedia('(min-width:1280px)'); // mesmos cortes do CSS
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 let tempoToast;
 function toast(t, acao, f) {
@@ -283,9 +317,10 @@ function toast(t, acao, f) {
 }
 
 /* ---------- Itens ---------- */
-const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
+const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', tags: [], files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
 const rotulo = d => ({ Inicio: 'Início', Calendario: 'Calendário' }[d] || d);
-const aqui = () => visiveis().includes(at) ? at : trabalho ? 'Trabalho' : 'Notas'; // gaveta de quem cola ou solta algo sem escolher
+const aqui = () => GAV.includes(at) ? at : 'Notas'; // gaveta de quem cola ou solta algo sem escolher
+const jeito = d => ({ todo: ehLog(d), tags: d === 'Notas' && at === 'Notas' && tag ? [tag] : [] }); // como um item novo começa
 const nome = i => i.text || i.body.split('\n')[0] || i.files[0]?.name || 'Sem título';
 function salvar(i, desenha = true) { i.updated = Date.now(); if (!itens.includes(i)) itens.push(i); const p = gravar([i]); if (desenha) desenhar(); return p; }
 async function apagar(i) {
@@ -313,7 +348,7 @@ function criar(d, t, arqs, todo) {
   return gravou.then(ok => { if (ok) toast('Guardado em ' + d); return ok; });
 }
 function concluir(i) { i.todo = false; i.date = hoje(); i.remind = ''; perguntando = i.id; dia = ''; limpaBusca(); if (at !== 'Inicio') at = i.d; irHash(); salvar(i); $('vista').scrollTop = 0; }
-function deVez(i) { i.d = trabalho ? 'Trabalho' : 'Notas'; i.exp = 0; i.date = hoje(); salvar(i); toast('Guardado em ' + i.d); }
+function deVez(i) { i.d = 'Notas'; i.exp = 0; i.date = hoje(); salvar(i); toast('Guardado em ' + i.d); }
 const preparar = lista => {
   const grandes = [...lista].filter(f => f.size > MAX);
   if (grandes.length) toast('Arquivo acima de 25 MB não entra: ' + grandes[0].name);
@@ -323,7 +358,8 @@ async function receber(lista, onde) {
   const a = preparar(lista); if (!a.length) return;
   if (onde === 'editor' && aberto) { aberto.files.push(...a.map(({ id, name, type, size }) => ({ id, name, type, size }))); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
   else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [{ id: f.id, name: f.name, type: f.type, size: f.size }] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
-  else { const i = novo(aqui(), { todo: ehLog(aqui()), files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
+  else if (onde === 'galeria') { const i = novo('Notas', { files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); if (await g) toast(a.length > 1 ? a.length + ' fotos guardadas em Notas' : 'Foto guardada em Notas'); }
+  else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
 }
 
 /* ---------- Imagens: carrega do banco e guarda o endereço ---------- */
@@ -336,23 +372,39 @@ async function carregaImgs(raiz) {
   }
 }
 const ehImg = f => /^image\/(png|jpe?g|gif|webp|bmp|avif)$/.test(f.type);
+const minis = new Map(); let fila = Promise.resolve();
+const olho = 'IntersectionObserver' in self ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { olho.unobserve(e.target); fazMini(e.target); } }), { rootMargin: '300px' }) : null;
+// Na Galeria, cada foto vira uma miniatura pequena, uma de cada vez e só quando vai aparecer, para não pesar no celular
+function fazMini(im) {
+  const id = im.dataset.m; if (minis.has(id)) { im.src = minis.get(id); return; }
+  fila = fila.then(async () => {
+    if (!im.isConnected) return;
+    if (!minis.has(id)) {
+      const a = await arquivo(id); if (!a) return; let b = a.blob;
+      try { const m = await createImageBitmap(a.blob, { resizeWidth: 360, resizeQuality: 'medium' }), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); m.close(); b = await new Promise(ok => c.toBlob(ok, 'image/webp', .8)) || a.blob; } catch {}
+      minis.set(id, URL.createObjectURL(b));
+    }
+    im.src = minis.get(id);
+  }).catch(() => {});
+}
 const mini = i => { const f = i.files.find(ehImg); return f ? `<img class="mini" data-f="${esc(f.id)}" alt="">` : ''; };
 
 /* ---------- Desenho das telas ---------- */
-const resumo = i => [!visiveis().includes(at) || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? i.body.split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', i.remind ? 'lembrar em ' + porExtenso(i.remind) : ''].filter(Boolean).join(', ');
+const lembra = i => !i.remind ? '' : i.remind === hoje() ? 'para hoje' : i.remind < hoje() ? 'era para ' + porExtenso(i.remind) : (i.todo ? 'para ' : 'lembrar em ') + porExtenso(i.remind);
+const resumo = i => [!GAV.includes(at) || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? i.body.split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', lembra(i)].filter(Boolean).join(', ');
 const reg = i => { const s = resumo(i); return `<button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc(s)}${i.todo ? (s ? ', ' : '') + '<span class="amb">a fazer</span>' : ''}</span></span>${mini(i)}</button>`; };
 function grupos(pares) {
   const g = new Map(); pares.forEach(([d, i]) => { if (!g.has(d)) g.set(d, []); g.get(d).push(i); });
   const agora = hoje();
   return [...g].map(([d, l]) => { const x = data(d); return `<div class="dia"><div><div class="num"${d === agora ? ' style="color:var(--ambar)"' : ''}>${x.getDate()}</div><div class="sec">${d === agora ? 'hoje' : d.slice(0, 7) === agora.slice(0, 7) ? SEM[x.getDay()] : MES[x.getMonth()].slice(0, 3) + (x.getFullYear() === new Date().getFullYear() ? '' : ' ' + x.getFullYear())}</div></div><div class="regs">${l.map(reg).join('')}</div></div>`; }).join('');
 }
-const base = () => seus().filter(i => i.d !== 'Transfer');
+const base = () => itens.filter(i => i.d !== 'Transfer');
 const datas = i => i.remind && i.remind !== i.date ? [i.date, i.remind] : [i.date];
 const mais = n => n > limite ? '<button class="btn" data-a="ver">Mostrar mais</button>' : '';
 const vazio = t => `<p class="sec" style="font-size:16px;padding:8px 4px">${t}</p>`;
 function calendario() {
   const [a, m] = mes.split('-').map(Number), ini = new Date(a, m - 1, 1).getDay(), n = new Date(a, m, 0).getDate();
-  const tem = new Set(base().filter(i => !visiveis().includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
+  const tem = new Set(at === 'Galeria' ? base().filter(i => i.files.some(ehImg)).map(i => i.date) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
   let h = `<div class="cab"><button class="ico" data-a="mesAntes" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="mesHoje" style="min-height:44px;font-size:17px;font-weight:700">${cap(MES[m - 1])}${a === new Date().getFullYear() ? '' : ' de ' + a}</button><button class="ico" data-a="mesDepois" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal">` + ['D','S','T','Q','Q','S','S'].map(l => `<span aria-hidden="true">${l}</span>`).join('') + '<div></div>'.repeat(ini);
   for (let k = 1; k <= n; k++) { const d = mes + '-' + pad(k); h += `<button data-a="dia" data-d="${d}" class="${tem.has(d) ? 'tem ' : ''}${d === hoje() ? 'hoje' : ''}" aria-pressed="${d === dia}" aria-label="${k} de ${MES[m - 1]}${tem.has(d) ? ', com itens' : ''}">${k}<i></i></button>`; }
   return h + '</div>';
@@ -366,7 +418,6 @@ function pendente(i) {
 }
 const pergunta = i => `<div class="linha"><b style="width:100%;font-size:15px">Lembrar de novo?</b><button class="btn p" data-a="em" data-n="6" data-id="${esc(i.id)}">Em 6 meses</button><button class="btn p" data-a="em" data-n="12" data-id="${esc(i.id)}">Em 1 ano</button><button class="btn" data-a="em" data-n="0" data-id="${esc(i.id)}">Não</button></div>`;
 function inicio() {
-  if (trabalho) return cartoes('Trabalho');
   const l = base().filter(i => ehLog(i.d)), porData = (a, b) => a.remind < b.remind ? -1 : a.remind > b.remind ? 1 : 0, p = l.find(i => i.id === perguntando);
   const bloco = (t, x, c = '') => x.length ? `<h2 class="tit p ${c}">${t}</h2>` + x.map(pendente).join('') : '';
   const venceu = l.filter(i => i.remind && i.remind <= hoje()).sort(porData), fazer = l.filter(i => i.todo);
@@ -374,12 +425,25 @@ function inicio() {
     + (bloco('Para hoje', venceu, 'amb') + bloco('Com data', fazer.filter(i => i.remind > hoje()).sort(porData)) + bloco('Sem data', fazer.filter(i => !i.remind).sort((a, b) => b.created - a.created)) || vazio('Nada por fazer em Casa e Carro. ' + (pc.matches ? 'Use o botão Novo' : 'Toque no +') + ' para guardar algo.'));
 }
 function agenda() {
-  if (dia) return `<div>${calendario()}</div>` + doDia(base());
+  if (dia) return `<div class="agenda">${calendario()}</div>` + doDia(base());
   const de = mes === hoje().slice(0, 7) ? hoje() : mes + '-01';
   const p = base().flatMap(i => datas(i).map(d => [d, i])).filter(([d]) => d.slice(0, 7) === mes && d >= de).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-  return `<div>${calendario()}</div>` + (grupos(p) || vazio('Nada neste mês daqui para a frente.'));
+  return `<div class="agenda">${calendario()}</div>` + (grupos(p) || vazio('Nada neste mês daqui para a frente.'));
 }
-const cartoes = d => { const l = itens.filter(i => i.d === d); return l.sort((a, b) => b.updated - a.updated).slice(0, limite).map(i => `<button class="card" data-a="abrir" data-id="${esc(i.id)}"><span class="abre"><b>${esc(nome(i))}</b>${i.body && i.text ? `<span class="corpo">${esc(i.body)}</span>` : ''}${i.files.length ? `<span class="sec">${i.files.length > 1 ? i.files.length + ' anexos' : 'Um anexo'}</span>` : ''}</span>${mini(i)}</button>`).join('') + mais(l.length) || vazio('Nenhuma nota aqui.'); };
+// Notas: tags no alto e cartões embaixo
+const listaTags = () => { const c = new Map(); itens.filter(i => i.d === 'Notas').forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
+function notas(l) {
+  const ts = listaTags(), so = tag ? l.filter(i => i.tags.includes(tag)) : l;
+  return (ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `<button class="tag" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : '')
+    + (dia ? doDia(so) : so.length ? `<div class="cols">${so.sort((a, b) => b.updated - a.updated).slice(0, limite).map(i => `<button class="card" data-a="abrir" data-id="${esc(i.id)}"><span class="abre"><b>${esc(nome(i))}</b>${i.body && i.text ? `<span class="corpo">${esc(i.body)}</span>` : ''}${i.files.length || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), i.files.length ? (i.files.length > 1 ? i.files.length + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${mini(i)}</button>`).join('')}</div>` + mais(so.length) : vazio('Nenhuma nota aqui.'));
+}
+// Galeria: todas as fotos, menos as do Transfer, que são temporárias
+const fotos = () => base().sort(recentes).flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia));
+function galeria() {
+  const m = new Map(); fotos().forEach(x => { const k = x.i.date.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  return [...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2><div class="fotos">${l.map(({ f, i }) => `<button data-a="verFoto" data-f="${esc(f.id)}" aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`; }).join('')
+    || vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As fotos que você anexar em qualquer gaveta aparecem aqui.');
+}
 const doDia = l => grupos(l.filter(i => datas(i).includes(dia)).map(i => [dia, i])) || vazio('Nada em ' + porExtenso(dia) + '.');
 function cartaoTransfer(i) {
   const n = Math.max(1, Math.ceil((i.exp - Date.now()) / 864e5));
@@ -389,35 +453,38 @@ const transfers = () => itens.filter(i => i.d === 'Transfer').sort((a, b) => b.c
 const AVISO_T = 'Ensaio: some em 7 dias, mas ainda não passa de um aparelho para o outro.';
 function gaveta() {
   const l = itens.filter(i => i.d === at);
-  if (at === 'Transfer') return vazio(AVISO_T) + transfers().map(cartaoTransfer).join('');
+  if (at === 'Transfer') return vazio(AVISO_T) + `<div class="cols">${transfers().map(cartaoTransfer).join('')}</div>`;
+  if (at === 'Galeria') return galeria();
+  if (at === 'Notas') return notas(l);
   if (dia) return doDia(l);
   if (ehLog(at)) {
     const fazer = l.filter(i => i.todo).sort((a, b) => (a.remind || '9') < (b.remind || '9') ? -1 : (a.remind || '9') > (b.remind || '9') ? 1 : b.created - a.created), ok = l.filter(i => !i.todo).sort(recentes);
-    return l.filter(i => !i.todo && i.remind && i.remind <= hoje()).map(pendente).join('') + '<h2 class="tit amb">A fazer</h2>' + (fazer.map(i => `<div class="card todo"><button class="ico" data-a="feito" data-id="${esc(i.id)}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec">${i.remind ? `<span class="${i.remind <= hoje() ? 'amb' : ''}">Lembrar em ${porExtenso(i.remind)}</span>` : 'Desde ' + porExtenso(i.date)}</span></button>${mini(i)}</div>`).join('') || vazio('Tudo em dia.'))
-      + '<h2 class="tit" style="color:var(--sec)">Feito</h2>' + (ok.slice(0, limite).map(i => `<div class="card col"><button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc([cap(porExtenso(i.date)), i.remind ? 'lembrar em ' + porExtenso(i.remind) : ''].filter(Boolean).join(', '))}</span></span>${mini(i)}</button>${perguntando === i.id ? pergunta(i) : ''}</div>`).join('') || vazio('Nada feito ainda.')) + mais(ok.length);
+    return l.filter(i => !i.todo && i.remind && i.remind <= hoje()).map(pendente).join('') + '<h2 class="tit amb">A fazer</h2>' + (fazer.map(i => `<div class="card todo"><button class="ico" data-a="feito" data-id="${esc(i.id)}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec">${i.remind ? `<span class="${i.remind <= hoje() ? 'amb' : ''}">${cap(lembra(i))}</span>` : 'Desde ' + porExtenso(i.date)}</span></button>${mini(i)}</div>`).join('') || vazio('Tudo em dia.'))
+      + '<h2 class="tit" style="color:var(--sec)">Feito</h2>' + (ok.slice(0, limite).map(i => `<div class="card col"><button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc([cap(porExtenso(i.date)), lembra(i)].filter(Boolean).join(', '))}</span></span>${mini(i)}</button>${perguntando === i.id ? pergunta(i) : ''}</div>`).join('') || vazio('Nada feito ainda.')) + mais(ok.length);
   }
-  if (at === 'Contatos') return l.sort((a, b) => nome(a).localeCompare(nome(b), 'pt')).map(i => `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b>${i.phone ? `<span style="display:block">${esc(i.phone)}</span>` : ''}${i.body ? `<span class="corpo">${esc(i.body)}</span>` : ''}</button>${i.phone ? (pc.matches ? `<button class="btn" data-a="copiaFone" data-id="${esc(i.id)}">Copiar</button>` : `<a class="btn amb" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">Ligar</a>`) : ''}</div>`).join('') || vazio('Nenhum contato. Dá para digitar tudo no nome, como: Zé eletricista 67 90000-0000 veio rápido');
-  return cartoes(at);
+  return l.length ? '<div class="cols">' + l.sort((a, b) => nome(a).localeCompare(nome(b), 'pt')).map(i => `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b>${i.phone ? `<span style="display:block">${esc(i.phone)}</span>` : ''}${i.body ? `<span class="corpo">${esc(i.body)}</span>` : ''}</button>${i.phone ? (pc.matches ? `<button class="btn" data-a="copiaFone" data-id="${esc(i.id)}">Copiar</button>` : `<a class="btn amb" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">Ligar</a>`) : ''}</div>`).join('') + '</div>' : vazio('Nenhum contato. Dá para digitar tudo no nome, como: Zé eletricista 67 90000-0000 veio rápido');
+}
+function bate(i) { // todas as palavras buscadas aparecem no item
+  const t = norm([i.text, i.body, i.phone, i.phone.replace(/\D/g, ''), i.d, ...(i.d === 'Notas' ? i.tags.map(x => '#' + x) : []), ...i.files.map(f => f.name)].join(' '));
+  return norm(q).split(/\s+/).filter(Boolean).every(x => t.includes(x));
 }
 function achados() {
-  const p = norm(q).split(/\s+/).filter(Boolean), so = s => s.replace(/\D/g, '');
-  const l = seus().filter(i => at === 'Inicio' || i.d === at || at === 'Calendario').filter(i => { const t = norm([i.text, i.body, i.phone, so(i.phone), i.d, ...i.files.map(f => f.name)].join(' ')); return p.every(x => t.includes(x)); }).sort(recentes);
+  const l = itens.filter(i => !GAV.includes(at) || i.d === at).filter(bate).sort(recentes);
   return grupos(l.slice(0, limite).map(i => [i.date, i])) + mais(l.length) || vazio('Não achei nada com “' + esc(q) + '”.');
 }
 function desenhar() {
-  const L = pc.matches; if (L && at === 'Calendario') at = 'Inicio';
-  if (!['Inicio', 'Calendario', ...visiveis()].includes(at)) at = 'Inicio';
+  const L = larga.matches; if ((L && at === 'Calendario') || !TELAS.includes(at)) at = 'Inicio';
+  if (tag && !listaTags().some(x => x[0] === tag)) tag = '';
   const home = at === 'Inicio', nota = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
   $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : rotulo(at);
   $('voltar').hidden = home; $('lupa').hidden = at === 'Calendario'; $('agenda').hidden = !home || buscando;
-  $('titulo').hidden = !L && buscando; $('busca').hidden = !L && !buscando;
+  $('titulo').hidden = !pc.matches && buscando; $('busca').hidden = !buscando;
   $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + at; $('busca').ariaLabel = $('busca').placeholder;
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
   $('tiles').hidden = !home || buscando;
-  $('tiles').innerHTML = visiveis().map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
-  $('nav').innerHTML = ['Inicio', ...visiveis()].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${nota(d)}</em></button>`).join('');
-  document.querySelectorAll('.chave').forEach(b => b.setAttribute('aria-pressed', trabalho));
-  const v = $('vista'); v.className = q || dia || at === 'Calendario' ? 'painel' : ''; v.innerHTML = q ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v);
+  $('tiles').innerHTML = MENU.map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
+  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${nota(d)}</em></button>`).join('');
+  const v = $('vista'); v.className = at !== 'Galeria' && (q || (dia && at !== 'Notas') || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && at !== 'Galeria' ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
   if (L) {
     $('calPC').innerHTML = calendario();
     $('transPC').innerHTML = `<h2 style="font-size:18px">Transfer</h2><p class="sec">Solte arquivos aqui. ${AVISO_T}</p>` + transfers().slice(0, 6).map(cartaoTransfer).join('');
@@ -430,28 +497,48 @@ function limpaBusca() { q = ''; buscando = false; $('busca').value = ''; }
 let voltando = 0;
 const chegou = () => { clearTimeout(voltando); voltando = 0; irHash(); };
 function saiDaNota() { if (voltando) return; if (location.hash !== '#aberto') return irHash(); voltando = setTimeout(chegou, 400); try { history.back(); } catch { chegou(); } }
-const irHash = () => { if (voltando) return; try { const h = '#' + (aberto ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
-function ir(d) { at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; }
+const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
+function ir(d) { at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; tag = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; }
 addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (aberto) fechar(false);
-  const g = ['Inicio', 'Calendario', ...visiveis()].find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
+  if (vendo) fechaFoto(false);
+  const g = TELAS.find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
 });
 
 /* ---------- Editor ---------- */
 let espera, ehNovo = false, fezAgora = false, lembAntes = '';
-function novoItem(d) { abrirItem(novo(d, { todo: ehLog(d) }), true); }
+function novoItem(d) { abrirItem(novo(d, jeito(d)), true); }
 function abrirItem(i, n = false) {
   aberto = i; ehNovo = n; fezAgora = false; $('eCopiar').hidden = n; $('ePronto').hidden = !n; $('eText').value = i.text; $('eBody').value = i.body; $('eFone').value = i.phone; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
-  $('eGav').innerHTML = visiveis().map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
+  $('eTag').value = ''; $('eGav').innerHTML = GAV.map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
   $('eSalvo').textContent = 'Salva sozinho'; ajustaEditor(); desenhaAnexos(); desenhaLinks();
   if (!$('editor').open) $('editor').showModal(); if (n) $('eText').focus(); irHash();
 }
 function ajustaEditor() {
-  const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
+  const i = aberto; $('eTags').hidden = i.d !== 'Notas'; desenhaTags(); $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
   $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
 }
+function desenhaTags() {
+  const usa = aberto.tags, p = norm($('eTag').value.replace(/^#/, '').trim()), foco = document.activeElement === $('eTag');
+  $('eTagsL').innerHTML = usa.map(t => `<button class="tag" data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button>`).join('');
+  $('eSug').innerHTML = foco ? listaTags().map(x => x[0]).filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
+}
+function poeTag(t) {
+  $('eTag').value = ''; let mudou = false;
+  for (let x of t.split(',')) {
+    x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
+    x = listaTags().map(y => y[0]).find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
+    if (!aberto.tags.some(y => norm(y) === norm(x))) { aberto.tags.push(x); mudou = true; }
+  }
+  if (mudou && itens.includes(aberto)) salvar(aberto, false); desenhaTags();
+}
+$('eTag').addEventListener('input', e => e.target.value.includes(',') ? poeTag(e.target.value) : desenhaTags());
+$('eTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poeTag(e.target.value); } else if (e.key === 'Backspace' && !e.target.value && aberto.tags.length) { aberto.tags.pop(); if (itens.includes(aberto)) salvar(aberto, false); desenhaTags(); } });
+$('eTag').addEventListener('focus', () => desenhaTags());
+$('eTag').addEventListener('blur', e => { if (aberto) e.target.value.trim() ? poeTag(e.target.value) : desenhaTags(); });
+$('eSug').addEventListener('mousedown', e => e.preventDefault()); // escolher uma sugestão não tira o cursor do campo
 function desenhaAnexos() {
   $('eAnexos').innerHTML = aberto.files.map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs($('eAnexos'));
 }
@@ -459,13 +546,13 @@ function desenhaLinks() { const l = [...new Set(($('eText').value + '\n' + $('eB
 function lerEditor() { if (!aberto) return; clearTimeout(espera); espera = 0; const i = aberto; i.text = $('eText').value; i.body = $('eBody').value; i.phone = $('eFone').value; salvar(i, false).then(ok => { if (ok && !espera) guardaLocal('gaveta-urgente', ''); $('eSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; }); }
 for (const id of ['eText', 'eBody', 'eFone']) $(id).addEventListener('input', () => {
   if (id === 'eText' && $('eText').value.includes('\n')) { const [t, ...x] = $('eText').value.split('\n'); $('eText').value = t; $('eBody').value = [x.join('\n').trim(), $('eBody').value].filter(Boolean).join('\n'); }
-   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); desenhaLinks(); });
+   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, tags: aberto.tags, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); desenhaLinks(); });
 $('eText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('eBody').focus(); } });
 $('eDia').addEventListener('change', e => { if (e.target.value && e.target.value <= hoje()) { aberto.date = e.target.value; salvar(aberto); } else e.target.value = aberto.date; });
 $('eLemb').addEventListener('change', e => { aberto.remind = e.target.value; salvar(aberto); });
 $('eGav').addEventListener('change', e => { const i = aberto; i.d = e.target.value; i.exp = i.d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (!ehLog(i.d)) { i.todo = false; i.remind = ''; $('eLemb').value = ''; fezAgora = false; } else if (ehNovo && !fezAgora) i.todo = true; ajustaEditor(); if (!ehNovo || itens.includes(i)) salvar(i); });
 function fechar(hash = true) {
-  if (!aberto) return; if (espera) lerEditor(); const i = aberto, n = ehNovo; aberto = null; ehNovo = false; $('editor').close();
+  if (!aberto) return; if ($('eTag').value.trim()) poeTag($('eTag').value); if (espera) lerEditor(); const i = aberto, n = ehNovo; aberto = null; ehNovo = false; $('editor').close();
   const vazia = !i.text.trim() && !i.body.trim() && !i.phone.trim() && !i.files.length;
   if (vazia) { if (itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); } }
   else {
@@ -484,7 +571,28 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+
+/* ---------- Foto aberta ---------- */
+function verFoto(id) {
+  const l = fotos().map(x => ({ f: x.f, id: x.i.id })), n = l.findIndex(x => x.f.id === id); if (n < 0) return;
+  vendo = { l, n }; mostraFoto(); if (!$('foto').open) $('foto').showModal(); irHash();
+}
+async function mostraFoto() {
+  const { l, n } = vendo, { f, id } = l[n], i = itens.find(x => x.id === id);
+  $('fConta').textContent = (n + 1) + ' de ' + l.length; $('fAntes').style.visibility = n ? '' : 'hidden'; $('fDepois').style.visibility = n < l.length - 1 ? '' : 'hidden';
+  $('fBaixar').dataset.id = f.id; $('fDe').dataset.id = id; $('fDe').innerHTML = i ? `<b>${esc(nome(i))}</b><span class="sec">${i.d}, ${porExtenso(i.date)}</span>` : '';
+  const im = $('fImg'); im.alt = i ? nome(i) : ''; im.src = minis.get(f.id) || urls.get(f.id) || '';
+  if (!urls.has(f.id)) { const a = await arquivo(f.id).catch(() => null); if (a) urls.set(f.id, URL.createObjectURL(a.blob)); }
+  if (vendo && vendo.l[vendo.n].f.id === f.id && urls.has(f.id)) im.src = urls.get(f.id);
+}
+function passaFoto(d) { if (vendo && vendo.l[vendo.n + d]) { vendo.n += d; mostraFoto(); } }
+function fechaFoto(hash = true) { if (!vendo) return; vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); if (hash) saiDaNota(); }
+$('foto').addEventListener('close', () => fechaFoto());
+$('foto').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') passaFoto(-1); if (e.key === 'ArrowRight') passaFoto(1); });
+let dedo = 0;
+$('fImg').addEventListener('touchstart', e => dedo = e.touches.length === 1 ? e.touches[0].clientX : 0, { passive: true });
+$('fImg').addEventListener('touchend', e => { const x = dedo && e.changedTouches[0].clientX - dedo; if (Math.abs(x) > 50) passaFoto(x < 0 ? 1 : -1); dedo = 0; });
 
 /* ---------- Baixar, backup e restaurar ---------- */
 async function baixar(nomeArq, blob) {
@@ -499,9 +607,11 @@ async function backup() {
   partes.push(']}'); if (await baixar('gaveta-' + VERSAO.replace(' ', '-') + '-backup-' + hoje() + '.json', new Blob(partes, { type: 'application/json' }))) toast('Backup baixado');
 }
 const DATA = /^\d{4}-\d{2}-\d{2}$/, txt = v => typeof v === 'string' ? v : '';
+const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t).trim().toLowerCase().slice(0, 30)).filter(Boolean))];
 function confere(x) {
+  if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
   if (!x || typeof x.id !== 'string' || !GAV.includes(x.d)) return null;
-  return { id: x.id, d: x.d, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
+  return { id: x.id, d: x.d, tags: confereTags(x.tags), text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
 async function restaurar(f) {
   try {
@@ -535,7 +645,7 @@ async function chegada() {
 }
 function perguntaOnde(g) {
   $('cOnde').innerHTML = g ? `<div class="linha"><button class="btn p" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}" data-t="1">${g}: a fazer</button><button class="btn" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}">${g}: já fiz</button><button class="btn" style="width:100%;background:none;color:var(--sec)" data-a="cOnde">Outra gaveta</button></div>`
-    : `<div class="gavs">${visiveis().map(d => `<button data-a="${ehLog(d) ? 'cOnde' : 'cGuardar'}" data-g="${d}"><span class="c">${svg(d)}</span><span>${d}</span></button>`).join('')}</div>`;
+    : `<div class="gavs">${GAV.map(d => `<button data-a="${ehLog(d) ? 'cOnde' : 'cGuardar'}" data-g="${d}"><span class="c">${svg(d)}</span><span>${d}</span></button>`).join('')}</div>`;
 }
 function cFecha() { vindos = []; cUrls.forEach(u => u && URL.revokeObjectURL(u)); cUrls = []; if ($('chegou').open) $('chegou').close(); try { caches.delete('gaveta-compartilhado'); } catch {} }
 $('chegou').addEventListener('close', cFecha);
@@ -551,12 +661,15 @@ const acoes = {
   cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
   cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
-  ir: (i, b) => ir(b.dataset.g), voltar: () => ir('Inicio'), abrir: i => abrirItem(i), fechar: () => fechar(),
+  ir: (i, b) => ir(b.dataset.g), voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
   lupa: () => { buscando = !buscando; q = ''; $('busca').value = ''; desenhar(); if (buscando) $('busca').focus(); },
   dia: (i, b) => { dia = dia === b.dataset.d ? '' : b.dataset.d; if (at === 'Transfer') { at = 'Inicio'; irHash(); } limpaBusca(); desenhar(); },
   mesAntes: () => mudaMes(-1), mesDepois: () => mudaMes(1), mesHoje: () => { mes = hoje().slice(0, 7); dia = ''; desenhar(); },
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
-  mais: () => { if (visiveis().includes(at)) return novoItem(at); $('escolhas').innerHTML = visiveis().map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); $('escolher').showModal(); $('escolher').focus(); },
+  filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
+  poeTag: (i, b) => { poeTag(b.dataset.t); $('eTag').focus(); }, tiraTag: (i, b) => { aberto.tags = aberto.tags.filter(t => t !== b.dataset.t); if (itens.includes(aberto)) salvar(aberto, false); desenhaTags(); },
+  verFoto: (i, b) => verFoto(b.dataset.f), fFecha: () => fechaFoto(), fAntes: () => passaFoto(-1), fDepois: () => passaFoto(1),
+  mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (GAV.includes(at)) return novoItem(at); $('escolhas').innerHTML = GAV.map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
   escolhe: (i, b) => { $('escolher').close(); novoItem(b.dataset.g); }, naoEscolher: () => $('escolher').close(),
   eFazer: () => situacao(false), eFiz: () => situacao(true), feito: i => concluir(i),
   em: (i, b) => { perguntando = ''; const n = +b.dataset.n; if (n) { i.remind = somaMeses(n); salvar(i); toast('Vou lembrar em ' + porExtenso(i.remind)); } else desenhar(); },
@@ -569,16 +682,25 @@ const acoes = {
   baixar: async (i, b) => { const a = await arquivo(b.dataset.id); a ? baixar(a.name, a.blob) : toast('Não achei este arquivo'); },
   tiraAnexo: async (i, b) => { const it = aberto, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); await gravar([it], a ? [a] : []); if (aberto === it) desenhaAnexos(); desenhar(); }); },
   opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
-  modo: () => { trabalho = !trabalho; try { localStorage.setItem('gaveta-trabalho', trabalho ? '1' : '0'); } catch {} ir('Inicio'); }, backup, restaurar: () => $('restaura').click(),
+  backup, restaurar: () => $('restaura').click(),
   limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } const l = itens; itens = []; guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
 };
 function mudaMes(n) { const [a, m] = mes.split('-').map(Number); mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7); dia = ''; desenhar(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a](i, b); });
+// Busca aberta e vazia fecha ao clicar fora
+document.addEventListener('click', e => { if (buscando && !q && !e.target.closest('#busca,#lupa')) { limpaBusca(); desenhar(); } });
+$('busca').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); limpaBusca(); desenhar(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && pc.matches && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector('dialog[open]') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (!buscando) acoes.lupa(); $('busca').focus(); }
+  const o = [...$('escolhas').children], n = o.indexOf(document.activeElement);
+  if ($('escolher').open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); o[(n + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length].focus(); }
+});
 $('busca').addEventListener('input', e => { q = e.target.value.trim(); dia = ''; limite = 60; desenhar(); });
 $('arquivos').addEventListener('change', e => { receber(e.target.files, 'editor'); e.target.value = ''; });
+$('fotosIn').addEventListener('change', e => { receber(e.target.files, 'galeria'); e.target.value = ''; });
 $('restaura').addEventListener('change', e => { if (e.target.files[0]) restaurar(e.target.files[0]); e.target.value = ''; });
 document.addEventListener('paste', e => {
-  if ($('opcoes').open || $('chegou').open || $('escolher').open) return;
+  if (['opcoes', 'chegou', 'escolher', 'foto'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])], t = e.clipboardData?.getData('text/plain') || '';
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : at === 'Transfer' ? 'transfer' : 'item'); }
   else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); novoItem(aqui()); $('eText').value = t.trim(); $('eText').dispatchEvent(new Event('input')); }
@@ -588,31 +710,32 @@ const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
 document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui() }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
 document.addEventListener('drop', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = true; receber(e.dataTransfer.files, alvo(e)); });
-pc.addEventListener('change', () => { buscando = !!q; desenhar(); });
+for (const m of [pc, larga]) m.addEventListener('change', () => { if ($('escolher').open) $('escolher').close(); desenhar(); });
 addEventListener('pagehide', () => espera && lerEditor());
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); } else virada(); });
 function virada() { const n = itens.length; limparVencidos(); if (hoje() !== diaAtual || n !== itens.length) { diaAtual = hoje(); desenhar(); } }
 setInterval(virada, 6e4);
-const ler = async () => { itens = (await mexer('readonly', i => i.getAll())).map(confere).filter(Boolean); };
-if (canal) canal.onmessage = async () => { if (aberto || !banco) return; await ler(); desenhar(); };
+const ler = async () => { const l = await mexer('readonly', i => i.getAll()); itens = l.map(confere).filter(Boolean); return new Set(l.filter(x => x.d === 'Trabalho').map(x => x.id)); };
+if (canal) canal.onmessage = async () => { if (aberto || vendo || !banco) return; await ler(); desenhar(); };
 
 /* ---------- Início ---------- */
 function recuperaUrgente() {
   try {
-    const u = JSON.parse(leLocal('gaveta-urgente') || 'null'), i = u && (itens.find(x => x.id === u.id) || (u.novo && GAV.includes(u.d) && (u.text + u.body + u.phone).trim() ? novo(u.d, { id: u.id, todo: u.todo === true, updated: 0 }) : null));
+    const u = JSON.parse(leLocal('gaveta-urgente') || 'null'); if (u?.d === 'Trabalho') { u.d = 'Notas'; u.tags = ['trabalho']; }
+    const i = u && (itens.find(x => x.id === u.id) || (u.novo && GAV.includes(u.d) && (u.text + u.body + u.phone).trim() ? novo(u.d, { id: u.id, todo: u.todo === true, tags: confereTags(u.tags), updated: 0 }) : null));
     if (i && u.em > i.updated) { i.text = txt(u.text); i.body = txt(u.body); i.phone = txt(u.phone); salvar(i, false).then(ok => ok && guardaLocal('gaveta-urgente', '')); }
     else if (u) guardaLocal('gaveta-urgente', '');
   } catch { guardaLocal('gaveta-urgente', ''); }
 }
 async function iniciar(s = {}) {
   desenhar();
-  try { banco = await abrir(); await ler(); }
+  try { banco = await abrir(); const eram = await ler(); if (eram.size) await gravar(itens.filter(i => eram.has(i.id))); }
   catch (e) { console.error(e); banco = null; aviso('Este navegador não deixou salvar os dados. Dá para testar, mas tudo some ao fechar a página.'); }
   limparVencidos();
   if (location.hash === '#aberto') try { history.replaceState(null, '', '#inicio'); } catch {}
-  const h = location.hash.slice(1); at = s?.at || ['Inicio', 'Calendario', ...visiveis()].find(x => x.toLowerCase() === h) || 'Inicio';
-  guardaLocal('gaveta-rascunho', '');
+  const h = location.hash.slice(1); at = s?.at || TELAS.find(x => x.toLowerCase() === h) || 'Inicio';
+  guardaLocal('gaveta-rascunho', ''); guardaLocal('gaveta-trabalho', '');
   recuperaUrgente();
   desenhar(); const i = itens.find(x => x.id === s?.aberto); if (i) abrirItem(i);
   await chegada();
