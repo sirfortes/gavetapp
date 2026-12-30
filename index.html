@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gaveta</title>
-<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que está por fazer em Casa e Carro, calendário, busca, gavetas de Casa, Carro, Contatos, Notas com tags, texto formatado e imagens, e Transfer, galeria com todas as fotos, lixeira, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
+<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que é para hoje, calendário, busca, Tarefas por assunto, Links, Notas com tags, texto formatado e imagens, e Transfer, galeria com todas as fotos, lixeira, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#232524">
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,8 +41,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #topo #voltar{background:none;margin-left:-8px}
 #busca{flex:1;height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--painel)}
 #tiles,.gavs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tiles{grid-template-columns:repeat(12,minmax(0,1fr))}
-#tiles button{grid-column:span 3;height:60px;padding:0 4px;border-radius:14px;background:var(--painel);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}#tiles button:nth-child(n+5){grid-column:span 4}
+#tiles button{height:60px;padding:0 4px;border-radius:14px;background:var(--painel);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
 #tiles svg{width:20px;height:20px}#tiles span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gavs button{height:66px;padding:9px 12px;border-radius:16px;font-weight:600;font-size:15px;display:flex;flex-direction:column;justify-content:space-between}
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
@@ -62,10 +61,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #corMenu h2{font-size:16px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}#cores{display:grid;grid-template-columns:repeat(5,44px);gap:6px;justify-content:start}
 #cores button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#cores .pinta{width:28px;height:28px}#cores [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .tag i{font-style:normal;color:var(--sec);font-weight:500}
-#dTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#dTags .tag{background:var(--sel)}#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
-#dTagsL,#dSug{display:contents}
-#dTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
+#dTags,#lTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dTags .tag,#lTags .tag{background:var(--sel)}#dTags .sug,#lTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
+#dTagsL,#dSug,#lTagsL,#lSug{display:contents}
+#dTag,#lTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
 .tipo{width:52px;height:52px;border-radius:11px;background:var(--t,var(--sel));color:var(--t-ink);font-weight:700;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;overflow:hidden}.tipo svg{width:23px;height:23px;stroke-width:1.9}.tipo img{width:100%;height:100%;object-fit:cover}
 .doc{align-items:center!important}.doc .abre{display:flex;align-items:center;gap:12px;min-width:0}.doc .abre>span:last-child{min-width:0;overflow-wrap:anywhere}.doc b{font-size:16px}
 #dImg{max-width:100%;max-height:34vh;object-fit:contain;border-radius:12px;justify-self:start}#dNomeL,#dObsL,#doc>*{flex:none}
@@ -106,6 +105,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #vista>*{flex:none}
 .cab{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cab h2{font-size:18px}
+.seg em{font-style:normal;font-weight:500;color:var(--sec);margin-left:5px}
+.assuntos{display:flex;flex-wrap:wrap;gap:8px}.chA{min-height:44px;padding:0 14px;border-radius:14px;background:var(--campo);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;color:var(--sec)}.chA[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ambar)}
+#rapido .chA{background:var(--painel)}
+.letra{color:var(--ink);font-size:20px}.lnk a{color:inherit;text-decoration:none}.lnk .ico{color:var(--sec)}
+#rTexto{width:100%;min-height:92px;max-height:45vh;border:0;border-radius:14px;background:var(--painel);padding:13px 15px;font-size:17px;line-height:1.45;resize:none;field-sizing:content}
+#rTipos{display:flex;gap:8px;align-items:center}#rTipos .chA[aria-pressed=true]{background:var(--ambar);color:var(--bg);box-shadow:none}#rTipos svg{width:18px;height:18px}
+#rLemb{height:44px;border:0;border-radius:14px;background:var(--painel);padding:0 12px;font-size:14px}
+#lUrl,#lNome{width:100%}#lnk>*{flex:none}#lErro:empty{display:none}#lErro{color:var(--ambar)}
 .seg{display:flex;padding:3px;border-radius:13px;background:var(--campo)}
 .seg button{height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px}
 .seg [aria-pressed=true]{background:var(--sel)}
@@ -238,7 +245,9 @@ dialog::backdrop{background:#161817b8}
 .cabLin{display:flex;align-items:center;gap:12px;padding:0 50px 0 58px;border-bottom:1px solid var(--sel)}.cabLin button{height:36px;color:var(--sec);font-size:14px;font-weight:600;white-space:nowrap}.cabLin button:first-child{flex:1}.cabLin [aria-pressed=true]{color:var(--ambar)}
 #verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop,#corMenu::backdrop,#tagPanel::backdrop{background:none}#tagPanel .cab{display:none}
 #tagPanel[open]{position:fixed;margin:0;width:290px;padding:10px;gap:8px;border-radius:18px;background:var(--sel)}
-#topo .btT{background:none;padding:0 8px;max-width:150px}#topo .btT:hover{background:var(--painel)}#topo .filtro .ico{width:32px}#nTag{min-height:38px;margin-top:3px;border-radius:12px}
+#topo .btT{background:none;padding:0 8px;max-width:178px}.emNotas #topo .btT{max-width:150px}
+#rapido[open]{width:min(560px,calc(100vw - 48px));background:var(--campo);margin-top:16vh}
+#topo .btT:hover{background:var(--painel)}#topo .filtro .ico{width:32px}#nTag{min-height:38px;margin-top:3px;border-radius:12px}
 #verMenu .cab{display:none}
 #corMenu[open]{position:fixed;margin:0;width:auto;max-width:290px;padding:8px 14px 14px;gap:6px;border-radius:18px;background:var(--campo)}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
@@ -324,7 +333,7 @@ dialog::backdrop{background:#161817b8}
   <div id="eCorpo">
     <div class="seg" id="eFeito" style="align-self:flex-start"><button data-a="eFazer">A fazer</button><button data-a="eFiz">Já fiz</button></div>
     <textarea id="eText" rows="1" aria-label="Título" placeholder="Título"></textarea>
-    <label class="campo" id="eFoneL">Telefone<input id="eFone" type="tel" autocomplete="off"></label>
+    <div class="assuntos" id="eAss" role="group" aria-label="Assunto"></div>
     <textarea id="eBody" aria-label="Texto" placeholder="Escreva aqui"></textarea>
     <div id="eLinks"></div><div id="eAnexos" style="display:grid;gap:10px"></div>
     <div class="linha"><button class="btn" data-a="clipeE">Anexar</button><button class="btn p" id="eGuardar" data-a="guardarE">Guardar de vez</button></div>
@@ -350,6 +359,22 @@ dialog::backdrop{background:#161817b8}
   <label class="campo" id="dObsL">Texto que veio junto<input id="dObs" autocomplete="off"></label>
   <div id="dTags"><span id="dTagsL"></span><input id="dTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="dSug"></span></div>
   <div class="linha" id="dBotoes"><button class="btn p" id="dBaixar" data-a="baixar" style="flex:1">Baixar</button><button class="btn" data-a="dApaga">Apagar</button></div>
+</dialog>
+
+<dialog id="lnk" class="folha" aria-label="Link">
+  <div class="cab"><h2 id="lTit"></h2><button class="ico" data-a="lFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="campo">Endereço<input id="lUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Cole o link aqui" aria-describedby="lErro"></label>
+  <p id="lErro" class="sec" aria-live="polite"></p>
+  <label class="campo">Nome<input id="lNome" autocomplete="off" enterkeyhint="done" maxlength="200" placeholder="Se quiser"></label>
+  <div id="lTags"><span id="lTagsL"></span><input id="lTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="lSug"></span></div>
+  <div class="linha"><button class="btn p" id="lOk" data-a="lOk" style="flex:1"></button><button class="btn" id="lCopia" data-a="lCopia">Copiar</button><button class="btn" id="lApaga" data-a="lApaga">Apagar</button></div>
+</dialog>
+
+<dialog id="rapido" class="folha" aria-label="Guardar rápido">
+  <textarea id="rTexto" rows="3" aria-label="Escreva ou cole algo" placeholder="Escreva ou cole algo" aria-describedby="rDica"></textarea>
+  <div id="rTipos" role="group" aria-label="Guardar como"></div>
+  <div class="assuntos" id="rExtra"><span class="assuntos" id="rAss" role="group" aria-label="Assunto"></span><label class="linha sec">Lembrar em<input id="rLemb" type="date"></label></div>
+  <p class="sec" id="rDica" aria-live="polite"></p>
 </dialog>
 
 <dialog id="escolher" class="folha" aria-label="Onde guardar">
@@ -394,11 +419,11 @@ dialog::backdrop{background:#161817b8}
   <p class="sec" id="conta"></p>
 </dialog>
 
-<script src="editor/editor.js?v=0.10"></script>
+<script src="editor/editor.js?v=0.11"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.10'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.11'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -417,20 +442,21 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 const SEMANA_MS = 7 * 864e5, MAX = 25 * 1048576;
 
 const ICO = {
-  Inicio: 'M4 6h16M4 12h16M4 18h10', Casa: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
-  Carro: 'M5.5 17H3v-4l3-1 2-5h8l2 5 3 1v4h-2.5M14.5 17h-5M6 12h12M5.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
-  Contatos: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-5 4-7 8-7s8 2 8 7', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
+  Inicio: 'M4 6h16M4 12h16M4 18h10', Tarefas: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12l3 3 5-6',
+  Links: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
   Galeria: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15 8.500h.01',
   Documentos: 'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9.500 14.500L12 17l2.500-2.500',
   Transfer: 'M4 8h15l-4-4M20 16H5l4 4', Lixeira: 'M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3'
 };
-const GAV = ['Casa','Carro','Contatos','Notas','Transfer'];                          // itens que se escrevem
-const SOLTOS = ['Galeria','Documentos'];                                             // arquivos jogados sem nota: um item por arquivo
-const MENU = ['Casa','Carro','Contatos','Notas','Galeria','Documentos','Transfer'];  // a Galeria também mostra as fotos das outras
-const COM_TAG = ['Notas', ...SOLTOS];
+const GAV = ['Tarefas','Notas','Transfer'];                           // itens que se escrevem
+const SOLTOS = ['Galeria','Documentos'];                              // arquivos jogados sem nota: um item por arquivo
+const MENU = ['Tarefas','Notas','Links','Galeria','Documentos','Transfer'];  // a Galeria também mostra as fotos das outras
+const UM = { Tarefas: 'Tarefa', Notas: 'Nota', Links: 'Link', Documentos: 'Documento', Transfer: 'Transfer' };
+const COM_TAG = ['Tarefas', 'Notas', 'Links', ...SOLTOS];
+const VELHAS = ['Trabalho', 'Casa', 'Carro', 'Contatos'], ASSUNTOS = ['casa', 'carro'];
 const TELAS = ['Inicio','Calendario','Lixeira', ...MENU];
 const svg = n => `<svg width="23" height="23" viewBox="0 0 24 24" style="color:var(--ambar);stroke-width:1.8" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
-const ehLog = d => d === 'Casa' || d === 'Carro', ehSolto = i => SOLTOS.includes(i.d);
+const ehLog = d => d === 'Tarefas', ehSolto = i => SOLTOS.includes(i.d);
 
 /* ---------- Banco (IndexedDB; se o navegador bloquear, fica só na memória) ---------- */
 let banco = null;
@@ -482,10 +508,10 @@ function toast(t, ...acoes) { // acoes: nome, função, nome, função
 const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', tags: [], doc: null, pin: false, lixo: 0, files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
 const rotulo = d => ({ Inicio: 'Início', Calendario: 'Calendário' }[d] || d);
 const aqui = () => GAV.includes(at) ? at : 'Notas'; // gaveta de quem cola ou solta algo sem escolher
-const jeito = d => ({ todo: ehLog(d), tags: d === 'Notas' && at === 'Notas' && tag ? [tag] : [] }); // como um item novo começa
+const jeito = d => ({ todo: ehLog(d), tags: d === at && tag ? [tag] : [] }); // como um item novo começa
 // O texto simples das notas usa '- [ ]', '- ' e '#': nas prévias isso vira sinais discretos
 const limpo = t => t.replace(/^(\s*)- \[x\] /gm, '$1✓ ').replace(/^(\s*)- \[ \] /gm, '$1○ ').replace(/^(\s*)- /gm, '$1• ').replace(/^#{1,2} /gm, '').replace(/\n{2,}/g, '\n').trim();
-const nome = i => ehSolto(i) && i.files[0]?.name || i.text || limpo(i.body).split('\n')[0] || i.files[0]?.name || 'Sem título';
+const nome = i => ehSolto(i) && i.files[0]?.name || i.text || i.d === 'Links' && curto(i.body) || limpo(i.body).split('\n')[0] || i.files[0]?.name || 'Sem título';
 function salvar(i, desenha = true) { i.updated = Date.now(); if (!itens.includes(i)) itens.push(i); const p = gravar([i]); if (desenha) desenhar(); return p; }
 const LIXO_MS = 30 * 864e5;
 function apagar(i) { i.lixo = i.updated = Date.now(); itens = itens.filter(x => x !== i); lixo.push(i); gravar([i]); desenhar(); toast('Foi para a lixeira', 'Desfazer', () => devolve(i)); }
@@ -496,24 +522,36 @@ function limparVencidos() { // Transfer com mais de 7 dias e lixeira com mais de
   if (v.length) { itens = itens.filter(i => !v.includes(i)); remover(v.map(i => i.id), v.flatMap(i => i.files.map(f => f.id))); }
   if (l.length) acabaCom(l);
 }
-function separaContato(t) {
-  const m = t.match(/\+?\(?\d[\d\s().-]{6,}\d/); if (!m) return null;
-  const limpa = s => s.replace(/^[\s,;:-]+|[\s,;:-]+$/g, '');
-  const antes = limpa(t.slice(0, m.index)), depois = limpa(t.slice(m.index + m[0].length));
-  return { text: antes || depois, phone: m[0].trim(), body: antes ? depois : '' };
+// Um endereço sozinho ('www.' também vale); 'solto' aceita digitado sem https, como ufms.br
+function comoLink(t, solto = false) {
+  t = t.trim(); if (!t || /\s/.test(t)) return ''; if (/^www\./i.test(t) || (solto && !/^[a-z][\w+.-]*:/i.test(t) && /^[^/]+\.[a-z]{2,}/i.test(t))) t = 'https://' + t;
+  try { return /^https?:\/\//i.test(t) && /^https?:$/.test(new URL(t).protocol) ? t : ''; } catch { return ''; }
 }
+const curto = u => { try { const x = new URL(u); return decodeURI(x.host.replace(/^www\./, '') + (x.pathname === '/' ? '' : x.pathname.replace(/\/$/, ''))); } catch { return u; } };
+const site = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return ''; } };
+// Texto com um link só e, no máximo, um nome curto em volta (é assim que os apps compartilham)
+function linkDe(t) {
+  const l = t.match(/(https?:\/\/|www\.)[^\s<>"]+/gi) || []; if (l.length !== 1) return null; const u = comoLink(l[0].replace(/[.,;!?)]+$/, '')); if (!u) return null;
+  const n = t.replace(l[0], ' ').replace(/^[\s:|-]+|[\s:|-]+$/g, ''); return n.length > 150 || n.includes('\n') ? null : { url: u, nome: n };
+}
+async function guardaLink({ url, nome = '' }) {
+  const ja = itens.find(i => i.d === 'Links' && i.body === url); if (ja) return toast('Esse link já está em Links', 'Ver', () => abreLink(ja));
+  const i = novo('Links', { ...jeito('Links'), text: nome, body: url }); itens.push(i); const g = gravar([i]); desenhar();
+  if (await g) toast('Guardado em Links', ...(nome ? [] : ['Pôr nome', () => itens.includes(i) && abreLink(i)]), 'Desfazer', () => desfazNovo(i));
+}
+function desfazNovo(i) { if (!itens.includes(i)) return; itens = itens.filter(x => x !== i); remover([i.id], i.files.map(f => f.id)); desenhar(); }
 function criar(d, t, arqs, todo) {
   const [l1, ...resto] = t.trim().split('\n');
-  let x = { text: l1.trim(), body: resto.join('\n').trim(), todo: ehLog(d) && todo };
-  if (d === 'Contatos') x = { ...x, ...separaContato(t.trim()) };
-  const i = novo(d, x); i.files = arqs.map(metaDe);
+  const i = novo(d, { text: l1.trim(), body: resto.join('\n').trim(), todo: ehLog(d) && todo }); i.files = arqs.map(metaDe);
   const gravou = gravar([i], arqs); // antes de desenhar, para a miniatura já achar a foto
   itens.push(i); ir(d);
   return gravou.then(ok => { if (ok) toast('Guardado em ' + d); return ok; });
 }
 function concluir(i) { i.todo = false; i.date = hoje(); i.remind = ''; perguntando = i.id; dia = ''; limpaBusca(); if (at !== 'Inicio') at = i.d; irHash(); salvar(i); $('vista').scrollTop = 0; }
 function deVez(i) { // arquivo sem texto vira arquivo solto; com texto, vira nota
-  i.exp = 0; i.date = hoje(); if (!i.files.length || i.text || i.body) { i.d = 'Notas'; salvar(i); return toast('Guardado em Notas'); }
+  i.exp = 0; i.date = hoje(); const u = !i.files.length && linkDe([i.text, i.body].filter(Boolean).join('\n'));
+  if (u) { i.d = 'Links'; i.text = u.nome; i.body = u.url; salvar(i); return toast('Guardado em Links'); }
+  if (!i.files.length || i.text || i.body) { i.d = 'Notas'; salvar(i); return toast('Guardado em Notas'); }
   const [f, ...r] = i.files.map(x => ({ ...x, em: Date.now() })); i.files = [f]; i.d = casaDe(f); const ns = r.map(x => novo(casaDe(x), { files: [x] })); itens.push(...ns); gravar(ns); salvar(i); avisaSoltos([i, ...ns]);
 }
 const preparar = lista => {
@@ -570,7 +608,7 @@ const mini = i => { const f = i.files.find(ehImg); return f ? `<img class="mini"
 
 /* ---------- Desenho das telas ---------- */
 const lembra = i => !i.remind ? '' : i.remind === hoje() ? 'para hoje' : i.remind < hoje() ? 'era para ' + porExtenso(i.remind) : (i.todo ? 'para ' : 'lembrar em ') + porExtenso(i.remind);
-const resumo = i => [!GAV.includes(at) || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? limpo(i.body).split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', lembra(i)].filter(Boolean).join(', ');
+const resumo = i => [!GAV.includes(at) || q ? i.d : '', i.d !== 'Links' ? i.tags.join(', ') : site(i.body), i.d !== 'Links' && i.text ? limpo(i.body).split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', lembra(i)].filter(Boolean).join(', ');
 const reg = i => { const s = resumo(i); return `<button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc(s)}${i.todo ? (s ? ', ' : '') + '<span class="amb">a fazer</span>' : ''}</span></span>${mini(i)}</button>`; };
 function grupos(pares) {
   const g = new Map(); pares.forEach(([d, i]) => { if (!g.has(d)) g.set(d, []); g.get(d).push(i); });
@@ -583,7 +621,7 @@ const mais = n => n > limite ? '<button class="btn" data-a="ver">Mostrar mais</b
 const vazio = t => `<p class="sec" style="font-size:16px;padding:8px 4px">${t}</p>`;
 function calendario() {
   const [a, m] = mes.split('-').map(Number), ini = new Date(a, m - 1, 1).getDay(), n = new Date(a, m, 0).getDate();
-  const tem = new Set(at === 'Documentos' ? docs().map(i => diaDe({ f: i.files[0], i })) : at === 'Galeria' ? base().flatMap(i => i.files.filter(ehImg).map(f => diaDe({ f, i }))) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
+  const tem = new Set(at === 'Documentos' ? docs().map(i => diaDe({ f: i.files[0], i })) : at === 'Galeria' ? base().flatMap(i => i.files.filter(ehImg).map(f => diaDe({ f, i }))) : base().filter(i => (!GAV.includes(at) && at !== 'Links') || at === 'Transfer' || i.d === at).flatMap(datas));
   let h = `<div class="cab"><button class="ico" data-a="mesAntes" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="mesHoje" style="min-height:44px;font-size:17px;font-weight:700">${cap(MES[m - 1])}${a === new Date().getFullYear() ? '' : ' de ' + a}</button><button class="ico" data-a="mesDepois" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal">` + ['D','S','T','Q','Q','S','S'].map(l => `<span aria-hidden="true">${l}</span>`).join('') + '<div></div>'.repeat(ini);
   for (let k = 1; k <= n; k++) { const d = mes + '-' + pad(k); h += `<button data-a="dia" data-d="${d}" class="${tem.has(d) ? 'tem ' : ''}${d === hoje() ? 'hoje' : ''}" aria-pressed="${d === dia}" aria-label="${k} de ${MES[m - 1]}${tem.has(d) ? ', com itens' : ''}">${k}<i></i></button>`; }
   return h + '</div>';
@@ -596,19 +634,37 @@ const quando = x => porExtenso(diaDe(x)) + horaDe(x);
 const quandoCurto = x => { const s = diaDe(x), d = data(s); return (s === hoje() ? 'hoje' : d.getDate() + ' ' + MES[d.getMonth()].slice(0, 3) + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear())) + horaDe(x); };
 const novosArq = (a, b) => { const x = diaDe(a), y = diaDe(b); return x !== y ? (x < y ? 1 : -1) : entrou(b) - entrou(a) || (b.f.arq || 0) - (a.f.arq || 0); };
 const recentes = (a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.created - a.created;
-// Início: o que está por fazer em Casa e Carro, mais os lembretes de repetir algo já feito
+// Tarefa por fazer, ou feita com lembrete de repetir que já venceu
 function pendente(i) {
-  const vence = i.remind && i.remind <= hoje(), id = esc(i.id);
-  const quando = !i.remind ? '' : i.remind === hoje() ? ', hoje' : vence ? ', era para ' + porExtenso(i.remind) : ', ' + porExtenso(i.remind);
-  return `<div class="card todo"><button class="ico" data-a="${i.todo ? 'feito' : 'deNovo'}" data-id="${id}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${id}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec">${i.d}${quando}${i.todo ? '' : ', fazer de novo'}</span></button>${vence ? `<span class="linha">${i.todo ? '' : `<button class="btn" data-a="dispensar" data-id="${id}">Dispensar</button>`}<button class="btn" data-a="adiar" data-id="${id}" aria-label="Adiar 7 dias">+7 dias</button></span>` : mini(i)}</div>`;
+  const vence = i.remind && i.remind <= hoje(), id = esc(i.id), q = i.remind ? cap(lembra(i)) + (i.todo ? '' : ', fazer de novo') : 'Desde ' + porExtenso(i.date);
+  return `<div class="card todo"><button class="ico" data-a="${i.todo ? 'feito' : 'deNovo'}" data-id="${id}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${id}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec"><span${vence ? ' class="amb"' : ''}>${q}</span>${tagsDe(i)}</span></button>${vence ? `<span class="linha">${i.todo ? '' : `<button class="btn" data-a="dispensar" data-id="${id}">Dispensar</button>`}<button class="btn" data-a="adiar" data-id="${id}" aria-label="Adiar 7 dias">+7 dias</button></span>` : mini(i)}</div>`;
 }
 const pergunta = i => `<div class="linha"><b style="width:100%;font-size:15px">Lembrar de novo?</b><button class="btn p" data-a="em" data-n="6" data-id="${esc(i.id)}">Em 6 meses</button><button class="btn p" data-a="em" data-n="12" data-id="${esc(i.id)}">Em 1 ano</button><button class="btn" data-a="em" data-n="0" data-id="${esc(i.id)}">Não</button></div>`;
+const cartaoFeito = (i, q = false) => `<div class="card col"><button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec"><span>${esc([(q ? 'Feito ' + porExtenso(i.date) : cap(porExtenso(i.date))), lembra(i)].filter(Boolean).join(', '))}</span>${tagsDe(i)}</span></span>${mini(i)}</button>${q ? pergunta(i) : ''}</div>`;
+const porData = (a, b) => a.remind < b.remind ? -1 : a.remind > b.remind ? 1 : 0, venceu = i => i.remind && i.remind <= hoje();
+const bloco = (t, x, c = '') => x.length ? `<h2 class="tit p ${c}">${t}</h2>` + x.map(pendente).join('') : '';
+// Início: só o que é para hoje ou atrasou. O resto fica em Tarefas
 function inicio() {
-  const l = base().filter(i => ehLog(i.d)), porData = (a, b) => a.remind < b.remind ? -1 : a.remind > b.remind ? 1 : 0, p = l.find(i => i.id === perguntando);
-  const bloco = (t, x, c = '') => x.length ? `<h2 class="tit p ${c}">${t}</h2>` + x.map(pendente).join('') : '';
-  const venceu = l.filter(i => i.remind && i.remind <= hoje()).sort(porData), fazer = l.filter(i => i.todo);
-  return (p ? `<div class="card col"><div><b>${esc(nome(p))}</b><span class="sec">${p.d}, feito hoje</span></div>${pergunta(p)}</div>` : '')
-    + (bloco('Para hoje', venceu, 'amb') + bloco('Com data', fazer.filter(i => i.remind > hoje()).sort(porData)) + bloco('Sem data', fazer.filter(i => !i.remind).sort((a, b) => b.created - a.created)) || vazio('Nada por fazer em Casa e Carro. ' + (pc.matches ? 'Use o botão Novo' : 'Toque no +') + ' para guardar algo.'));
+  const l = itens.filter(i => ehLog(i.d)), p = l.find(i => i.id === perguntando), v = l.filter(venceu).sort(porData), n = l.filter(i => i.todo && !venceu(i)).length;
+  return (p ? cartaoFeito(p, true) : '') + (bloco('Para hoje', v, 'amb') || (p ? '' : vazio('Nada para hoje.')))
+    + (n ? `<button class="btn" style="align-self:flex-start" data-a="ir" data-g="Tarefas">${n > 1 ? `Ver as outras ${n} tarefas` : 'Ver a outra tarefa'}</button>` : '')
+    + (pc.matches ? '<p class="sec" style="margin:6px 4px">Comece a digitar ou cole algo para guardar uma nota, tarefa ou link.</p>' : '');
+}
+let aba = 'fazer';
+function tarefas() {
+  const l = itens.filter(i => ehLog(i.d) && (!tag || i.tags.includes(tag)) && (!q || bate(i)) && (!dia || datas(i).includes(dia))), p = l.find(i => i.id === perguntando), f = l.filter(i => i.todo), ok = l.filter(i => !i.todo && i !== p).sort(recentes), rep = l.filter(i => !i.todo && venceu(i));
+  const fazer = bloco('Para hoje', [...rep, ...f.filter(venceu)].sort(porData), 'amb') + bloco('Com data', f.filter(i => i.remind > hoje()).sort(porData)) + bloco('Sem data', f.filter(i => !i.remind).sort((a, b) => b.created - a.created));
+  const feito = ok.slice(0, limite).map(i => cartaoFeito(i)).join('') + mais(ok.length);
+  if (q || dia) return filtros() + (fazer + (feito && '<h2 class="tit p">Feito</h2>' + feito) || vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nada em ' + porExtenso(dia) + '.'));
+  return `<div class="seg" style="align-self:flex-start" role="group" aria-label="Situação">${[['fazer', 'A fazer', f.length + rep.length], ['feito', 'Feito', 0]].map(([k, n, c]) => `<button data-a="aba" data-k="${k}" aria-pressed="${aba === k}">${n}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</div>` + filtros() + (p ? cartaoFeito(p, true) : '')
+    + (aba === 'feito' ? feito || (p ? '' : vazio('Nada feito ainda.')) : fazer || (p ? '' : vazio(tag ? 'Nada por fazer em ' + esc(tag) + '.' : 'Tudo em dia.')));
+}
+// Links: tocar abre o site
+function links() {
+  const { ord, inv } = verDe('Links'), novos = (a, b) => b.created - a.created, c = { nome: (a, b) => letras.compare(nome(a), nome(b)), data: novos, tag: (a, b) => a.tags.length && b.tags.length ? letras.compare(a.tags[0], b.tags[0]) : 0 }[ord];
+  const l = itens.filter(i => i.d === 'Links' && (!tag || i.tags.includes(tag)) && (!q || bate(i)) && (!dia || i.date === dia)).sort((a, b) => (ord === 'tag' && !a.tags.length - !b.tags.length) || (inv ? -c(a, b) : c(a, b)) || novos(a, b));
+  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const u = comoLink(i.body), s = site(i.body), dentro = `<span class="tipo letra" aria-hidden="true">${esc((s[0] || '?').toUpperCase())}</span><span><b>${esc(nome(i))}</b><span class="sec" style="display:block">${i.text ? `<span>${esc(s)}</span>` : ''}${tagsDe(i)}</span></span>`; return `<div class="card doc lnk">${u ? `<a class="abre" href="${esc(u)}" target="_blank" rel="noopener noreferrer" draggable="false" title="${esc(u)}">${dentro}</a>` : `<span class="abre">${dentro}</span>`}<button class="ico" data-a="copiaLink" data-id="${esc(i.id)}" aria-label="Copiar o link de ${esc(nome(i))}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button><button class="ico" data-a="abrir" data-id="${esc(i.id)}" aria-label="Editar ${esc(nome(i))}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></div>`; }).join('')}</div>` + mais(l.length)
+    : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : dia ? 'Nenhum link em ' + porExtenso(dia) + '.' : pc.matches ? 'Nenhum link ainda. Cole um aqui com Ctrl+V.' : 'Nenhum link ainda. Toque no + ou compartilhe um com a Gaveta.'));
 }
 function agenda() {
   if (dia) return `<div class="agenda">${calendario()}</div>` + doDia(base());
@@ -620,16 +676,18 @@ function agenda() {
 const listaTags = (...ds) => { const c = new Map(); itens.filter(i => ds.includes(i.d)).forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
 const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.created - a.created);
 const CORES = ['cinza', 'vermelho', 'laranja', 'amarelo', 'verde', 'ciano', 'azul', 'roxo', 'rosa']; // os tons vêm do tema (--b-cor)
-const confereCores = o => Object.entries(o && typeof o === 'object' ? o : {}).filter(([t, c]) => CORES.includes(c) && c !== 'cinza');
+const confereCores = o => Object.entries(o && typeof o === 'object' ? o : {}).filter(([t, c]) => CORES.includes(c) );
+const COR_PADRAO = { casa: 'laranja', carro: 'azul' }, corT = t => corDe.get(t) || (Object.hasOwn(COR_PADRAO, t) ? COR_PADRAO[t] : 'cinza');
 let corDe; const leCores = () => { let o; try { o = JSON.parse(leLocal('gaveta-cores')); } catch {} corDe = new Map(confereCores(o)); }; leCores();
 const guardaCores = () => guardaLocal('gaveta-cores', corDe.size ? JSON.stringify(Object.fromEntries(corDe)) : '');
-const bola = t => `<span class="pinta" style="--b:var(--b-${corDe.get(t) || 'cinza'})"></span>`, tagsDe = i => i.tags.map(t => `<span class="tg">${bola(t)}<span>${esc(t)}</span></span>`).join('');
+const bola = t => `<span class="pinta" style="--b:var(--b-${corT(t)})"></span>`, tagsDe = i => i.tags.map(t => `<span class="tg">${bola(t)}<span>${esc(t)}</span></span>`).join('');
 const botaoCor = t => `<button class="cor" data-a="cor" data-t="${esc(t)}" aria-label="Mudar a cor da tag ${esc(t)}">${bola(t)}</button>`;
 const PINO = '<svg class="pino" viewBox="0 0 24 24" role="img" aria-label="Fixada"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg>';
 const ETIQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/></svg>';
-const filtroTag = () => listaTags(at).length ? `<div class="filtro"><button class="btT${tag ? ' on' : ''}" data-a="tagsFiltra" aria-haspopup="dialog" aria-label="Filtrar por tag${tag ? ': ' + esc(tag) : ''}">${tag ? bola(tag) : ETIQ}<span>${tag ? esc(tag) : 'Todas as tags'}</span></button>${tag ? '<button class="ico" data-a="tiraFiltro" aria-label="Mostrar todas as tags"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}</div>` : '';
+const palavra = d => d === 'Tarefas' ? 'assunto' : 'tag', todasAs = d => d === 'Tarefas' ? 'Todos os assuntos' : 'Todas as tags';
+const filtroTag = () => listaTags(at).length ? `<div class="filtro"><button class="btT${tag ? ' on' : ''}" data-a="tagsFiltra" aria-haspopup="dialog" aria-label="Filtrar por ${palavra(at)}${tag ? ': ' + esc(tag) : ''}">${tag ? bola(tag) : ETIQ}<span>${tag ? esc(tag) : todasAs(at)}</span></button>${tag ? '<button class="ico" data-a="tiraFiltro" aria-label="Tirar o filtro"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}</div>` : '';
 const filtros = () => pc.matches ? '' : filtroTag(); // no PC o botão fica no topo, ao lado da lupa
-// Documentos: só os arquivos soltos; o que está em nota, Casa ou Carro fica lá
+// Documentos: só os arquivos soltos; o que está em nota ou tarefa fica lá
 const docs = () => itens.filter(i => i.d === 'Documentos' && i.files.length);
 const ext = n => (n.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1];
 // Grupo de cada arquivo: extensões, depois o desenho. A cor vem do tema (--t-grupo)
@@ -652,11 +710,12 @@ const botaoBaixa = f => `<button class="ico" data-a="baixar" data-id="${esc(f.id
 
 // Visualização e ordem: cada tela lembra a sua, neste aparelho
 const VISTAS = {
+  Links: {},
   Documentos: { blocos: ['Blocos', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z'], icones: ['Ícones', 'M7 4h10v10H7zM6 19h12'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] },
   Galeria: { grandes: ['Grandes', 'M4 4h16v7H4zM4 13h16v7H4z'], pequenas: ['Pequenas', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] }
 };
 const ORDENS = { nome: ['Nome', 'A a Z', 'Z a A'], data: ['Data', 'mais novos', 'mais antigos'], tipo: ['Tipo', 'agrupa iguais', 'ao contrário'], tamanho: ['Tamanho', 'maiores', 'menores'], tag: ['Tag', 'A a Z', 'Z a A'] };
-const ordensDe = d => Object.entries(ORDENS).filter(([k]) => k !== 'tag' || d === 'Documentos');
+const ordensDe = d => Object.entries(ORDENS).filter(([k]) => d === 'Links' ? ['nome', 'data', 'tag'].includes(k) : k !== 'tag' || d === 'Documentos');
 const verDe = (() => {
   let v = {}; try { v = JSON.parse(leLocal('gaveta-ver')) || {}; } catch {}
   const certo = Object.fromEntries(Object.entries(VISTAS).map(([d, m]) => { const x = v[d] || {}; return [d, { modo: Object.hasOwn(m, x.modo) ? x.modo : d === 'Galeria' ? 'pequenas' : 'blocos', ord: ordensDe(d).some(([k]) => k === x.ord) ? x.ord : 'data', inv: x.inv === true }]; }));
@@ -672,7 +731,7 @@ const cabLista = () => { const v = verDe(at); return `<div class="cabLin">${['no
 const linhaLista = (x, a) => { const { f, i } = x, tg = ehSolto(i) ? tagsDe(i) : ''; return `<div class="lin"><button class="abre" ${a} title="${esc(f.name)}">${quadro(f)}<span class="nm"><b>${esc(f.name)}</b><span class="sec sub2"><span>${esc([sigla(f), tam(f.size), quandoCurto(x)].join(', '))}</span>${tg}</span></span>${at === 'Documentos' ? `<span class="col c-tag">${tg}</span>` : ''}<span class="col c-tipo">${esc(sigla(f))}</span><span class="col c-tamanho">${tam(f.size)}</span><span class="col c-data">${quandoCurto(x)}</span></button>${botaoBaixa(f)}</div>`; };
 function pintaVer() {
   const v = verDe(at);
-  $('verModos').innerHTML = Object.entries(VISTAS[at]).map(([k, [n, d]]) => `<button data-a="modo" data-m="${k}" aria-pressed="${v.modo === k}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
+  $('verModos').hidden = !Object.keys(VISTAS[at]).length; $('verModos').innerHTML = Object.entries(VISTAS[at]).map(([k, [n, d]]) => `<button data-a="modo" data-m="${k}" aria-pressed="${v.modo === k}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
   $('verOrdens').innerHTML = ordensDe(at).map(([k, [n, a, b]]) => `<button data-a="ordena" data-o="${k}" aria-pressed="${v.ord === k}">${n}${v.ord === k ? `<em>${v.inv ? b : a} ⇅</em>` : ''}</button>`).join('');
 }
 function mudaVer(f) { // redesenha sem perder o foco de quem usa o teclado
@@ -713,19 +772,13 @@ function cartaoTransfer(i) {
 const transfers = () => itens.filter(i => i.d === 'Transfer').sort((a, b) => b.created - a.created);
 const AVISO_T = 'Ensaio: some em 7 dias, mas ainda não passa de um aparelho para o outro.';
 function gaveta() {
-  const l = itens.filter(i => i.d === at);
   if (at === 'Transfer') return vazio(AVISO_T) + `<div class="cols">${transfers().map(cartaoTransfer).join('')}</div>`;
   if (at === 'Galeria') return galeria();
+  if (at === 'Tarefas') return tarefas();
+  if (at === 'Links') return links();
   if (at === 'Notas') return notas();
   if (at === 'Documentos') return documentos();
   if (at === 'Lixeira') return lixeira();
-  if (dia) return doDia(l);
-  if (ehLog(at)) {
-    const fazer = l.filter(i => i.todo).sort((a, b) => (a.remind || '9') < (b.remind || '9') ? -1 : (a.remind || '9') > (b.remind || '9') ? 1 : b.created - a.created), ok = l.filter(i => !i.todo).sort(recentes);
-    return l.filter(i => !i.todo && i.remind && i.remind <= hoje()).map(pendente).join('') + '<h2 class="tit amb">A fazer</h2>' + (fazer.map(i => `<div class="card todo"><button class="ico" data-a="feito" data-id="${esc(i.id)}" aria-label="Marcar como feito: ${esc(nome(i))}"><span class="bola"></span></button><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b style="font-weight:500">${esc(nome(i))}</b><span class="sec">${i.remind ? `<span class="${i.remind <= hoje() ? 'amb' : ''}">${cap(lembra(i))}</span>` : 'Desde ' + porExtenso(i.date)}</span></button>${mini(i)}</div>`).join('') || vazio('Tudo em dia.'))
-      + '<h2 class="tit" style="color:var(--sec)">Feito</h2>' + (ok.slice(0, limite).map(i => `<div class="card col"><button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc([cap(porExtenso(i.date)), lembra(i)].filter(Boolean).join(', '))}</span></span>${mini(i)}</button>${perguntando === i.id ? pergunta(i) : ''}</div>`).join('') || vazio('Nada feito ainda.')) + mais(ok.length);
-  }
-  return l.length ? '<div class="cols">' + l.sort((a, b) => nome(a).localeCompare(nome(b), 'pt')).map(i => `<div class="card"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><b>${esc(nome(i))}</b>${i.phone ? `<span style="display:block">${esc(i.phone)}</span>` : ''}${i.body ? `<span class="corpo">${esc(i.body)}</span>` : ''}</button>${i.phone ? (pc.matches ? `<button class="btn" data-a="copiaFone" data-id="${esc(i.id)}">Copiar</button>` : `<a class="btn amb" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">Ligar</a>`) : ''}</div>`).join('') + '</div>' : vazio('Nenhum contato. Dá para digitar tudo no nome, como: Zé eletricista 67 90000-0000 veio rápido');
 }
 function bate(i) { // todas as palavras buscadas aparecem no item
   const t = norm([i.text, i.body, i.phone, i.phone.replace(/\D/g, ''), i.d, ...(COM_TAG.includes(i.d) ? i.tags.map(x => '#' + x) : []), ...i.files.map(f => f.name)].join(' '));
@@ -749,7 +802,7 @@ function desenhar() {
   $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>`).join('');
   $('lixPC').lastChild.textContent = 'Lixeira' + (lixo.length ? ' (' + lixo.length + ')' : ''); $('lixPC').toggleAttribute('aria-current', at === 'Lixeira'); $('lixCel').textContent = $('lixPC').lastChild.textContent;
   $('nota').hidden = !(nota || (pc.matches && at === 'Notas')); $('nota').classList.toggle('vazia', !nota);
-  const v = $('vista'); v.className = !['Galeria', 'Notas', 'Documentos', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && !COM_TAG.includes(at) ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
+  const v = $('vista'); v.className = ![...COM_TAG, 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && !COM_TAG.includes(at) ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
   if (L) {
     $('calPC').innerHTML = calendario();
     $('transPC').innerHTML = `<h2 style="font-size:18px">Transfer</h2><p class="sec">Solte arquivos aqui. ${AVISO_T}</p>` + transfers().slice(0, 6).map(cartaoTransfer).join('');
@@ -762,14 +815,15 @@ function limpaBusca() { q = ''; buscando = false; $('busca').value = ''; }
 let voltando = 0;
 const chegou = () => { clearTimeout(voltando); voltando = 0; irHash(); };
 function saiDaNota() { if (voltando) return; if (location.hash !== '#aberto') return irHash(); voltando = setTimeout(chegou, 400); try { history.back(); } catch { chegou(); } }
-const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo || doc || (nota && !pc.matches) ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
+const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo || doc || lk || (nota && !pc.matches) ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
 function ir(d, semAuto) { if (nota && d !== 'Notas') soltaNota(); at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; tag = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; if (!semAuto) autoNota(); }
 addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
-  const soltas = ['verMenu', 'corMenu', 'tagPanel'].filter(d => $(d).open); soltas.forEach(d => $(d).close()); if (soltas.length && (doc || (nota && !pc.matches))) return irHash(); // com algo aberto atrás, voltar fecha só a janelinha
+  const soltas = ['verMenu', 'corMenu', 'tagPanel'].filter(d => $(d).open); soltas.forEach(d => $(d).close()); if (soltas.length && (doc || lk || aberto || (nota && !pc.matches))) return irHash(); // com algo aberto atrás, voltar fecha só a janelinha
   if (doc) fechaDoc(false);
+  if (lk) fechaLink(false);
   if (aberto) fechar(false);
   if (nota && !pc.matches) fechaNota(false);
   const g = TELAS.find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
@@ -777,18 +831,19 @@ addEventListener('hashchange', () => {
 
 /* ---------- Editor ---------- */
 let espera, ehNovo = false, fezAgora = false, lembAntes = '';
-function novoItem(d) { const x = jeito(d); d === 'Notas' ? novaNota(x) : abrirItem(novo(d, x), true); }
+function novoItem(d) { const x = jeito(d); d === 'Links' ? abreLink(novo(d, x), true) : d === 'Notas' ? novaNota(x) : abrirItem(novo(d, x), true); }
 function abrirItem(i, n = false) {
   if (i.d === 'Notas') return mostraNota(i, n);
   if (ehSolto(i)) return abreDoc([i]);
-  aberto = i; ehNovo = n; fezAgora = false; $('eCopiar').hidden = n; $('ePronto').hidden = !n; $('eText').value = i.text; $('eBody').value = i.body; $('eFone').value = i.phone; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
+  if (i.d === 'Links') return abreLink(i);
+  aberto = i; ehNovo = n; fezAgora = false; $('eCopiar').hidden = n; $('ePronto').hidden = !n; $('eText').value = i.text; $('eBody').value = i.body; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
   $('eGav').innerHTML = GAV.map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
   $('eSalvo').textContent = 'Salva sozinho'; ajustaEditor(); desenhaAnexos(); desenhaLinks();
   if (!$('editor').open) $('editor').showModal(); if (n) $('eText').focus(); cresce('eText'); cresce('eBody'); irHash();
 }
 function ajustaEditor() {
-  const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
-  $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
+  const i = aberto; pintaAss(); $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
+  $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = 'Escreva aqui';
 }
 function juntaTags(donos, texto, todas) {
   let mudou = false;
@@ -800,24 +855,28 @@ function juntaTags(donos, texto, todas) {
   return mudou;
 }
 // Painel de tags: 'filtra' escolhe o que a lista mostra; 'marca' põe e tira tags da nota aberta
+const dono = () => aberto || nota;
 let painel = '', pVistas = new Set();
 function abrePainel(modo, b) {
-  painel = modo; pVistas = new Set(); $('pTag').value = ''; $('pTag').placeholder = modo === 'marca' ? 'Buscar ou criar tag' : 'Buscar tag'; $('pTag').ariaLabel = $('pTag').placeholder;
+  painel = modo; pVistas = new Set(); $('pTag').value = ''; $('pTag').placeholder = modo === 'marca' ? 'Buscar ou criar ' + palavra(dono().d) : 'Buscar ' + palavra(at); $('tagPanel').querySelector('h2').textContent = palavra(modo === 'marca' ? dono().d : at) === 'tag' ? 'Tags' : 'Assuntos'; $('pTag').ariaLabel = $('pTag').placeholder;
   pintaPainel(); $('pTag').hidden = modo === 'filtra' && pVistas.size < 8;
   const e = $('tagPanel'), c = b.getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, Math.min(modo === 'marca' ? c.right - 290 : c.left, innerWidth - 298)) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : '';
   e.showModal(); pc.matches && !$('pTag').hidden ? $('pTag').focus() : e.focus();
 }
 function pintaPainel() {
-  if (!painel) return; const marca = painel === 'marca', ts = new Map(listaTags(marca ? 'Notas' : at)), tx = $('pTag').value.replace(/^[\s#]+/, '').trim(), p = norm(tx);
-  [...ts.keys(), ...(marca && nota ? nota.tags : [])].forEach(t => pVistas.add(t)); // a que você acabou de tirar continua na lista até fechar
+  if (!painel) return; const marca = painel === 'marca', ts = new Map(listaTags(marca ? dono().d : at)), tx = $('pTag').value.replace(/^[\s#]+/, '').trim(), p = norm(tx);
+  [...ts.keys(), ...(marca ? dono().tags : []), ...(marca && ehLog(dono().d) ? ASSUNTOS : [])].forEach(t => pVistas.add(t)); // a que você acabou de tirar continua na lista até fechar
   const l = [...pVistas].filter(t => norm(t).includes(p)).sort(letras.compare), certo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   const linha = (t, on, n) => `<div class="linT">${botaoCor(t)}<button class="nmT" data-a="${marca ? 'marca' : 'filtra'}" data-t="${esc(t)}" aria-pressed="${on}"><span>${esc(t)}</span>${n ? `<em>${n}</em>` : ''}${on ? certo : ''}</button></div>`;
-  $('pLista').innerHTML = (marca || p ? '' : `<div class="linT"><button class="nmT" data-a="tiraFiltro" aria-pressed="${!tag}"><span>Todas as tags</span>${tag ? '' : certo}</button></div>`)
-    + l.map(t => linha(t, marca ? !!nota?.tags.includes(t) : t === tag, marca ? 0 : ts.get(t) || 0)).join('')
+  $('pLista').innerHTML = (marca || p ? '' : `<div class="linT"><button class="nmT" data-a="tiraFiltro" aria-pressed="${!tag}"><span>${todasAs(at)}</span>${tag ? '' : certo}</button></div>`)
+    + l.map(t => linha(t, marca ? dono().tags.includes(t) : t === tag, marca ? 0 : ts.get(t) || 0)).join('')
     + (marca && tx && !l.some(t => norm(t) === p) ? `<div class="linT"><button class="nmT" data-a="criaTag"><span>Criar “${esc(tx.toLowerCase())}”</span></button></div>` : '')
-    || `<p class="sec" style="padding:8px 14px">${tx ? 'Nenhuma tag com esse nome.' : 'Você ainda não tem tags. Escreva o nome da primeira.'}</p>`;
+    || `<p class="sec" style="padding:8px 14px">${tx ? 'Nada com esse nome.' : 'Você ainda não tem tags. Escreva o nome da primeira.'}</p>`;
 }
-function mudouTags() { if (itens.includes(nota)) { nota.updated = Date.now(); gravar([nota]); desenhar(); } pintaNTag(); pintaPainel(); }
+function mudouTags() { const i = dono(); if (itens.includes(i)) { i.updated = Date.now(); gravar([i]); desenhar(); } pintaNTag(); pintaAss(); pintaPainel(); }
+// Assuntos como botões, no editor da tarefa e na janelinha rápida
+const chipsAss = (tem, a) => [...new Set([...ASSUNTOS, ...listaTags('Tarefas').map(x => x[0]).slice(0, 6), ...tem])].map(t => `<button class="chA" data-a="${a}" data-t="${esc(t)}" aria-pressed="${tem.includes(t)}">${bola(t)}${esc(t)}</button>`).join('');
+function pintaAss() { const i = aberto; $('eAss').hidden = !i || !ehLog(i.d); if (i && ehLog(i.d)) $('eAss').innerHTML = chipsAss(i.tags, 'assunto') + '<button class="chA" data-a="tagsMarca">+ assunto</button>'; }
 function pintaNTag() { const t = nota?.tags || []; $('nTag').innerHTML = !t.length ? ETIQ + '<span>Tags</span>' : t.length === 1 ? `${bola(t[0])}<span>${esc(t[0])}</span>` : `${t.slice(0, 3).map(bola).join('')}<span>${t.length} tags</span>`; $('nTag').ariaLabel = t.length ? 'Tags: ' + t.join(', ') : 'Pôr tags'; }
 $('tagPanel').addEventListener('close', () => { painel = ''; });
 $('pTag').addEventListener('input', pintaPainel);
@@ -844,8 +903,47 @@ function campoTags(l, c, sug, donos) {
   for (const x of [l, sug]) x.addEventListener('mousedown', e => e.preventDefault()); // clicar numa tag não tira o cursor do campo, senão a lista se refaz no meio do clique
   return { desenha, poe, tira, foco: () => c.focus(), fecha: () => { if (c.value.trim()) poe(c.value); } };
 }
-const repinta = () => { desenhar(); pintaNTag(); pintaPainel(); tagsDoc.desenha(); };
-const tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []);
+const repinta = () => { desenhar(); pintaNTag(); pintaAss(); pintaPainel(); tagsDoc.desenha(); tagsLnk.desenha(); };
+const tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []), tagsLnk = campoTags('lTagsL', 'lTag', 'lSug', () => lk ? [lk] : []);
+
+/* ---------- Link aberto: endereço, nome e tags ---------- */
+let lk = null, lkNovo = false;
+function abreLink(i, n = false) {
+  lk = i; lkNovo = n; $('lTit').textContent = n ? 'Novo link' : 'Link'; $('lUrl').value = i.body; $('lNome').value = i.text; $('lTag').value = ''; $('lErro').textContent = ''; $('lOk').textContent = n ? 'Guardar' : 'Abrir'; $('lCopia').hidden = $('lApaga').hidden = n;
+  tagsLnk.desenha(); if (!$('lnk').open) $('lnk').showModal(); n ? $('lUrl').focus() : $('lnk').focus(); irHash();
+}
+function lerLink() { // devolve falso se o endereço não serve
+  const i = lk, d = linkDe($('lUrl').value), u = d?.url || comoLink($('lUrl').value, true), n = $('lNome').value.trim() || d?.nome || ''; if (!u) return false;
+  if (lkNovo) { const ja = itens.find(x => x.d === 'Links' && x.body === u); if (ja) { lkNovo = false; toast('Esse link já está em Links'); return true; } }
+  if (!lkNovo && (!itens.includes(i) || (u === i.body && n === i.text))) return true;
+  i.body = u; i.text = n; const novo = lkNovo; lkNovo = false; salvar(i); if (novo) toast('Guardado em Links'); return true;
+}
+function fechaLink(hash = true) { if (!lk) return; tagsLnk.fecha(); if (!lerLink() && !lkNovo) toast('Endereço inválido. Ficou o anterior.'); lk = null; $('lnk').close(); if (hash) saiDaNota(); desenhar(); }
+for (const c of ['lUrl', 'lNome']) $(c).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lkNovo ? acoes.lOk() : fechaLink(); } });
+$('lUrl').addEventListener('input', () => $('lErro').textContent = '');
+$('lnk').addEventListener('close', () => fechaLink());
+$('lnk').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+/* ---------- Janelinha rápida: no PC, começar a digitar no Início ---------- */
+let rTipo = 'Notas', rMao = false, rTags = [], rOk = false;
+function abreRapido(t = '') {
+  $('rTexto').value = t; $('rLemb').value = ''; $('rLemb').min = hoje(); rMao = false; rTags = []; rOk = false; rTipo = comoLink(t) ? 'Links' : 'Notas'; pintaRapido();
+  $('rapido').showModal(); $('rTexto').focus(); $('rTexto').setSelectionRange(t.length, t.length); cresce('rTexto');
+}
+function pintaRapido() {
+  $('rTipos').innerHTML = ['Notas', 'Tarefas', 'Links'].map(d => `<button class="chA" data-a="rTipo" data-g="${d}" aria-pressed="${rTipo === d}">${svg(d).replace('color:var(--ambar);', '')}${UM[d]}</button>`).join('') + '<button class="btn" style="margin-left:auto" data-a="rGuarda">Guardar</button>';
+  $('rExtra').hidden = rTipo !== 'Tarefas'; $('rAss').innerHTML = chipsAss(rTags, 'rAss'); $('rDica').textContent = 'Enter guarda, Shift+Enter pula linha, Esc fecha.';
+}
+async function guardaRapido() {
+  const t = $('rTexto').value.trim(); if (!t) return $('rDica').textContent = 'Escreva ou cole algo primeiro.';
+  const u = rTipo === 'Links' && (linkDe(t) || (comoLink(t, true) && { url: comoLink(t, true), nome: '' })); if (rTipo === 'Links' && !u) return $('rDica').textContent = 'Isso não parece um endereço. Escolha Nota ou Tarefa, ou confira o link.';
+  rOk = true; $('rapido').close(); if (u) return guardaLink(u);
+  const [l1, ...r] = t.split('\n'), i = novo(rTipo, { text: l1.trim(), body: r.join('\n').trim(), ...(rTipo === 'Tarefas' ? { todo: true, tags: [...rTags], remind: $('rLemb').value } : {}) });
+  itens.push(i); const g = gravar([i]); desenhar(); if (await g) toast('Guardado em ' + i.d, 'Abrir', () => itens.includes(i) && abrirItem(i), 'Desfazer', () => desfazNovo(i));
+}
+$('rTexto').addEventListener('input', () => { const t = $('rTexto').value, d = comoLink(t) ? 'Links' : 'Notas'; if (!t) rMao = false; if (!rMao && d !== rTipo) { rTipo = d; pintaRapido(); } cresce('rTexto'); });
+$('rTexto').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); guardaRapido(); } });
+$('rapido').addEventListener('close', () => { const t = $('rTexto').value; if (!rOk && t.trim().length > 3) toast('Não guardei o que você escreveu', 'Voltar', () => abreRapido(t)); });
 
 /* ---------- Arquivo solto aberto: nome, tags e baixar ---------- */
 function abreDoc(l, naTag = false) {
@@ -868,10 +966,10 @@ function desenhaAnexos() {
   const cx = $(aberto ? 'eAnexos' : 'nAnexos'); cx.innerHTML = (aberto ? aberto.files : nota.files.filter(f => !ehImg(f))).map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs(cx);
 }
 function desenhaLinks() { const l = [...new Set(($('eText').value + '\n' + $('eBody').value).match(/https?:\/\/[^\s<>"]+/g) || [])]; $('eLinks').innerHTML = l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(''); }
-function lerEditor() { if (!aberto) return; clearTimeout(espera); espera = 0; const i = aberto; i.text = $('eText').value; i.body = $('eBody').value; i.phone = $('eFone').value; salvar(i, false).then(ok => { if (ok && !espera) guardaLocal('gaveta-urgente', ''); $('eSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; }); }
-for (const id of ['eText', 'eBody', 'eFone']) $(id).addEventListener('input', () => {
+function lerEditor() { if (!aberto) return; clearTimeout(espera); espera = 0; const i = aberto; i.text = $('eText').value; i.body = $('eBody').value; salvar(i, false).then(ok => { if (ok && !espera) guardaLocal('gaveta-urgente', ''); $('eSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; }); }
+for (const id of ['eText', 'eBody']) $(id).addEventListener('input', () => {
   if (id === 'eText' && $('eText').value.includes('\n')) { const [t, ...x] = $('eText').value.split('\n'); $('eText').value = t; $('eBody').value = [x.join('\n').trim(), $('eBody').value].filter(Boolean).join('\n'); }
-   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, tags: aberto.tags, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); if (id !== 'eFone') cresce(id); desenhaLinks(); });
+   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, tags: aberto.tags, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: '' })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); cresce(id); desenhaLinks(); });
 $('eText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('eBody').focus(); } });
 $('eDia').addEventListener('change', e => { if (e.target.value && e.target.value <= hoje()) { aberto.date = e.target.value; salvar(aberto); } else e.target.value = aberto.date; });
 $('eLemb').addEventListener('change', e => { aberto.remind = e.target.value; salvar(aberto); });
@@ -883,10 +981,8 @@ function fechar(hash = true) {
   const vazia = !i.text.trim() && !i.body.trim() && !i.phone.trim() && !i.files.length;
   if (vazia) { if (itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); } }
   else {
-    const c = i.d === 'Contatos' && !i.phone && !i.body && separaContato(i.text); // nome, telefone e observação numa linha só
-    if (c) { Object.assign(i, c); salvar(i, false); }
     if (fezAgora) { perguntando = i.id; if (at !== 'Inicio') at = i.d; dia = ''; limpaBusca(); }
-    if (n) toast('Guardado em ' + i.d);
+    if (n) { if (ehLog(i.d) && i.todo) aba = 'fazer'; toast('Guardado em ' + i.d); }
   }
   fezAgora = false; if (hash) saiDaNota(); desenhar();
 }
@@ -898,7 +994,7 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu', 'corMenu', 'tagPanel']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu', 'corMenu', 'tagPanel', 'lnk', 'rapido']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
 /* ---------- Nota aberta ---------- */
 // Firefox ainda não faz a caixa crescer sozinha pelo CSS
@@ -996,9 +1092,17 @@ async function backup() {
 }
 const DATA = /^\d{4}-\d{2}-\d{2}$/, txt = v => typeof v === 'string' ? v : '';
 const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t).trim().toLowerCase().slice(0, 30)).filter(Boolean))];
+// Gavetas que já existiram: Trabalho (até a 0.4), Casa, Carro e Contatos (até a 0.10)
+function migra(x) {
+  const ts = Array.isArray(x?.tags) ? x.tags : [];
+  if (x?.d === 'Trabalho') return { ...x, d: 'Notas', tags: ['trabalho', ...ts] };
+  if (x?.d === 'Casa' || x?.d === 'Carro') return { ...x, d: 'Tarefas', tags: [x.d.toLowerCase(), ...ts] };
+  if (x?.d === 'Contatos') return { ...x, d: 'Notas', tags: ['contato', ...ts], phone: '', body: [txt(x.phone), txt(x.body)].filter(Boolean).join('\n'), doc: null, todo: false, remind: '' };
+  return x;
+}
 function confere(x) {
-  if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
-  if (!x || typeof x.id !== 'string' || ![...GAV, ...SOLTOS].includes(x.d)) return null;
+  x = migra(x);
+  if (!x || typeof x.id !== 'string' || ![...GAV, ...SOLTOS, 'Links'].includes(x.d)) return null;
   if (x.d === 'Documentos' && ehImg({ type: txt(x.files?.[0]?.type) })) x = { ...x, d: 'Galeria' }; // até a 0.9 dava para guardar imagem em Documentos
   return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0, em: Number(f.em) || 0, arq: Number(f.arq) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
@@ -1033,10 +1137,11 @@ async function chegada() {
     $('cTexto').value = partes.join('\n');
     cUrls = vindos.map(f => ehImg(f) ? URL.createObjectURL(f.blob) : '');
     $('cArqs').innerHTML = vindos.map((f, n) => cUrls[n] ? `<img src="${cUrls[n]}" alt="${esc(f.name)}">` : `<span>${esc(f.name)}, ${tam(f.size)}</span>`).join(''); $('cArqs').hidden = !vindos.length;
-    const d = new Set(vindos.map(casaDe)); $('cSo').textContent = 'Só guardar ' + (d.size > 1 ? '' : d.has('Galeria') ? 'na Galeria' : d.size ? 'em Documentos' : 'em Notas');
-    perguntaOnde(); $('chegou').showModal(); $('chegou').focus();
+    pintaSo(); perguntaOnde(); $('chegou').showModal(); $('chegou').focus();
   } catch { toast('Não consegui receber. Tente compartilhar de novo.'); }
 }
+function pintaSo() { const d = new Set(vindos.map(casaDe)); $('cSo').textContent = 'Só guardar ' + (d.size > 1 ? '' : d.has('Galeria') ? 'na Galeria' : d.size ? 'em Documentos' : linkDe($('cTexto').value) ? 'em Links' : 'em Notas'); }
+$('cTexto').addEventListener('input', pintaSo);
 function perguntaOnde(g) {
   $('cOnde').innerHTML = g ? `<div class="linha"><button class="btn p" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}" data-t="1">${g}: a fazer</button><button class="btn" style="flex:1 1 40%" data-a="cGuardar" data-g="${g}">${g}: já fiz</button><button class="btn" style="width:100%;background:none;color:var(--sec)" data-a="cOnde">Outra gaveta</button></div>`
     : `<div class="gavs">${GAV.map(d => `<button data-a="${ehLog(d) ? 'cOnde' : 'cGuardar'}" data-g="${d}"><span class="c">${svg(d)}</span><span>${d}</span></button>`).join('')}</div>`;
@@ -1053,7 +1158,7 @@ addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = 
 /* ---------- Toques e cliques ---------- */
 const acoes = {
   cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
-  cSo: () => { const arqs = vindos, t = $('cTexto').value.trim(); $('chegou').close(); arqs.length ? guardaSoltos(arqs, arqs.some(f => f.name.includes(t)) ? '' : t.replace(/\s*\n\s*/g, ' ')) : criar('Notas', t, [], false); },
+  cSo: () => { const arqs = vindos, t = $('cTexto').value.trim(); $('chegou').close(); arqs.length ? guardaSoltos(arqs, arqs.some(f => f.name.includes(t)) ? '' : t.replace(/\s*\n\s*/g, ' ')) : linkDe(t) ? guardaLink(linkDe(t)) : criar('Notas', t, [], false); },
   cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
   ir: (i, b) => { if ($('opcoes').open) $('opcoes').close(); ir(b.dataset.g); }, voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
@@ -1064,15 +1169,19 @@ const acoes = {
   filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; if ($('tagPanel').open) $('tagPanel').close(); desenhar(); $('vista').scrollTop = 0; },
   tagsFiltra: (i, b) => abrePainel('filtra', b), tagsMarca: (i, b) => abrePainel('marca', b), pFecha: () => $('tagPanel').close(),
   tiraFiltro: () => { if ($('tagPanel').open) $('tagPanel').close(); tag = ''; limite = 60; desenhar(); $('vista').scrollTop = 0; },
-  marca: (i, b) => { const t = b.dataset.t, k = nota.tags.indexOf(t), busca = $('pTag').value; k < 0 ? nota.tags.push(t) : nota.tags.splice(k, 1); $('pTag').value = ''; mudouTags(); busca && pc.matches ? $('pTag').focus() : [...$('pLista').querySelectorAll('[data-a=marca]')].find(x => x.dataset.t === t)?.focus(); },
-  criaTag: () => { const v = $('pTag').value; if (!v.trim() || !nota) return; $('pTag').value = ''; juntaTags([nota], v, [...pVistas]) ? mudouTags() : pintaPainel(); $('pTag').focus(); },
-  poeTag: (i, b) => { tagsDoc.poe(b.dataset.t); tagsDoc.foco(); }, tiraTag: (i, b) => tagsDoc.tira(b.dataset.t),
-  cor: (i, b) => { const t = b.dataset.t, c = b.getBoundingClientRect(), e = $('corMenu'); e.dataset.t = t; e.dataset.onde = b.closest('#tagPanel,#dTagsL')?.id || ''; $('corTit').textContent = 'Cor de ' + t;
-    $('cores').innerHTML = CORES.map(x => `<button data-a="poeCor" data-c="${x}" aria-label="${cap(x)}" aria-pressed="${(corDe.get(t) || 'cinza') === x}"><span class="pinta" style="--b:var(--b-${x})"></span></button>`).join('');
+  marca: (i, b) => { const t = b.dataset.t, ts = dono().tags, k = ts.indexOf(t), busca = $('pTag').value; k < 0 ? ts.push(t) : ts.splice(k, 1); $('pTag').value = ''; mudouTags(); busca && pc.matches ? $('pTag').focus() : [...$('pLista').querySelectorAll('[data-a=marca]')].find(x => x.dataset.t === t)?.focus(); },
+  criaTag: () => { const v = $('pTag').value; if (!v.trim() || !dono()) return; $('pTag').value = ''; juntaTags([dono()], v, [...pVistas]) ? mudouTags() : pintaPainel(); $('pTag').focus(); },
+  poeTag: (i, b) => { const c = lk ? tagsLnk : tagsDoc; c.poe(b.dataset.t); c.foco(); }, tiraTag: (i, b) => (lk ? tagsLnk : tagsDoc).tira(b.dataset.t),
+  assunto: (i, b) => { const t = b.dataset.t, ts = aberto.tags, k = ts.indexOf(t); k < 0 ? ts.push(t) : ts.splice(k, 1); mudouTags(); [...$('eAss').children].find(x => x.dataset.t === t)?.focus(); }, aba: (i, b) => { aba = b.dataset.k; limite = 60; desenhar(); $('vista').scrollTop = 0; document.querySelector(`#vista [data-k=${aba}]`)?.focus(); },
+  cor: (i, b) => { const t = b.dataset.t, c = b.getBoundingClientRect(), e = $('corMenu'); e.dataset.t = t; e.dataset.onde = b.closest('#tagPanel,#dTagsL,#lTagsL')?.id || ''; $('corTit').textContent = 'Cor de ' + t;
+    $('cores').innerHTML = CORES.map(x => `<button data-a="poeCor" data-c="${x}" aria-label="${cap(x)}" aria-pressed="${corT(t) === x}"><span class="pinta" style="--b:var(--b-${x})"></span></button>`).join('');
     e.showModal(); e.focus(); const r = e.getBoundingClientRect(); e.style.left = pc.matches ? Math.min(c.left, innerWidth - r.width - 8) + 'px' : ''; e.style.top = pc.matches ? (c.bottom + 4 + r.height > innerHeight ? Math.max(8, c.top - r.height - 4) : c.bottom + 4) + 'px' : ''; },
-  poeCor: (i, b) => { const { t, onde } = $('corMenu').dataset; leCores(); b.dataset.c === 'cinza' ? corDe.delete(t) : corDe.set(t, b.dataset.c); guardaCores(); $('corMenu').close(); repinta(); [...document.querySelectorAll(`#${onde || 'dTagsL'} [data-a=cor]`)].find(x => x.dataset.t === t)?.focus(); }, corFecha: () => $('corMenu').close(),
+  poeCor: (i, b) => { const { t, onde } = $('corMenu').dataset; leCores(); corDe.set(t, b.dataset.c); guardaCores(); $('corMenu').close(); repinta(); [...document.querySelectorAll(`#${onde || 'dTagsL'} [data-a=cor]`)].find(x => x.dataset.t === t)?.focus(); }, corFecha: () => $('corMenu').close(),
   verPor: () => { pintaVer(); const e = $('verMenu'), c = $('verPor').getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, c.right - 300) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); e.focus(); }, verFecha: () => $('verMenu').close(),
   modo: (i, b) => mudaVer(v => v.modo = b.dataset.m), ordena: (i, b) => mudaVer(v => { const o = b.dataset.o; v.inv = v.ord === o && !v.inv; v.ord = o; }),
+  lFecha: () => fechaLink(), lCopia: () => copiar(lk.body), lApaga: () => { const i = lk; fechaLink(); if (itens.includes(i)) apagar(i); }, copiaLink: i => copiar(i.body),
+  lOk: () => { if (!lkNovo) { if (!lerLink()) return $('lErro').textContent = 'Isso não parece um endereço.'; return window.open(comoLink(lk.body), '_blank', 'noopener,noreferrer'); } tagsLnk.fecha(); if (!lerLink()) { $('lErro').textContent = $('lUrl').value.trim() ? 'Isso não parece um endereço.' : 'Cole o link primeiro.'; return $('lUrl').focus(); } fechaLink(); },
+  rTipo: (i, b) => { rTipo = b.dataset.g; rMao = true; pintaRapido(); $('rTexto').focus(); }, rAss: (i, b) => { const t = b.dataset.t, k = rTags.indexOf(t); k < 0 ? rTags.push(t) : rTags.splice(k, 1); pintaRapido(); [...$('rAss').children].find(x => x.dataset.t === t)?.focus(); }, rGuarda: () => { guardaRapido(); },
   dFecha: () => fechaDoc(), dApaga: () => { const i = doc[0]; fechaDoc(); apagar(i); },
   nFecha: () => fechaNota(), nFaz: (i, b) => b.dataset.f === 'anexa' ? $('arquivos').click() : ed.faz(b.dataset.f),
   nMenu: () => { const m = $('nMenuCx'); m.hidden = !m.hidden; $('nMais').setAttribute('aria-expanded', !m.hidden); if (!m.hidden) { $('nFixaT').textContent = nota.pin ? 'Tirar do topo' : 'Fixar no topo'; $('nGav').innerHTML = GAV.map(d => `<option${d === 'Notas' ? ' selected' : ''}>${d}</option>`).join(''); $('nDia').max = hoje(); $('nDia').value = nota.date; } },
@@ -1083,15 +1192,15 @@ const acoes = {
   deVezMesmo: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; return; } await acabaCom(lixo.filter(y => y.id === b.dataset.id)); desenhar(); },
   esvazia: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Esvaziar mesmo?'; return; } await acabaCom([...lixo]); desenhar(); toast('Lixeira vazia'); },
   verFoto: (i, b) => verFoto(b.dataset.f), fFecha: () => fechaFoto(), fAntes: () => passaFoto(-1), fDepois: () => passaFoto(1),
-  mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (at === 'Documentos') return $('docsIn').click(); if (GAV.includes(at)) return novoItem(at); $('escolhas').innerHTML = ['Casa', 'Carro', 'Contatos', 'Notas', 'Documentos', 'Transfer'].map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
+  mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (at === 'Documentos') return $('docsIn').click(); if (GAV.includes(at) || at === 'Links') return novoItem(at); $('escolhas').innerHTML = ['Notas', 'Tarefas', 'Links', 'Documentos', 'Transfer'].map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${UM[d]}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
   escolhe: (i, b) => { $('escolher').close(); b.dataset.g === 'Documentos' ? $('docsIn').click() : novoItem(b.dataset.g); }, naoEscolher: () => $('escolher').close(),
   eFazer: () => situacao(false), eFiz: () => situacao(true), feito: i => concluir(i),
   em: (i, b) => { perguntando = ''; const n = +b.dataset.n; if (n) { i.remind = somaMeses(n); salvar(i); toast('Vou lembrar em ' + porExtenso(i.remind)); } else desenhar(); },
-  deNovo: i => { i.remind = ''; const n = novo(i.d, { text: i.text, body: i.body }); itens.push(n); gravar([i, n]); concluir(n); },
+  deNovo: i => { i.remind = ''; const n = novo(i.d, { text: i.text, body: i.body, tags: [...i.tags] }); itens.push(n); gravar([i, n]); concluir(n); },
   adiar: i => { i.remind = somaDias(7); salvar(i); }, dispensar: i => { i.remind = ''; salvar(i); },
   deVez: i => deVez(i), guardarE: () => { const i = aberto; fechar(); deVez(i); },
   apagar: () => { const i = aberto; if (espera) lerEditor(); if (!itens.includes(i)) return fechar(); aberto = null; $('editor').close(); saiDaNota(); apagar(i); },
-  copiar: () => copiar([$('eText').value, $('eFoneL').hidden ? '' : $('eFone').value, $('eBody').value].filter(Boolean).join('\n')), copiaFone: i => copiar(i.phone),
+  copiar: () => copiar([$('eText').value, $('eBody').value].filter(Boolean).join('\n')),
   clipeE: () => $('arquivos').click(),
   baixar: async (i, b) => { if (doc) lerDoc(); const a = await arquivo(b.dataset.id), f = itens.flatMap(x => x.files).find(x => x.id === b.dataset.id); a ? baixar(f?.name || a.name, a.blob) : toast('Não achei este arquivo'); },
   tiraAnexo: async (i, b) => { if (nota && !aberto) lerNota(); const it = aberto || nota, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); if (nota === it) nFiles.delete(f.id); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); if (nota === it) nFiles.set(f.id, f); await gravar([it], a ? [a] : []); if (aberto === it || nota === it) desenhaAnexos(); desenhar(); }); },
@@ -1100,7 +1209,7 @@ const acoes = {
   limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } soltaNota(); const l = itens.concat(lixo); itens = []; lixo = []; corDe.clear(); guardaCores(); guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
 };
 function mudaMes(n) { const [a, m] = mes.split('-').map(Number); mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7); dia = ''; desenhar(); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a]?.(i, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaLink'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a]?.(i, b); });
 document.addEventListener('click', e => { if (!$('nMenuCx').hidden && !e.target.closest('#nMenuCx,#nMais')) { $('nMenuCx').hidden = true; $('nMais').setAttribute('aria-expanded', false); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nMenuCx').hidden) { $('nMenuCx').hidden = true; $('nMais').focus(); } });
 // Busca aberta e vazia fecha ao clicar fora
@@ -1108,6 +1217,7 @@ document.addEventListener('click', e => { if (buscando && !q && !e.target.closes
 $('busca').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); limpaBusca(); desenhar(); } });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && pc.matches && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (!buscando) acoes.lupa(); $('busca').focus(); }
+  if (pc.matches && at === 'Inicio' && !buscando && !e.ctrlKey && !e.altKey && !e.metaKey && e.key !== '/' && e.key !== ' ' && (e.key.length === 1 || e.key === 'Dead') && !document.querySelector('dialog[open]') && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) abreRapido(); // a própria tecla cai no campo, que já está com o cursor
   const o = [...$('escolhas').children], n = o.indexOf(document.activeElement);
   if ($('escolher').open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); o[(n + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length].focus(); }
 });
@@ -1121,27 +1231,35 @@ const nomePrint = f => { const d = new Date(); return /^image\.\w+$/i.test(f.nam
 const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : 'solto'; // para onde vai o que é jogado nesta tela
 document.addEventListener('paste', e => {
   if (e.defaultPrevented) return;
-  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu', 'corMenu', 'tagPanel'].some(d => $(d).open)) return;
+  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu', 'corMenu', 'tagPanel', 'lnk', 'rapido'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])].map(nomePrint), t = e.clipboardData?.getData('text/plain') || '';
   if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : destino()); }
-  else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); const d = aqui(), c = $(d === 'Notas' ? 'nText' : 'eText'); novoItem(d); c.value = t.trim(); c.dispatchEvent(new Event('input')); }
+  else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); if (at === 'Inicio' && pc.matches) return abreRapido(t.trim()); if (at !== 'Transfer' && comoLink(t)) return guardaLink({ url: comoLink(t) }); const d = aqui(), c = $(d === 'Notas' ? 'nText' : 'eText'); novoItem(d); c.value = t.trim(); c.dispatchEvent(new Event('input')); }
 });
 const alvo = e => aberto ? 'editor' : nota && e.target.closest?.('#nota') ? 'nota' : e.target.closest?.('#transPC') ? 'transfer' : destino();
 const paraOnde = e => { const t = [...(e.dataTransfer.items || [])].map(x => casaDe({ type: x.type })), g = t.filter(x => x === 'Galeria').length; return !g ? ' em Documentos' : g === t.length ? ' na Galeria' : ''; };
+// Link arrastado de outra janela, dos favoritos ou da barra de endereço
+let daqui = false; document.addEventListener('dragstart', () => { daqui = true; }); document.addEventListener('dragend', () => { daqui = false; });
+const temLink = e => !daqui && !aberto && !temArq(e) && !e.target.closest?.('#nota,input,textarea') && [...(e.dataTransfer?.types || [])].includes('text/uri-list');
+document.addEventListener('dragover', e => { if (!temLink(e)) return; e.preventDefault(); $('solte').hidden = false; $('solte').textContent = 'Solte para guardar em Links'; });
+document.addEventListener('drop', e => {
+  if (!temLink(e)) return; e.preventDefault(); $('solte').hidden = true; const url = comoLink((e.dataTransfer.getData('text/uri-list').split('\n').find(x => x && x[0] !== '#') || '').trim()); if (!url) return;
+  const n = (e.dataTransfer.getData('text/x-moz-url').split('\n')[1] || new DOMParser().parseFromString(e.dataTransfer.getData('text/html'), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); guardaLink({ url, nome: comoLink(n) || n.length > 150 ? '' : n });
+});
 const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
 document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
 document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); const pasta = [...e.dataTransfer.items].filter(x => x.kind === 'file').map(x => !!x.webkitGetAsEntry?.()?.isDirectory), l = [...e.dataTransfer.files].filter((f, n) => !pasta[n]); if (pasta.includes(true)) toast('Pasta não entra. Solte os arquivos que estão dentro dela.'); if (l.length) receber(l, alvo(e)); });
 for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu', 'corMenu', 'tagPanel']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
-addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); });
+addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); if (lk) lerLink(); });
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });
 function virada() { const n = itens.length; limparVencidos(); if (hoje() !== diaAtual || n !== itens.length) { diaAtual = hoje(); desenhar(); } }
 setInterval(virada, 6e4);
-const ler = async () => { const l = await mexer('readonly', i => i.getAll()); const t = l.map(confere).filter(Boolean); itens = t.filter(i => !i.lixo); lixo = t.filter(i => i.lixo); return new Set(l.filter(x => x.d === 'Trabalho').map(x => x.id)); };
+const ler = async () => { const l = await mexer('readonly', i => i.getAll()); const t = l.map(confere).filter(Boolean); itens = t.filter(i => !i.lixo); lixo = t.filter(i => i.lixo); return new Set(l.filter(x => VELHAS.includes(x.d)).map(x => x.id)); };
 if (canal) canal.onmessage = async () => { // outra aba mudou alguma coisa
-  if (aberto || vendo || doc || !banco) return; await ler();
+  if (aberto || vendo || doc || lk || !banco) return; await ler();
   if (nota) { const v = nota, k = itens.findIndex(i => i.id === v.id); if (k >= 0 && (nSuja || itens[k].updated <= v.updated)) itens[k] = v; else if (k >= 0) { const e = ed; nota = null; ed = null; e.fim(); abrirNota(itens[k]); } else if (lixo.some(i => i.id === v.id)) { const e = ed; nota = null; ed = null; e.fim(); if (!pc.matches) saiDaNota(); } }
   desenhar(); autoNota();
 };
@@ -1149,7 +1267,7 @@ if (canal) canal.onmessage = async () => { // outra aba mudou alguma coisa
 /* ---------- Início ---------- */
 function recuperaUrgente() {
   try {
-    const u = JSON.parse(leLocal('gaveta-urgente') || 'null'); if (u?.d === 'Trabalho') { u.d = 'Notas'; u.tags = ['trabalho']; }
+    const u = migra(JSON.parse(leLocal('gaveta-urgente') || 'null'));
     const i = u && (itens.find(x => x.id === u.id) || (u.novo && GAV.includes(u.d) && (u.text + u.body + u.phone).trim() ? novo(u.d, { id: u.id, todo: u.todo === true, tags: confereTags(u.tags), updated: 0 }) : null));
     if (i && u.em > i.updated) { i.text = txt(u.text); i.body = txt(u.body); i.phone = txt(u.phone); if (u.doc?.type === 'doc') i.doc = u.doc; salvar(i, false).then(ok => ok && guardaLocal('gaveta-urgente', '')); }
     else if (u) guardaLocal('gaveta-urgente', '');
@@ -1162,7 +1280,7 @@ async function faxina() {
 }
 async function iniciar(s = {}) {
   desenhar();
-  try { banco = await abrir(); const eram = await ler(); if (eram.size) await gravar(itens.filter(i => eram.has(i.id))); }
+  try { banco = await abrir(); const eram = await ler(); if (eram.size) await gravar(itens.concat(lixo).filter(i => eram.has(i.id))); }
   catch (e) { console.error(e); banco = null; aviso('Este navegador não deixou salvar os dados. Dá para testar, mas tudo some ao fechar a página.'); }
   limparVencidos();
   if (location.hash === '#aberto') try { history.replaceState(null, '', '#inicio'); } catch {}

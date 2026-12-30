@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.10.
+"""Testador da Gaveta, versao alpha 0.11.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.10.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.11.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -32,6 +32,7 @@ class App:
         self.vista = pagina.locator("#vista")
 
     def ir(self, gaveta):
+        gaveta = "Tarefas" if gaveta in ("Casa", "Carro") else gaveta
         if self.celular:
             if self.p.locator("#voltar").is_visible(): self.p.click("#voltar")
             if gaveta == "Inicio": return
@@ -40,7 +41,9 @@ class App:
     def novo_item(self, gaveta="Notas"):
         """Toca no + e, se a tela perguntar, escolhe a gaveta."""
         self.p.locator("[data-a=mais]:visible").click()
+        assunto = gaveta.lower() if gaveta in ("Casa", "Carro") else ""; gaveta = "Tarefas" if assunto else gaveta
         if self.p.locator("#escolher").is_visible(): self.p.locator(f"#escolher [data-g={gaveta}]").click()
+        if assunto: self.p.click(f"#eAss [data-t={assunto}]"); self.p.focus("#eText")
         expect(self.p.locator("#nText, #eText").locator("visible=true")).to_be_focused()
 
     def na_nota(self): return not self.p.locator("#editor").is_visible()
@@ -93,6 +96,7 @@ class App:
         b = self.p.locator("[data-a=tagsFiltra]:visible")
         if not b.count(): return []
         b.click(); t = self.p.locator("#tagPanel [data-a=filtra] span").all_inner_texts(); self.p.keyboard.press("Escape"); expect(self.p.locator("#tagPanel")).to_be_hidden(); return t
+    def feito(self): self.vista.locator("[data-k=feito]").click()
     def tem(self, texto): expect(self.vista).to_contain_text(texto)
     def nao_tem(self, texto): expect(self.vista).not_to_contain_text(texto)
 
@@ -152,7 +156,7 @@ def _(a):
 
 @teste(7, "Trocar de gaveta, ida e volta")
 def _(a):
-    a.guardar("Muda"); a.abrir("Muda"); a.digitar("- [ ] um", "dois"); a.p.wait_for_timeout(450); a.mudar_gaveta("Contatos"); a.nao_tem("Muda"); a.ir("Contatos"); a.tem("Muda")
+    a.guardar("Muda"); a.abrir("Muda"); a.digitar("- [ ] um", "dois"); a.p.wait_for_timeout(450); a.mudar_gaveta("Tarefas"); a.nao_tem("Muda"); a.ir("Tarefas"); a.tem("Muda")
     a.abrir("Muda"); expect(a.p.locator("#editor")).to_be_visible(); a.mudar_gaveta("Notas"); expect(a.p.locator("#editor")).to_be_hidden(); expect(a.titulo()).to_have_value("Muda"); expect(a.corpo().locator("li[data-type=taskItem], ul[data-type=taskList] li")).to_have_count(2)
 
 @teste(8, "Apagar e desfazer, com anexo")
@@ -162,11 +166,11 @@ def _(a):
 
 @teste(9, "Casa: a fazer")
 def _(a):
-    a.guardar("Trocar torneira", gaveta="Casa"); expect(a.vista.locator(".todo")).to_contain_text("Trocar torneira"); a.ir("Inicio"); expect(a.vista.locator(".todo")).to_contain_text("Trocar torneira"); a.tem("Sem data")
+    a.guardar("Trocar torneira", gaveta="Casa"); expect(a.vista.locator(".todo")).to_contain_text("Trocar torneira"); a.tem("Sem data"); a.tem("casa"); a.ir("Inicio"); a.nao_tem("Trocar torneira"); a.tem("Nada para hoje"); a.vista.get_by_text("Ver a outra tarefa").click(); a.tem("Trocar torneira")
 
 @teste(10, "Carro: ja fiz")
 def _(a):
-    a.guardar("Troquei o oleo", "Já fiz", "Carro"); expect(a.vista.locator(".todo")).to_have_count(0); expect(a.item("Troquei o oleo")).to_contain_text("Hoje")
+    a.guardar("Troquei o oleo", "Já fiz", "Carro"); expect(a.vista.locator(".todo")).to_have_count(0); a.feito(); expect(a.item("Troquei o oleo")).to_contain_text("Hoje")
 
 def feito(a):
     a.guardar("Limpar filtro", gaveta="Casa"); a.p.click("#vista .todo [data-a=feito]")
@@ -176,7 +180,7 @@ def _(a): feito(a); expect(a.vista.locator(".todo")).to_have_count(0); a.tem("Le
 
 @teste(12, "Lembrar em 6 meses")
 def _(a):
-    feito(a); a.vista.get_by_text("Em 6 meses").click(); a.nao_tem("Lembrar de novo?")
+    feito(a); a.vista.get_by_text("Em 6 meses").click(); a.nao_tem("Lembrar de novo?"); a.feito()
     m = (HOJE.month + 5) % 12; nomes = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(); a.tem("lembrar em"); a.tem(nomes[m])
 
 def lembrete(a):
@@ -187,7 +191,7 @@ def _(a): lembrete(a); a.tem("Para hoje"); expect(a.vista.locator(".todo")).to_c
 
 @teste(14, "Adiar 7 dias")
 def _(a):
-    lembrete(a); a.p.click("#vista [data-a=adiar]"); a.nao_tem("Para hoje"); a.tem("Com data")
+    lembrete(a); a.p.click("#vista [data-a=adiar]"); a.nao_tem("Para hoje"); a.ir("Tarefas"); a.tem("Com data")
     d = HOJE + timedelta(7); a.calendario()
     if d.month != HOJE.month: a.p.locator("[data-a=mesDepois]:visible").click()
     a.p.locator(f"[data-d='{d:%Y-%m-%d}']:visible").click(); a.tem("Revisao")
@@ -203,24 +207,26 @@ def _(a):
     a.calendario(); t = a.p.locator("[data-a=mesHoje]:visible"); nome = t.inner_text(); a.p.locator("[data-a=mesDepois]:visible").click()
     expect(t).not_to_have_text(nome); t.click(); expect(t).to_have_text(nome)
 
-@teste(17, "Contato separado sozinho")
+@teste(17, "Contatos antigos viram nota com a tag contato, e Casa e Carro viram Tarefas")
 def _(a):
-    a.guardar("Ze eletricista 67 90000-0000 veio rapido", gaveta="Contatos"); a.abrir("Ze")
-    for campo, valor in (("#eText", "Ze eletricista"), ("#eFone", "67 90000-0000"), ("#eBody", "veio rapido")): expect(a.p.locator(campo)).to_have_value(valor)
+    r = Path(tempfile.mkdtemp()) / "x.json"; base = dict(date="2026-12-01", created=1, updated=1)
+    r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(base, id="c1", d="Contatos", text="Ze", phone="67 90000-0000", body="veio rapido"), dict(base, id="c2", d="Contatos", text="So nome"), dict(base, id="k1", d="Casa", text="Pia", todo=True, remind=f"{HOJE:%Y-%m-%d}"), dict(base, id="k2", d="Carro", text="Oleo", todo=False), dict(base, id="k3", d="Casa", text="Na lixeira", lixo=int(HOJE.timestamp() * 1000))], arquivos=[])))
+    a.restaurar(r); a.ir("Inicio"); a.tem("Pia"); a.tem("casa"); a.ir("Tarefas"); a.tem("Pia"); a.feito(); a.tem("Oleo"); a.tem("carro"); a.ir("Notas"); assert a.tags_do_filtro() == ["contato"]; a.tem("67 90000-0000"); a.tem("veio rapido"); a.tem("So nome"); a.lixeira(); a.tem("Na lixeira"); a.tem("Tarefas")
 
-@teste(18, "Ligar ou copiar")
+@teste(18, "Banco da 0.10 atualizado no lugar: nada some e a troca fica gravada")
 def _(a):
-    a.guardar("Ze 67 90000-0000", gaveta="Contatos")
-    if a.celular: expect(a.vista.get_by_text("Ligar")).to_have_attribute("href", "tel:67900000000")
-    else: a.vista.get_by_text("Copiar").click(); expect(a.p.locator("#toast")).to_contain_text("Copiado"); assert a.p.evaluate("navigator.clipboard.readText()") == "67 90000-0000"
+    a.p.evaluate("""() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite'), o = t.objectStore('itens'), b = { body: '', phone: '', date: '2026-12-01', todo: true, remind: '', tags: [], files: [], created: 1, updated: 1, exp: 0 };
+      o.put({ ...b, id: 'a', d: 'Casa', text: 'Calha' }); o.put({ ...b, id: 'b', d: 'Carro', text: 'Pneu', todo: false }); o.put({ ...b, id: 'c', d: 'Contatos', text: 'Ana', phone: '67 91111-1111', todo: false }); o.put({ ...b, id: 'd', d: 'Carro', text: 'Velho', lixo: Date.now() }); t.oncomplete = () => { r.result.close(); ok(); }; }; })""")
+    a.recarregar(); a.ir("Tarefas"); a.tem("Calha"); a.filtra("casa"); a.tem("Calha"); a.ir("Notas"); a.tem("Ana"); a.tem("67 91111-1111")
+    d = a.p.evaluate("new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => r.result.transaction('itens').objectStore('itens').getAll().onsuccess = e => { r.result.close(); ok(e.target.result.map(i => [i.id, i.d, i.tags])); }; })"); assert sorted(d) == [["a", "Tarefas", ["casa"]], ["b", "Tarefas", ["carro"]], ["c", "Notas", ["contato"]], ["d", "Tarefas", ["carro"]]], d
 
 @teste(19, "Busca sem acento")
 def _(a): a.guardar("Trocar lâmpada"); a.guardar("Outra"); a.ir("Inicio"); a.buscar("lampada"); a.tem("lâmpada"); a.nao_tem("Outra")
 
-@teste(20, "Busca por telefone e arquivo")
+@teste(20, "Busca por texto e arquivo")
 def _(a):
-    a.guardar("Ze 67 98888-1234", gaveta="Contatos"); a.ir("Inicio"); a.guardar("Documento", arqs=[NOTA_ARQ]); a.ir("Inicio")
-    a.buscar("888812"); a.tem("Ze"); a.nao_tem("Documento"); a.buscar("relatorio"); a.tem("Documento"); a.nao_tem("Ze")
+    a.guardar("Ze 67 98888-1234"); a.ir("Inicio"); a.guardar("Documento", arqs=[NOTA_ARQ]); a.ir("Inicio")
+    a.buscar("98888"); a.tem("Ze"); a.nao_tem("Documento"); a.buscar("relatorio"); a.tem("Documento"); a.nao_tem("Ze")
 
 def foto_abre(a, sel):
     expect(a.p.locator(sel)).to_have_attribute("src", re.compile("^blob:")); a.p.wait_for_function("s => document.querySelector(s).naturalWidth > 0", arg=sel, timeout=3000)
@@ -281,7 +287,7 @@ def _(a):
 @teste(31, "Backup do PC no celular", ("celular",))
 def _(a):
     with a.novo(False) as pc: povoar(pc); b = json.loads(pc.backup().read_text("utf-8"))
-    arq = Path(tempfile.mkdtemp()) / "b.json"; arq.write_text(json.dumps(b), "utf-8"); a.restaurar(arq); a.tem("Reparo"); a.ir("Notas"); a.tem("Outra nota"); expect(a.itens()).to_have_count(2); foto_abre(a, "#vista .mini")
+    arq = Path(tempfile.mkdtemp()) / "b.json"; arq.write_text(json.dumps(b), "utf-8"); a.restaurar(arq); a.ir("Tarefas"); a.tem("Reparo"); a.ir("Notas"); a.tem("Outra nota"); expect(a.itens()).to_have_count(2); foto_abre(a, "#vista .mini")
 
 @teste(32, "Apagar tudo pede confirmacao")
 def _(a):
@@ -321,14 +327,14 @@ def _(a): a.guardar("Nota"); a.ir("Notas"); a.abrir("Nota"); a.p.go_back(); expe
 def _(a):
     a.guardar("Nota"); a.ir("Notas"); a.abrir("Nota"); a.fechar(); a.p.go_back(); a.p.wait_for_timeout(300); expect(a.p.locator("#titulo")).to_have_text("Início")
 
-@teste("X8", "Contato sem telefone")
-def _(a): a.guardar("Oficina do bairro", gaveta="Contatos"); a.tem("Oficina do bairro")
+@teste("X8", "Tarefa so com assunto, sem texto, nao fica guardada")
+def _(a): a.novo_item("Casa"); a.p.click("#ePronto"); a.ir("Tarefas"); a.tem("Tudo em dia"); a.recarregar(); a.ir("Tarefas"); expect(a.itens()).to_have_count(0)
 
 @teste("X9", "Item novo fechado sem escrever nao guarda nada")
 def _(a): a.novo_item(); a.pronto(); a.ir("Notas"); expect(a.itens()).to_have_count(0); a.recarregar(); expect(a.itens()).to_have_count(0)
 
 @teste("X10", "Item novo sobrevive a recarregar no meio da escrita")
-def _(a): a.novo_item("Casa"); a.p.fill("#eText", "ainda escrevendo"); a.p.reload(); a.tem("ainda escrevendo"); a.recarregar(); expect(a.itens()).to_have_count(1)
+def _(a): a.novo_item("Casa"); a.p.fill("#eText", "ainda escrevendo"); a.p.reload(); a.ir("Tarefas"); a.tem("ainda escrevendo"); a.recarregar(); a.ir("Tarefas"); expect(a.itens()).to_have_count(1)
 
 @teste("X11", "300 itens continuam rapidos")
 def _(a):
@@ -338,14 +344,14 @@ def _(a):
 
 @teste("X12", "Dentro de uma moldura restrita, como no Claude")
 def _(a):
-    url = a.p.url; a.p.goto(url.split("#")[0] + "moldura"); f = a.p.frame_locator("iframe"); f.locator("[data-a=mais]:visible").click(); f.locator("#escolher [data-g=Casa]").click(); f.locator("#eText").fill("Na moldura"); f.locator("#ePronto").click(); expect(f.locator("#vista")).to_contain_text("Na moldura")
-    a.p.reload(); expect(f.locator("#vista")).to_contain_text("Na moldura"); expect(f.locator("#aviso")).to_be_hidden()
+    url = a.p.url; a.p.goto(url.split("#")[0] + "moldura"); f = a.p.frame_locator("iframe"); f.locator("[data-a=mais]:visible").click(); f.locator("#escolher [data-g=Tarefas]").click(); f.locator("#eText").fill("Na moldura"); f.locator("#ePronto").click(); f.get_by_text("Ver a outra tarefa").click(); expect(f.locator("#vista")).to_contain_text("Na moldura")
+    a.p.reload(); f.get_by_text("Ver a outra tarefa").click(); expect(f.locator("#vista")).to_contain_text("Na moldura"); expect(f.locator("#aviso")).to_be_hidden()
 
 
 @teste("X13", "Marcar como feito dentro da nota aberta")
 def _(a):
-    a.guardar("Pintar", gaveta="Casa"); a.abrir("Pintar"); a.p.click("[data-a=eFiz]"); a.fechar(); a.tem("Lembrar de novo?"); expect(a.vista.locator(".todo")).to_have_count(0); expect(a.p.locator("#titulo")).to_have_text("Casa")
-    a.p.wait_for_timeout(600); assert a.p.url.endswith("#casa"), a.p.url
+    a.guardar("Pintar", gaveta="Casa"); a.abrir("Pintar"); a.p.click("[data-a=eFiz]"); a.fechar(); a.tem("Lembrar de novo?"); expect(a.vista.locator(".todo")).to_have_count(0); expect(a.p.locator("#titulo")).to_have_text("Tarefas")
+    a.p.wait_for_timeout(600); assert a.p.url.endswith("#tarefas"), a.p.url
 
 @teste("X14", "Marcar ja fiz sem querer e voltar mantem o lembrete")
 def _(a):
@@ -356,8 +362,8 @@ def _(a): a.novo_item(); a.titulo().fill("Lista\nA\n- B"); expect(a.titulo()).to
 
 @teste("X16", "Fechar uma nota e trocar de gaveta na mesma hora")
 def _(a):
-    a.guardar("Um"); a.abrir("Um"); a.p.evaluate("document.querySelector('[data-a=nFecha]').click(); document.querySelector('[data-a=ir][data-g=Carro]').click()")
-    a.p.wait_for_timeout(600); expect(a.p.locator("#titulo")).to_have_text("Carro"); assert a.p.url.endswith("#carro"), a.p.url
+    a.guardar("Um"); a.abrir("Um"); a.p.evaluate("document.querySelector('[data-a=nFecha]').click(); document.querySelector('[data-a=ir][data-g=Links]').click()")
+    a.p.wait_for_timeout(600); expect(a.p.locator("#titulo")).to_have_text("Links"); assert a.p.url.endswith("#links"), a.p.url
 
 
 # ---------------------------------------------------------------- Inicio (novo na 0.4)
@@ -366,26 +372,27 @@ def _(a):
     for nome, dias in (("Sem prazo", None), ("Mes que vem", 30), ("Vencido", 0), ("Semana que vem", 7)):
         a.guardar(nome, gaveta="Casa")
         if dias is not None: a.abrir(nome); a.lembrar(HOJE + timedelta(dias)); a.fechar()
-    a.ir("Inicio"); a.tem("Sem prazo"); assert [x.split("\n")[0] for x in a.itens().all_inner_texts()] == ["Vencido", "Semana que vem", "Mes que vem", "Sem prazo"]
+    a.tem("Sem prazo"); assert [x.split("\n")[0] for x in a.itens().all_inner_texts()] == ["Vencido", "Semana que vem", "Mes que vem", "Sem prazo"]; a.ir("Inicio"); assert [x.split("\n")[0] for x in a.itens().all_inner_texts()] == ["Vencido"]; a.tem("Ver as outras 3 tarefas")
 
 @teste("I2", "Marcar como feito sem sair do Inicio")
 def _(a):
-    a.guardar("Trocar torneira", gaveta="Casa"); a.ir("Inicio"); a.p.click("#vista [data-a=feito]"); expect(a.p.locator("#tiles" if a.celular else "#nav [data-g=Inicio][aria-current]")).to_be_visible(); a.tem("Lembrar de novo?")
-    a.vista.get_by_text("Em 1 ano").click(); a.nao_tem("Trocar torneira"); a.ir("Casa"); a.tem("Trocar torneira"); a.tem(str(HOJE.year + 1))
+    a.guardar("Trocar torneira", gaveta="Casa"); a.abrir("Trocar torneira"); a.lembrar(HOJE); a.fechar(); a.ir("Inicio"); a.p.click("#vista [data-a=feito]"); expect(a.p.locator("#tiles" if a.celular else "#nav [data-g=Inicio][aria-current]")).to_be_visible(); a.tem("Lembrar de novo?")
+    a.vista.get_by_text("Em 1 ano").click(); a.nao_tem("Trocar torneira"); a.ir("Casa"); a.feito(); a.tem("Trocar torneira"); a.tem(str(HOJE.year + 1))
 
 @teste("I3", "Lembrete de algo ja feito volta no dia, e fazer de novo guarda os dois registros")
 def _(a):
     a.novo_item("Carro"); a.p.fill("#eText", "Troca de oleo"); a.p.click("[data-a=eFiz]"); a.p.click("#ePronto"); a.vista.get_by_text("Em 6 meses").click(); a.p.wait_for_timeout(300); a.p.clock.set_fixed_time(datetime.now() + timedelta(days=190)); a.p.reload(); a.ir("Inicio"); a.tem("Troca de oleo"); a.tem("fazer de novo")
-    a.p.click("#vista [data-a=deNovo]"); a.vista.get_by_text("Não", exact=True).click(); a.nao_tem("Troca de oleo"); a.ir("Carro"); expect(a.itens()).to_have_count(2)
+    a.p.click("#vista [data-a=deNovo]"); a.vista.get_by_text("Não", exact=True).click(); a.nao_tem("Troca de oleo"); a.ir("Carro"); a.feito(); expect(a.itens()).to_have_count(2); assert a.vista.locator(".tg", has_text="carro").count() == 2
 
 @teste("I4", "Dentro da gaveta, o + abre direto nela")
-def _(a): a.ir("Contatos"); a.p.locator("[data-a=mais]:visible").click(); expect(a.p.locator("#escolher")).to_be_hidden(); expect(a.p.locator("#eGav")).to_have_value("Contatos"); expect(a.p.locator("#eText")).to_be_focused()
+def _(a): a.ir("Tarefas"); a.p.locator("[data-a=mais]:visible").click(); expect(a.p.locator("#escolher")).to_be_hidden(); expect(a.p.locator("#eGav")).to_have_value("Tarefas"); expect(a.p.locator("#eText")).to_be_focused()
 
 @teste("I5", "Calendario: abrir pelo icone e voltar", ("celular",))
 def _(a): a.calendario(); expect(a.p.locator("#titulo")).to_have_text("Calendário"); a.p.go_back(); expect(a.p.locator("#titulo")).to_have_text("Início"); expect(a.p.locator("#agenda")).to_be_visible()
 
-@teste("I6", "Colar texto solto abre uma nota nova", ("pc",))
+@teste("I6", "Colar texto solto: nas gavetas abre nota nova, no Inicio abre a janelinha", ("pc",))
 def _(a):
+    colar(a, "Colado\nresto"); expect(a.p.locator("#rTexto")).to_have_value("Colado\nresto"); a.p.keyboard.press("Escape"); a.ir("Documentos")
     a.p.evaluate("() => { const d = new DataTransfer(); d.setData('text/plain', 'Colado\\nresto'); document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }")
     expect(a.titulo()).to_have_value("Colado"); a.pronto(); a.ir("Notas"); a.tem("resto")
 
@@ -446,7 +453,7 @@ def _(a): a.guardar("Geladeira", gaveta="Casa", arqs=[FOTO_ARQ]); a.ir("Inicio")
 @teste("P1", "Menu do Novo abre grudado no botao, com teclado", ("pc",))
 def _(a):
     a.p.click("#novo"); b, m = a.p.locator("#novo").bounding_box(), a.p.locator("#escolher").bounding_box(); assert abs(m["x"] - b["x"]) < 2 and 0 < m["y"] - b["y"] - b["height"] < 12, (b, m)
-    a.p.keyboard.press("ArrowDown"); a.p.keyboard.press("Enter"); expect(a.p.locator("#eGav")).to_have_value("Carro"); a.fechar(); a.p.click("#novo"); a.p.keyboard.press("Escape"); expect(a.p.locator("#escolher")).to_be_hidden(); a.p.click("#novo"); a.p.mouse.click(b["x"] + 20, b["y"] + 20); expect(a.p.locator("#escolher")).to_be_hidden()
+    a.p.keyboard.press("ArrowDown"); a.p.keyboard.press("Enter"); expect(a.p.locator("#eGav")).to_have_value("Tarefas"); a.fechar(); a.p.click("#novo"); a.p.keyboard.press("Escape"); expect(a.p.locator("#escolher")).to_be_hidden(); a.p.click("#novo"); a.p.mouse.click(b["x"] + 20, b["y"] + 20); expect(a.p.locator("#escolher")).to_be_hidden()
 
 @teste("P2", "Lupa: abre, fecha e atalho /", ("pc",))
 def _(a):
@@ -458,7 +465,7 @@ def _(a):
     a.guardar("Um nome de nota bem comprido para testar a quebra de linha em telas estreitas"); a.ir("Inicio"); a.guardar("Reparo", gaveta="Casa")
     for larg, alt in ((320, 640), (360, 740), (600, 800), (768, 1024), (844, 390), (1000, 700), (1080, 1920), (1279, 800), (1366, 768), (1920, 1080), (3440, 1440)):
         a.p.set_viewport_size(dict(width=larg, height=alt))
-        for g in ("Inicio", "Casa", "Contatos", "Notas", "Galeria", "Transfer", "Lixeira"):
+        for g in ("Inicio", "Tarefas", "Links", "Notas", "Galeria", "Transfer", "Lixeira"):
             a.p.evaluate("g => { location.hash = g.toLowerCase() }", g); a.p.wait_for_timeout(60); m = a.p.evaluate("""() => { const e = document.documentElement, f = [...document.querySelectorAll('#lado, #meio, #direita, #nota')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return [e.scrollWidth, Math.min(...f.map(x => x.left)), innerWidth - Math.max(...f.map(x => x.right))] }""")
             assert m[0] <= larg and m[1] <= 24 and m[2] <= 24, (larg, g, m)
 
@@ -558,7 +565,7 @@ def _(a):
 
 @teste("Z2", "Lixeira: vale para Casa, apagar de vez pede confirmacao")
 def _(a):
-    a.guardar("Pia", gaveta="Casa"); a.abrir("Pia"); a.apagar(); a.ir("Inicio"); a.nao_tem("Pia"); a.lixeira(); a.tem("Casa"); a.p.click("[data-a=deVezMesmo]"); a.tem("Apagar mesmo?"); a.tem("Pia"); a.p.click("[data-a=deVezMesmo]"); a.nao_tem("Pia"); a.recarregar(); a.lixeira(); a.tem("vazia")
+    a.guardar("Pia", gaveta="Casa"); a.abrir("Pia"); a.apagar(); a.ir("Inicio"); a.nao_tem("Pia"); a.lixeira(); a.tem("Tarefas"); a.p.click("[data-a=deVezMesmo]"); a.tem("Apagar mesmo?"); a.tem("Pia"); a.p.click("[data-a=deVezMesmo]"); a.nao_tem("Pia"); a.recarregar(); a.lixeira(); a.tem("vazia")
 
 @teste("Z3", "Lixeira: some sozinho em 30 dias")
 def _(a):
@@ -670,7 +677,7 @@ def _(a):
 
 @teste("A6", "Compartilhar para Carro, ja fiz", ("celular",))
 def _(a):
-    compartilhar(a, texto="Nota do oleo", arquivos=[FOTO_ARQ, NOTA_ARQ]); a.p.locator("#chegou [data-g=Carro]").click(); a.p.get_by_text("Carro: já fiz").click(); a.ir("Carro"); expect(a.vista.locator(".todo")).to_have_count(0)
+    compartilhar(a, texto="Nota do oleo", arquivos=[FOTO_ARQ, NOTA_ARQ]); a.p.locator("#chegou [data-g=Tarefas]").click(); a.p.get_by_text("Tarefas: já fiz").click(); a.ir("Tarefas"); a.feito(); expect(a.vista.locator(".todo")).to_have_count(0)
     a.abrir("Nota do oleo"); expect(a.p.locator(".anexo")).to_have_count(2)
 
 @teste("A7", "Desistir de compartilhar nao guarda nada", ("celular",))
@@ -792,6 +799,69 @@ def _(a): a.novo_item(); a.titulo().fill("Fica"); a.p.click("#nTag"); a.p.go_bac
 def _(a):
     a.novo_item(); a.titulo().fill("N"); a.por_tag(*[f"tag {n}" for n in range(9)], '"><i>'); a.pronto(); a.ir("Notas"); a.guardar("Outra"); a.p.locator("[data-a=tagsFiltra]:visible").click(); a.p.fill("#pTag", "tag 7"); expect(a.p.locator("#pLista [data-a=filtra]")).to_have_count(1); a.p.press("#pTag", "Enter"); expect(a.p.locator("#tagPanel")).to_be_hidden(); expect(a.itens()).to_have_count(1); expect(a.p.locator("[data-a=tagsFiltra]:visible")).to_have_text("tag 7"); a.filtra('"><i>'); expect(a.itens()).to_have_count(1)
 
+def colar(a, texto, alvo="body", tipo="paste"): a.p.evaluate("([t, alvo]) => { const d = new DataTransfer(); d.setData('text/plain', t); document.querySelector(alvo).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }", [texto, alvo])
+LINK = "https://example.com/manual/pagina-1?x=2"
+
+@teste("K1", "Colar link fora do Inicio: direto para Links, sem repetir, abre em outra aba")
+def _(a):
+    a.ir("Documentos"); colar(a, LINK); aviso(a, "Guardado em Links"); sem_janela(a); colar(a, LINK); aviso(a, "já está em Links"); a.ir("Links"); expect(a.itens()).to_have_count(1); l = a.vista.locator(".lnk a"); expect(l).to_have_attribute("href", LINK); expect(l).to_have_attribute("target", "_blank"); a.tem("example.com/manual/pagina-1"); a.recarregar(); a.ir("Links"); expect(a.itens()).to_have_count(1); a.ir("Notas"); a.nao_tem("example.com")
+    a.ir("Links"); colar(a, "www.ufms.br"); expect(a.itens()).to_have_count(2); a.p.locator("#toast button", has_text="Desfazer").click(); expect(a.itens()).to_have_count(1)
+
+@teste("K2", "Novo link pelo +: endereco sem https, nome, tag e erro")
+def _(a):
+    a.p.locator("[data-a=mais]:visible").click(); a.p.click("#escolher [data-g=Links]"); expect(a.p.locator("#lUrl")).to_be_focused(); a.p.click("#lOk"); expect(a.p.locator("#lErro")).to_contain_text("Cole o link"); a.p.fill("#lUrl", "isso nao"); a.p.click("#lOk"); expect(a.p.locator("#lErro")).to_contain_text("não parece"); a.p.fill("#lUrl", "javascript:alert(1)"); a.p.click("#lOk"); expect(a.p.locator("#lnk")).to_be_visible()
+    a.p.fill("#lUrl", "ufms.br"); a.p.fill("#lNome", "Site da UFMS"); a.p.fill("#lTag", "trabalho"); a.p.click("#lOk"); expect(a.p.locator("#lnk")).to_be_hidden(); a.ir("Links"); a.tem("Site da UFMS"); a.tem("trabalho"); expect(a.vista.locator(".lnk a")).to_have_attribute("href", "https://ufms.br"); assert a.tags_do_filtro() == ["trabalho"]
+
+@teste("K3", "Editar, copiar, apagar e restaurar link")
+def _(a):
+    a.ir("Links"); colar(a, LINK); a.itens().first.click(); a.p.fill("#lNome", "Manual"); a.p.click("[data-a=lFecha]"); a.tem("Manual"); a.vista.locator("[data-a=copiaLink]").click(); aviso(a, "Copiado"); assert a.p.evaluate("navigator.clipboard.readText()") == LINK
+    a.itens().first.click(); a.p.fill("#lUrl", "quebrado"); a.p.click("[data-a=lFecha]"); aviso(a, "inválido"); expect(a.vista.locator(".lnk a")).to_have_attribute("href", LINK); a.recarregar(); a.ir("Links"); a.tem("Manual"); a.itens().first.click(); a.p.click("#lApaga"); a.nao_tem("Manual"); a.lixeira(); a.tem("Manual"); a.p.click("[data-a=devolve]"); a.ir("Links"); a.tem("Manual")
+
+@teste("K4", "Ordenar e buscar links; link perigoso num backup nao vira clicavel")
+def _(a):
+    r = Path(tempfile.mkdtemp()) / "x.json"; b = dict(d="Links", date="2026-12-01", updated=1); r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(b, id="1", text="Zebra", body="https://z.com", created=3), dict(b, id="2", text="Abacate", body="https://a.com", created=2, tags=["fruta"]), dict(b, id="3", text="Mau", body="javascript:alert(1)", created=1)], arquivos=[])))
+    a.restaurar(r); a.ir("Links"); nm = lambda: a.vista.locator(".lnk b").all_inner_texts(); assert nm() == ["Zebra", "Abacate", "Mau"]; expect(a.vista.locator(".lnk a")).to_have_count(2); a.p.click("#verPor"); expect(a.p.locator("#verModos")).to_be_hidden(); expect(a.p.locator("#verOrdens button")).to_have_count(3); a.p.click("#verMenu [data-o=nome]"); a.p.keyboard.press("Escape"); assert nm() == ["Abacate", "Mau", "Zebra"]; a.buscar("z.com"); assert nm() == ["Zebra"]; a.ir("Inicio"); a.buscar("abac"); a.tem("Abacate"); a.itens().first.click(); expect(a.p.locator("#lUrl")).to_have_value("https://a.com")
+
+@teste("K5", "Compartilhar link: Só guardar em Links, com nome", ("celular",))
+def _(a):
+    compartilhar(a, "Receita de pao", "https://example.com/pao"); expect(a.p.locator("#cSo")).to_have_text("Só guardar em Links"); a.p.click("#cSo"); aviso(a, "Guardado em Links"); a.ir("Links"); a.tem("Receita de pao"); expect(a.vista.locator(".lnk a")).to_have_attribute("href", "https://example.com/pao"); compartilhar(a, texto="https://example.com/x"); a.p.fill("#cTexto", "Texto comprido\ncom duas linhas\nhttps://example.com/x"); expect(a.p.locator("#cSo")).to_have_text("Só guardar em Notas")
+
+@teste("K6", "Voltar do celular fecha so a janela do link", ("celular",))
+def _(a): a.ir("Links"); colar(a, LINK); a.itens().first.click(); expect(a.p.locator("#lnk")).to_be_visible(); a.p.go_back(); expect(a.p.locator("#lnk")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Links")
+
+@teste("K7", "Arrastar link com nome para o app; link colado dentro da nota fica na nota", ("pc",))
+def _(a):
+    a.p.evaluate("u => { const d = new DataTransfer(); d.setData('text/uri-list', u); d.setData('text/html', '<a href=x>Manual do SEI</a>'); for (const t of ['dragover', 'drop']) document.querySelector('#vista').dispatchEvent(new DragEvent(t, { dataTransfer: d, bubbles: true, cancelable: true })); }", LINK); aviso(a, "Guardado em Links"); expect(a.p.locator("#solte")).to_be_hidden(); a.ir("Links"); a.tem("Manual do SEI"); nota(a, "um"); a.corpo().focus(); colar(a, "https://example.com/na-nota", ".ProseMirror"); expect(a.corpo()).to_contain_text("na-nota"); a.ir("Links"); expect(a.itens()).to_have_count(1)
+
+@teste("R1", "Comecar a digitar no Inicio abre a janelinha e Enter guarda nota", ("pc",))
+def _(a):
+    a.p.keyboard.type("Ideia boa"); expect(a.p.locator("#rapido")).to_be_visible(); expect(a.p.locator("#rTexto")).to_have_value("Ideia boa"); a.p.keyboard.press("Shift+Enter"); a.p.keyboard.type("segunda linha"); a.p.keyboard.press("Enter"); sem_janela(a); aviso(a, "Guardado em Notas"); expect(a.p.locator("#titulo")).to_have_text("Início"); a.recarregar(); a.ir("Notas"); assert a.texto_salvo("Ideia boa")["body"] == "segunda linha"
+
+@teste("R2", "Janelinha: tarefa com assunto e lembrete", ("pc",))
+def _(a):
+    a.p.keyboard.type("Trocar filtro"); a.p.click("#rTipos [data-g=Tarefas]"); a.p.click("#rAss [data-t=carro]"); a.p.fill("#rLemb", f"{HOJE:%Y-%m-%d}"); a.p.focus("#rTexto"); a.p.keyboard.press("Enter"); a.tem("Trocar filtro"); a.tem("Para hoje"); a.tem("carro"); a.p.locator("#toast button", has_text="Abrir").click(); expect(a.p.locator("#eAss [data-t=carro]")).to_have_attribute("aria-pressed", "true"); expect(a.p.locator("#eText")).to_have_value("Trocar filtro"); a.fechar()
+
+@teste("R3", "Janelinha: colar link ja escolhe Link; trocar na mao vale; Esc nao perde o texto", ("pc",))
+def _(a):
+    colar(a, LINK); expect(a.p.locator("#rTipos [data-g=Links]")).to_have_attribute("aria-pressed", "true"); a.p.keyboard.press("Enter"); aviso(a, "Guardado em Links"); a.ir("Links"); expect(a.itens()).to_have_count(1); a.ir("Inicio")
+    a.p.keyboard.type("texto comum"); a.p.click("#rTipos [data-g=Links]"); a.p.keyboard.press("Enter"); expect(a.p.locator("#rDica")).to_contain_text("não parece"); a.p.keyboard.press("Escape"); sem_janela(a); a.p.locator("#toast button", has_text="Voltar").click(); expect(a.p.locator("#rTexto")).to_have_value("texto comum"); a.p.click("[data-a=rGuarda]"); a.ir("Notas"); a.tem("texto comum")
+
+@teste("R4", "Digitar fora do Inicio, na busca ou com atalho nao abre a janelinha", ("pc",))
+def _(a):
+    a.p.keyboard.press("/"); expect(a.p.locator("#busca")).to_be_focused(); a.p.keyboard.type("abc"); sem_janela(a); expect(a.p.locator("#busca")).to_have_value("abc"); a.p.keyboard.press("Escape"); a.p.keyboard.press("Control+b"); sem_janela(a); a.ir("Links"); a.p.keyboard.type("abc"); sem_janela(a); a.ir("Tarefas"); a.p.keyboard.type("abc"); sem_janela(a)
+
+@teste("S1", "Assuntos: criar outro, filtrar, cor padrao e cinza de volta")
+def _(a):
+    a.guardar("Pia", gaveta="Casa"); a.ir("Tarefas"); a.novo_item("Tarefas"); a.p.fill("#eText", "Vacina da Luna"); a.p.click("#eAss [data-a=tagsMarca]"); a.p.fill("#pTag", "Cachorros"); a.p.press("#pTag", "Enter"); a.p.keyboard.press("Escape"); expect(a.p.locator("#eAss [data-t=cachorros]")).to_have_attribute("aria-pressed", "true"); a.p.click("#ePronto")
+    assert cor_de(a, "#vista .todo:has-text('Pia') .pinta") == "rgb(236, 145, 71)"; a.filtra("cachorros"); a.tem("Vacina"); a.nao_tem("Pia"); a.novo_item("Tarefas"); expect(a.p.locator("#eAss [data-t=cachorros]")).to_have_attribute("aria-pressed", "true"); a.fechar(); a.p.locator("[data-a=tiraFiltro]:visible").click(); expect(a.p.locator("[data-a=tagsFiltra]:visible")).to_have_text("Todos os assuntos"); cor(a, "casa", "cinza"); a.recarregar(); a.ir("Tarefas"); assert cor_de(a, "#vista .todo:has-text('Pia') .pinta") == CINZA
+
+@teste("S2", "Abas A fazer e Feito, e busca olha as duas")
+def _(a):
+    a.guardar("Pintar muro", gaveta="Casa"); a.guardar("Pintar porta", "Já fiz", "Casa"); a.vista.get_by_text("Não", exact=True).click(); expect(a.itens()).to_have_count(1); expect(a.vista.locator("[data-k=fazer]")).to_have_text("A fazer1"); a.feito(); expect(a.itens()).to_have_count(1); a.tem("Pintar porta"); a.buscar("pintar"); expect(a.itens()).to_have_count(2)
+
+@teste("S3", "Voltar do celular com o painel de assunto aberto fecha so o painel", ("celular",))
+def _(a): a.novo_item("Casa"); a.p.fill("#eText", "Fica"); a.p.click("#eAss [data-a=tagsMarca]"); a.p.go_back(); expect(a.p.locator("#tagPanel")).to_be_hidden(); expect(a.p.locator("#editor")).to_be_visible(); expect(a.p.locator("#eText")).to_have_value("Fica")
+
 @teste("A9", "Compartilhar PDF: So guardar, um toque", ("celular",))
 def _(a):
     compartilhar(a, texto="Segue a conta", arquivos=[PDF_ARQ]); expect(a.p.locator("#cSo")).to_have_text("Só guardar em Documentos"); a.p.click("#cSo"); expect(a.p.locator("#chegou")).to_be_hidden(); aviso(a, "Guardado em Documentos"); expect(a.p.locator("#titulo")).to_have_text("Início"); a.ir("Documentos"); a.itens().first.click(); expect(a.p.locator("#dObs")).to_have_value("Segue a conta"); a.recarregar(); expect(a.p.locator("#chegou")).to_be_hidden(); a.ir("Documentos"); expect(a.itens()).to_have_count(1)
@@ -801,7 +871,7 @@ def _(a):
     compartilhar(a, arquivos=[FOTO_ARQ]); expect(a.p.locator("#cSo")).to_have_text("Só guardar na Galeria"); a.p.click("#cSo"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1); compartilhar(a, texto="Uma frase"); a.p.click("#cSo"); a.ir("Notas"); a.tem("Uma frase")
 
 @teste("A8", "Compartilhar mostra so onde da para guardar", ("celular",))
-def _(a): compartilhar(a, texto="Oficio"); expect(a.p.locator("#chegou .gavs button")).to_have_count(5); expect(a.p.locator("#chegou [data-g=Galeria]")).to_have_count(0)
+def _(a): compartilhar(a, texto="Oficio"); expect(a.p.locator("#chegou .gavs button")).to_have_count(3); expect(a.p.locator("#chegou [data-g=Galeria]")).to_have_count(0)
 
 
 # ---------------------------------------------------------------- motor
