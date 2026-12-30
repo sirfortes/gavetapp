@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.7.
+"""Testador da Gaveta, versao alpha 0.8.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.7.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.8.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -669,6 +669,48 @@ def _(a):
 
 @teste("A7", "Desistir de compartilhar nao guarda nada", ("celular",))
 def _(a): compartilhar(a, texto="Nao quero"); a.p.click("[data-a=cSair]"); a.nao_tem("Nao quero"); a.recarregar(); expect(a.p.locator("#chegou")).to_be_hidden(); a.nao_tem("Nao quero")
+
+VARIOS = [("b 10.pdf", "application/pdf", b"x" * 300), ("b 2.docx", "", b"x" * 100), ("A.xlsx", "", b"x" * 500), ("z.zip", "", b"x" * 200), ("c.pptx", "", b"x"), ("d.psd", "", b"x"), ("e.mp4", "video/mp4", b"x"), ("f.xyz", "", b"x"), ("sem extensao", "", b"x")]
+def ver(a, modo=None, ordem=None):
+    a.p.click("#verPor")
+    if modo: a.p.click(f"#verMenu [data-m={modo}]")
+    for o in ordem or []: a.p.click(f"#verMenu [data-o={o}]")
+    a.p.keyboard.press("Escape"); expect(a.p.locator("#verMenu")).to_be_hidden()
+def nomes(a): return a.p.evaluate("[...document.querySelectorAll('#vista [data-a=abrir] b, #vista .lin b')].map(x => x.textContent).filter((x, n, l) => l.indexOf(x) === n)")
+
+@teste("V1", "Cada tipo de documento com seu grupo e cor propria")
+def _(a):
+    jogar(a, *VARIOS); a.ir("Documentos"); expect(a.vista.locator(".tipo")).to_have_count(9); r = a.p.evaluate("Object.fromEntries([...document.querySelectorAll('#vista .doc')].map(d => [d.querySelector('b').textContent, [d.querySelector('.tipo').dataset.tipo, getComputedStyle(d.querySelector('.tipo')).backgroundColor, d.querySelector('.tipo span').textContent]]))")
+    assert {k: v[0] for k, v in r.items()} == {"b 10.pdf": "pdf", "b 2.docx": "texto", "A.xlsx": "planilha", "z.zip": "zip", "c.pptx": "slides", "d.psd": "arte", "e.mp4": "midia", "f.xyz": "outro", "sem extensao": "outro"}, r
+    assert len({v[1] for v in r.values()}) == 8 and r["b 10.pdf"][2] == "PDF" and r["sem extensao"][2] == "ARQ", r
+
+@teste("V2", "Ordenar documentos por nome, tamanho, tipo e data, e inverter")
+def _(a):
+    jogar(a, *VARIOS[:4]); a.ir("Documentos"); ver(a, ordem=["nome"]); assert nomes(a) == ["A.xlsx", "b 2.docx", "b 10.pdf", "z.zip"], nomes(a); ver(a, ordem=["nome"]); assert nomes(a) == ["z.zip", "b 10.pdf", "b 2.docx", "A.xlsx"], nomes(a)
+    ver(a, ordem=["tamanho"]); assert nomes(a) == ["A.xlsx", "b 10.pdf", "z.zip", "b 2.docx"], nomes(a); ver(a, ordem=["tipo"]); assert nomes(a) == ["b 10.pdf", "b 2.docx", "A.xlsx", "z.zip"], nomes(a); a.p.wait_for_timeout(20); jogar(a, ("novo.pdf", "application/pdf", b"x")); a.tem("novo.pdf"); ver(a, ordem=["data"]); assert nomes(a)[0] == "novo.pdf", nomes(a); ver(a, ordem=["data"]); assert nomes(a)[-1] == "novo.pdf", nomes(a)
+
+@teste("V3", "Icones e lista: abrir, baixar e lembrar a escolha")
+def _(a):
+    jogar(a, PDF_ARQ, DOCX_ARQ); a.ir("Documentos"); ver(a, "icones", ["nome"]); expect(a.vista.locator(".icones button")).to_have_count(2); a.itens().last.click(); expect(a.p.locator("#dNome")).to_have_value("conta de luz"); a.p.click("[data-a=dFecha]"); ver(a, "lista"); expect(a.vista.locator(".lin")).to_have_count(2); arq, n = a.baixar(lambda: a.vista.locator("[data-a=baixar]").last.click()); assert n == PDF_ARQ[0]
+    a.recarregar(); a.ir("Documentos"); expect(a.vista.locator(".lin")).to_have_count(2); assert nomes(a) == ["ata.docx", "conta de luz.pdf"]; a.itens().first.click(); expect(a.p.locator("#doc")).to_be_visible(); a.p.click("[data-a=dFecha]"); a.ir("Galeria"); a.nao_tem("ata.docx")
+
+@teste("V4", "Clicar no titulo da coluna ordena", ("pc",))
+def _(a):
+    jogar(a, *VARIOS[:4]); a.ir("Documentos"); ver(a, "lista"); a.vista.locator(".cabLin [data-o=nome]").click(); assert nomes(a)[0] == "A.xlsx"; expect(a.vista.locator(".cabLin [data-o=nome]")).to_be_focused(); a.vista.locator(".cabLin [data-o=nome]").click(); assert nomes(a)[0] == "z.zip"
+
+@teste("V5", "Galeria: grandes, pequenas, lista, ordem, e a foto aberta segue a mesma ordem")
+def _(a):
+    a.ir("Galeria"); a.p.set_input_files("#fotosIn", [dict(name=n, mimeType="image/png", buffer=FOTO) for n in ("b.png", "a.png", "c.png")]); f = a.vista.locator("[data-a=verFoto]"); expect(f).to_have_count(3); expect(a.vista.locator("h2")).to_have_count(1); l = f.first.bounding_box()["width"]
+    ver(a, "grandes"); assert f.first.bounding_box()["width"] > l * 1.3; ver(a, ordem=["nome"]); expect(a.vista.locator("h2")).to_have_count(0); ver(a, "lista"); assert nomes(a) == ["a.png", "b.png", "c.png"], nomes(a); f.first.click(); arq, n = a.baixar(lambda: a.p.click("#fBaixar")); assert n == "a.png"; a.p.click("#fDepois"); arq, n = a.baixar(lambda: a.p.click("#fBaixar")); assert n == "b.png"
+    a.p.click("[data-a=fFecha]"); a.ir("Documentos"); jogar(a, PDF_ARQ); expect(a.vista.locator(".card.doc")).to_have_count(1)
+
+@teste("V6", "Botao de visualizacao so em Documentos e Galeria; escolha estragada nao trava o app")
+def _(a):
+    for g, n in (("Notas", False), ("Casa", False), ("Documentos", True), ("Galeria", True), ("Inicio", False)): a.ir(g); expect(a.p.locator("#verPor")).to_be_visible(visible=n)
+    for ruim in ('{"Documentos":{"modo":"constructor","ord":7},"Galeria":null}', "xx", "null"): a.p.evaluate("v => localStorage.setItem('gaveta-ver', v)", ruim); a.recarregar(); jogar(a, PDF_ARQ); a.ir("Documentos"); expect(a.vista.locator(".card.doc").first).to_be_visible(); a.ir("Inicio")
+
+@teste("V7", "Voltar do celular com o menu de visualizacao aberto", ("celular",))
+def _(a): a.ir("Documentos"); a.p.click("#verPor"); a.p.go_back(); expect(a.p.locator("#verMenu")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Início")
 
 @teste("A9", "Compartilhar PDF: So guardar, um toque", ("celular",))
 def _(a):

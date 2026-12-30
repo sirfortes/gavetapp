@@ -12,7 +12,9 @@
 <style>
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454}
+:root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454;
+/* cor de cada tipo de arquivo: um tema novo só precisa trocar estas variáveis */
+--t-pdf:#E8736A;--t-texto:#74A9E6;--t-planilha:#6FBF82;--t-slides:#E8975A;--t-zip:#E6CF62;--t-arte:#AB8FE0;--t-midia:#DE8BB4;--t-outro:#A5A9A5;--t-ink:#1B1C1C}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
@@ -51,11 +53,29 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #eTags .tag,#dTags .tag{background:var(--sel)}#eTags .sug,#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
 #eTagsL,#eSug,#dTagsL,#dSug{display:contents}
 #eTag,#dTag{height:44px;width:150px;flex:0 1 150px;border:0;border-radius:14px;background:var(--campo);padding:0 14px;font-size:16px}
-.tipo{width:52px;height:52px;border-radius:11px;background:var(--sel);color:var(--ambar);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;overflow:hidden}.tipo img{width:100%;height:100%;object-fit:cover}
+.tipo{width:52px;height:52px;border-radius:11px;background:var(--t,var(--sel));color:var(--t-ink);font-weight:700;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;overflow:hidden}.tipo svg{width:23px;height:23px;stroke-width:1.9}.tipo img{width:100%;height:100%;object-fit:cover}
 .doc{align-items:center!important}.doc .abre{display:flex;align-items:center;gap:12px;min-width:0}.doc .abre>span:last-child{min-width:0;overflow-wrap:anywhere}.doc b{font-size:16px}
 #dImg{max-width:100%;max-height:34vh;object-fit:contain;border-radius:12px;justify-self:start}#dNomeL,#dObsL,#doc>*{flex:none}
 #dTit{overflow-wrap:anywhere}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px}
+.fotos.grandes{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.icones button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:14px;text-align:center}
+.icones .tipo{width:76px;height:76px;border-radius:15px;font-size:13px}.icones .tipo svg{width:34px;height:34px}
+.icones b{font-size:14px;font-weight:500;line-height:1.3;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lin{display:flex;align-items:center;border-bottom:1px solid var(--painel)}
+.lin .abre{flex:1;display:flex;align-items:center;gap:12px;min-height:58px;padding:7px 0}
+.lin .tipo{width:40px;height:40px;border-radius:9px}.lin .tipo span{display:none}
+.lin .nm{flex:1}.lin .nm b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lin .col{display:none;color:var(--sec);font-size:14px;flex:none}.lin .ico{color:var(--sec)}
+.cabLin{display:none}
+@media(hover:hover){.icones button:hover,.lin:hover{background:var(--painel)}}
+#verMenu h2{font-size:14px;color:var(--sec);font-weight:600}
+#verModos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#verModos button{height:66px;border-radius:14px;background:var(--sel);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#verOrdens{display:grid;gap:2px;margin:0 -10px}
+#verOrdens button{height:46px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-weight:600}#verOrdens em{font-style:normal;font-weight:400;font-size:14px;color:var(--sec);margin-left:auto}
+#verMenu [aria-pressed=true]{color:var(--ambar)}#verModos [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ambar)}
 .fotos button{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--painel)}
 .fotos img{width:100%;height:100%;object-fit:cover;display:block}
 #foto{width:100vw;height:100dvh;max-width:none;max-height:none;background:#1B1D1C}
@@ -175,8 +195,9 @@ dialog::backdrop{background:#161817b8}
 .foto{position:relative}.foto.sel:not(.leva) .fBar{display:flex}.foto[data-lado=centro] .fBar{left:50%;transform:translateX(-50%);width:max-content}.foto[data-lado=dir] .fBar{left:auto;right:0}.foto.sel .puxa{display:block}
 @media(hover:hover){.foto:hover .puxa{display:block}}
 .pino{color:var(--ambar);width:18px;height:18px}
-@media(min-width:700px){#tiles{grid-template-columns:repeat(6,minmax(0,1fr))}#tiles button{padding:0 12px;font-size:15px}.fotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.agenda{max-width:440px}}
+@media(min-width:700px){#tiles{grid-template-columns:repeat(6,minmax(0,1fr))}#tiles button{padding:0 12px;font-size:15px}.fotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fotos.grandes{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.icones{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.agenda{max-width:440px}}
 @media(max-width:700px){.folha{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:26px}#editor[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0}}
+@media(max-width:385px){#topo h1{font-size:23px}}
 @media(max-width:999px) and (max-height:520px){body{overflow:auto}#app{height:auto;min-height:100dvh}#vista{overflow:visible}}
 /* Menu à esquerda a partir de 1000px; calendário e Transfer à direita a partir de 1280px */
 @media(min-width:1000px){
@@ -196,6 +217,10 @@ dialog::backdrop{background:#161817b8}
 #meio{grid-column:2;grid-row:2}
 #vista.painel{border-radius:22px;padding:22px 26px}
 .tags{display:none}
+.lin{padding:0 6px 0 10px;border-radius:0}.lin .abre{min-height:50px;padding:4px 0}.lin .tipo{width:36px;height:36px}.lin .sub2{display:none}
+.lin .col,.cabLin .col{display:block;width:80px}.lin .cD,.cabLin .cD{width:150px}
+.cabLin{display:flex;align-items:center;gap:12px;padding:0 50px 0 58px;border-bottom:1px solid var(--sel)}.cabLin button{height:36px;color:var(--sec);font-size:14px;font-weight:600;white-space:nowrap}.cabLin button:first-child{flex:1}.cabLin [aria-pressed=true]{color:var(--ambar)}
+#verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop{background:none}#verMenu .cab{display:none}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
 #toast{bottom:28px}
 #lado .sub{height:38px;padding:0 14px 0 48px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
@@ -239,6 +264,7 @@ dialog::backdrop{background:#161817b8}
     <button id="voltar" class="ico" data-a="voltar" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="titulo">Gaveta</h1>
     <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
+    <button id="verPor" class="ico" data-a="verPor" aria-label="Visualização e ordem"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5"/></svg></button>
     <button id="lupa" class="ico" data-a="lupa" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24"><path id="lupaP" d="M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4"/></svg></button>
     <button id="agenda" class="ico" data-a="ir" data-g="Calendario" aria-label="Calendário"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"/></svg></button>
     <button id="menu" class="ico" data-a="opcoes" aria-label="Backup e opções"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
@@ -311,6 +337,13 @@ dialog::backdrop{background:#161817b8}
   <div class="gavs" id="escolhas"></div>
 </dialog>
 
+<dialog id="verMenu" class="folha" aria-label="Visualização e ordem">
+  <div class="cab"><h2 style="font-size:18px;color:var(--ink)">Visualização</h2><button class="ico" data-a="verFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="verModos" role="group" aria-label="Visualização"></div>
+  <h2>Ordenar por</h2>
+  <div id="verOrdens" role="group" aria-label="Ordenar por"></div>
+</dialog>
+
 <dialog id="chegou" class="folha" aria-label="Guardar na Gaveta">
   <div class="cab"><h2>Guardar na Gaveta</h2><button class="ico" data-a="cSair" aria-label="Não guardar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cArqs"></div>
@@ -330,11 +363,11 @@ dialog::backdrop{background:#161817b8}
   <p class="sec" id="conta"></p>
 </dialog>
 
-<script src="editor/editor.js?v=0.7"></script>
+<script src="editor/editor.js?v=0.8"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.7'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.8'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -553,9 +586,57 @@ const filtros = () => { const ts = listaTags(at); return ts.length ? `<div class
 // Documentos: só os arquivos soltos; o que está em nota, Casa ou Carro fica lá
 const docs = () => itens.filter(i => i.d === 'Documentos' && i.files.length);
 const ext = n => (n.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1];
+// Grupo de cada arquivo: extensões, depois o desenho. A cor vem do tema (--t-grupo)
+const FOLHA = 'M6 3h8l4 4v14H6zM14 3v4h4';
+const TIPOS = {
+  pdf: ['pdf', FOLHA + 'M9 13h6M9 17h4'],
+  texto: ['doc docx docm dot dotx odt rtf txt md pages', 'M5 6h14M5 10h14M5 14h14M5 18h8'],
+  planilha: ['xls xlsx xlsm xlsb ods csv tsv', 'M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14'],
+  slides: ['ppt pptx pptm pps ppsx odp key', 'M3 4h18M5 4v11h14V4M12 15v5M8 20h8'],
+  zip: ['zip rar 7z tar gz tgz bz2 xz iso', 'M4 4h16v5H4zM6 9v11h12V9M10 13h4'],
+  arte: ['psd psb ai eps svg cdr indd xd fig jpg jpeg png webp gif bmp heic tif tiff', 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],
+  midia: ['mp3 wav ogg opus m4a aac flac wma mp4 mov avi mkv webm m4v 3gp mpg wmv', 'M7 4l12 8-12 8z'],
+  outro: ['', FOLHA]
+};
+const POR_EXT = new Map(Object.entries(TIPOS).flatMap(([g, [e]]) => e.split(' ').filter(Boolean).map(x => [x, g])));
+const grupoDe = f => POR_EXT.get(ext(f.name).toLowerCase()) || (t => t === 'application/pdf' ? 'pdf' : /^(audio|video)\//.test(t) ? 'midia' : t.startsWith('image/') ? 'arte' : t.startsWith('text/') ? 'texto' : 'outro')(f.type || '');
+const sigla = f => ext(f.name).slice(0, 4).toUpperCase() || 'ARQ';
+const quadro = f => { if (ehImg(f)) return `<span class="tipo"><img data-m="${esc(f.id)}" alt=""></span>`; const g = grupoDe(f); return `<span class="tipo" data-tipo="${g}" style="--t:var(--t-${g})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TIPOS[g][1]}"/></svg><span>${esc(sigla(f))}</span></span>`; };
+const botaoBaixa = f => `<button class="ico" data-a="baixar" data-id="${esc(f.id)}" aria-label="Baixar ${esc(f.name)}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>`;
+
+// Visualização e ordem: cada tela lembra a sua, neste aparelho
+const VISTAS = {
+  Documentos: { blocos: ['Blocos', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z'], icones: ['Ícones', 'M7 4h10v10H7zM6 19h12'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] },
+  Galeria: { grandes: ['Grandes', 'M4 4h16v7H4zM4 13h16v7H4z'], pequenas: ['Pequenas', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] }
+};
+const ORDENS = { nome: ['Nome', 'A a Z', 'Z a A'], data: ['Data', 'mais novos', 'mais antigos'], tipo: ['Tipo', 'agrupa iguais', 'ao contrário'], tamanho: ['Tamanho', 'maiores', 'menores'] };
+const verDe = (() => {
+  let v = {}; try { v = JSON.parse(leLocal('gaveta-ver')) || {}; } catch {}
+  const certo = Object.fromEntries(Object.entries(VISTAS).map(([d, m]) => { const x = v[d] || {}; return [d, { modo: Object.hasOwn(m, x.modo) ? x.modo : d === 'Galeria' ? 'pequenas' : 'blocos', ord: Object.hasOwn(ORDENS, x.ord) ? x.ord : 'data', inv: x.inv === true }]; }));
+  return d => certo[d]; })();
+const guardaVer = () => guardaLocal('gaveta-ver', JSON.stringify(Object.fromEntries(Object.keys(VISTAS).map(d => [d, verDe(d)]))));
+const letras = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }), GRUPOS = Object.keys(TIPOS);
+function ordena(l, d) { // l: [{ f, i }]
+  const { ord, inv } = verDe(d), porNome = (a, b) => letras.compare(a.f.name, b.f.name), novos = (a, b) => recentes(a.i, b.i);
+  const c = { nome: porNome, data: novos, tamanho: (a, b) => b.f.size - a.f.size, tipo: (a, b) => GRUPOS.indexOf(grupoDe(a.f)) - GRUPOS.indexOf(grupoDe(b.f)) || letras.compare(ext(a.f.name), ext(b.f.name)) }[ord];
+  return l.sort((a, b) => (inv ? -c(a, b) : c(a, b)) || (ord === 'nome' ? novos(a, b) : porNome(a, b)));
+}
+const cabLista = () => { const v = verDe(at); return `<div class="cabLin">${['nome', 'tipo', 'tamanho', 'data'].map(o => `<button class="col ${o === 'data' ? 'cD' : ''}" data-a="ordena" data-o="${o}" aria-pressed="${v.ord === o}" aria-label="Ordenar por ${ORDENS[o][0].toLowerCase()}">${ORDENS[o][0]}${v.ord === o ? (v.inv ? ' ↑' : ' ↓') : ''}</button>`).join('')}</div>`; };
+const linhaLista = ({ f, i }, a) => { const tg = i.tags.length && ehSolto(i) ? i.tags.map(t => '#' + t).join(', ') : ''; return `<div class="lin"><button class="abre" ${a} title="${esc(f.name)}">${quadro(f)}<span class="nm"><b>${esc(f.name)}</b><span class="sec sub2">${esc([sigla(f), tam(f.size), porExtenso(i.date), tg].filter(Boolean).join(', '))}</span></span>${tg ? `<span class="col" style="width:auto;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(tg)}</span>` : ''}<span class="col">${esc(sigla(f))}</span><span class="col">${tam(f.size)}</span><span class="col cD">${porExtenso(i.date)}</span></button>${botaoBaixa(f)}</div>`; };
+function pintaVer() {
+  const v = verDe(at);
+  $('verModos').innerHTML = Object.entries(VISTAS[at]).map(([k, [n, d]]) => `<button data-a="modo" data-m="${k}" aria-pressed="${v.modo === k}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
+  $('verOrdens').innerHTML = Object.entries(ORDENS).map(([k, [n, a, b]]) => `<button data-a="ordena" data-o="${k}" aria-pressed="${v.ord === k}">${n}${v.ord === k ? `<em>${v.inv ? b : a} ⇅</em>` : ''}</button>`).join('');
+}
+function mudaVer(f) { // redesenha sem perder o foco de quem usa o teclado
+  const b = document.activeElement?.closest('[data-a=modo],[data-a=ordena]'), onde = b?.closest('#verMenu,#vista')?.id, sel = b && `#${onde} [data-a=${b.dataset.a}]` + (b.dataset.o ? `[data-o=${b.dataset.o}]` : `[data-m=${b.dataset.m}]`);
+  f(verDe(at)); guardaVer(); limite = 60; desenhar(); $('vista').scrollTop = 0; if ($('verMenu').open) pintaVer(); if (sel) document.querySelector(sel)?.focus();
+}
 function documentos() {
-  const l = docs().filter(i => (!tag || i.tags.includes(tag)) && (!dia || i.date === dia) && (!q || bate(i))).sort(recentes);
-  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const f = i.files[0]; return `<div class="card doc"><button class="abre" data-a="abrir" data-id="${esc(i.id)}"><span class="tipo">${ehImg(f) ? `<img data-m="${esc(f.id)}" alt="">` : esc(ext(f.name).slice(0, 4).toUpperCase() || 'ARQ')}</span><span><b>${esc(f.name)}</b><span class="sec" style="display:block">${esc([tam(f.size), porExtenso(i.date), ...i.tags.map(t => '#' + t)].join(', '))}</span></span></button><button class="ico" data-a="baixar" data-id="${esc(f.id)}" aria-label="Baixar ${esc(f.name)}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>`; }).join('')}</div>` + mais(l.length)
+  const l = ordena(docs().filter(i => (!tag || i.tags.includes(tag)) && (!dia || i.date === dia) && (!q || bate(i))).map(i => ({ f: i.files[0], i })), 'Documentos'), modo = verDe('Documentos').modo, p = l.slice(0, limite), abre = i => `data-a="abrir" data-id="${esc(i.id)}"`;
+  return filtros() + (l.length ? (modo === 'lista' ? cabLista() + p.map(x => linhaLista(x, abre(x.i))).join('')
+    : modo === 'icones' ? `<div class="icones">${p.map(({ f, i }) => `<button ${abre(i)} title="${esc(f.name)}">${quadro(f)}<b>${esc(f.name)}</b></button>`).join('')}</div>`
+    : `<div class="cols">${p.map(({ f, i }) => `<div class="card doc"><button class="abre" ${abre(i)}>${quadro(f)}<span><b>${esc(f.name)}</b><span class="sec" style="display:block">${esc([tam(f.size), porExtenso(i.date), ...i.tags.map(t => '#' + t)].join(', '))}</span></span></button>${botaoBaixa(f)}</div>`).join('')}</div>`) + mais(l.length)
     : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : dia ? 'Nenhum documento em ' + porExtenso(dia) + '.' : pc.matches ? 'Nenhum documento. Arraste um arquivo para cá.' : 'Nenhum documento. Toque no + para escolher um arquivo.'));
 }
 function notas() {
@@ -567,11 +648,15 @@ function lixeira() {
   return l.length ? `<div class="cab"><p class="sec" style="font-size:15px">Cada item some 30 dias depois de apagado.</p><button class="btn" data-a="esvazia">Esvaziar</button></div><div class="cols">${l.map(i => { const n = Math.max(1, Math.ceil((i.lixo + LIXO_MS - Date.now()) / 864e5)); return `<div class="card col"><div class="linha" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(nome(i))}</b><span class="sec">${i.d}, some em ${n} ${n > 1 ? 'dias' : 'dia'}</span></div>${mini(i)}</div><div class="linha"><button class="btn" data-a="devolve" data-id="${esc(i.id)}">Restaurar</button><button class="btn" data-a="deVezMesmo" data-id="${esc(i.id)}">Apagar de vez</button></div></div>`; }).join('')}</div>` : vazio('A lixeira está vazia.');
 }
 // Galeria: todas as fotos, menos as do Transfer, que são temporárias
-const fotos = () => base().sort(recentes).flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia) && (!tag || at !== 'Galeria' || x.i.d === 'Galeria' && x.i.tags.includes(tag)));
+const fotos = () => ordena(base().flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia) && (!tag || at !== 'Galeria' || x.i.d === 'Galeria' && x.i.tags.includes(tag))), 'Galeria');
 function galeria() {
-  const m = new Map(); fotos().forEach(x => { const k = x.i.date.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
-  return filtros() + ([...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2><div class="fotos">${l.map(({ f, i }) => `<button data-a="verFoto" data-f="${esc(f.id)}" aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`; }).join('')
-    || vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As que você jogar no app ou anexar em qualquer gaveta aparecem aqui.'));
+  const l = fotos(), { modo, ord } = verDe('Galeria'), abre = f => `data-a="verFoto" data-f="${esc(f.id)}"`;
+  if (!l.length) return filtros() + vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As que você jogar no app ou anexar em qualquer gaveta aparecem aqui.');
+  if (modo === 'lista') return filtros() + cabLista() + l.slice(0, limite).map(x => linhaLista(x, abre(x.f))).join('') + mais(l.length);
+  const grade = l => `<div class="fotos ${modo}">${l.map(({ f, i }) => `<button ${abre(f)} aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`;
+  if (ord !== 'data') return filtros() + grade(l);
+  const m = new Map(); l.forEach(x => { const k = x.i.date.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  return filtros() + [...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2>${grade(l)}`; }).join('');
 }
 const doDia = l => grupos(l.filter(i => datas(i).includes(dia)).map(i => [dia, i])) || vazio('Nada em ' + porExtenso(dia) + '.');
 function cartaoTransfer(i) {
@@ -608,7 +693,7 @@ function desenhar() {
   if (tag && !(COM_TAG.includes(at) && listaTags(at).some(x => x[0] === tag))) tag = '';
   const home = at === 'Inicio', conta = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
   $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : rotulo(at);
-  $('voltar').hidden = home; $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
+  $('voltar').hidden = home; $('verPor').hidden = !VISTAS[at] || (buscando && !pc.matches); $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
   $('titulo').hidden = buscando && (!pc.matches || at === 'Notas'); $('busca').hidden = !buscando;
   $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + at; $('busca').ariaLabel = $('busca').placeholder;
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
@@ -636,6 +721,7 @@ addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
+  if ($('verMenu').open) $('verMenu').close();
   if (doc) fechaDoc(false);
   if (aberto) fechar(false);
   if (nota && !pc.matches) fechaNota(false);
@@ -737,7 +823,7 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes', 'escolher', 'doc']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
 /* ---------- Nota aberta ---------- */
 // Firefox ainda não faz a caixa crescer sozinha pelo CSS
@@ -900,6 +986,8 @@ const acoes = {
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
   filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
   poeTag: (i, b) => { const c = doc ? tagsDoc : tagsNota; c.poe(b.dataset.t); c.foco(); }, tiraTag: (i, b) => (doc ? tagsDoc : tagsNota).tira(b.dataset.t),
+  verPor: () => { pintaVer(); const e = $('verMenu'), c = $('verPor').getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, c.right - 300) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); e.focus(); }, verFecha: () => $('verMenu').close(),
+  modo: (i, b) => mudaVer(v => v.modo = b.dataset.m), ordena: (i, b) => mudaVer(v => { const o = b.dataset.o; v.inv = v.ord === o && !v.inv; v.ord = o; }),
   dFecha: () => fechaDoc(), dApaga: () => { const i = doc[0]; fechaDoc(); apagar(i); },
   nFecha: () => fechaNota(), nFaz: (i, b) => b.dataset.f === 'anexa' ? $('arquivos').click() : ed.faz(b.dataset.f),
   nMenu: () => { const m = $('nMenuCx'); m.hidden = !m.hidden; $('nMais').setAttribute('aria-expanded', !m.hidden); if (!m.hidden) { $('nFixaT').textContent = nota.pin ? 'Tirar do topo' : 'Fixar no topo'; $('nGav').innerHTML = GAV.map(d => `<option${d === 'Notas' ? ' selected' : ''}>${d}</option>`).join(''); $('nDia').max = hoje(); $('nDia').value = nota.date; } },
@@ -948,7 +1036,7 @@ const nomePrint = f => { const d = new Date(); return /^image\.\w+$/i.test(f.nam
 const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : at === 'Documentos' ? 'documentos' : 'solto'; // para onde vai o que é jogado nesta tela
 document.addEventListener('paste', e => {
   if (e.defaultPrevented) return;
-  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc'].some(d => $(d).open)) return;
+  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])].map(nomePrint), t = e.clipboardData?.getData('text/plain') || '';
   if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : destino()); }
@@ -960,7 +1048,7 @@ const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
 document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), documentos: 'Solte para guardar em Documentos', solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
 document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); const pasta = [...e.dataTransfer.items].filter(x => x.kind === 'file').map(x => !!x.webkitGetAsEntry?.()?.isDirectory), l = [...e.dataTransfer.files].filter((f, n) => !pasta[n]); if (pasta.includes(true)) toast('Pasta não entra. Solte os arquivos que estão dentro dela.'); if (l.length) receber(l, alvo(e)); });
-for (const m of [pc, larga]) m.addEventListener('change', () => { if ($('escolher').open) $('escolher').close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
+for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
 addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); });
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });

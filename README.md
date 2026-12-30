@@ -1,6 +1,6 @@
 # Gaveta
 
-> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.7**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
+> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.8**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
 
 Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depois. É um bloco de notas com regras, feito para substituir o grupo do WhatsApp comigo mesmo.
 
@@ -17,6 +17,7 @@ Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depo
 - **Notas:** lista e nota lado a lado no PC, com tags, texto formatado, listas de marcar e imagens no meio do texto. Salvam sozinhas e aceitam atalhos do Markdown
 - **Galeria:** todas as fotos guardadas, venham de qual gaveta vierem
 - **Documentos:** PDF, Word, planilha e outros arquivos soltos, com tags, para baixar quando precisar
+- **Visualização e ordem:** Documentos em blocos, ícones ou lista, Galeria com fotos grandes, pequenas ou lista, e ordem por nome, data, tipo ou tamanho
 - **Contatos:** nome, telefone e observação, digitados numa linha só
 - Tela que se adapta do celular ao monitor grande
 - Fotos e arquivos anexados, de até 25 MB cada
@@ -62,5 +63,5 @@ Abra o endereço acima no Chrome do Android e, no menu do navegador, escolha a o
 ```
 pip install playwright
 playwright install chromium
-python testador/testador_gaveta_alpha_0.7.py index.html
+python testador/testador_gaveta_alpha_0.8.py index.html
 ```
