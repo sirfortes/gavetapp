@@ -1,9 +1,9 @@
 // Roda por trás da página. Faz duas coisas: abre a Gaveta sem internet
 // e recebe o que vem do botão Compartilhar do Android.
-const VERSAO = 'alpha 0.5'; // mudar junto com a do index.html
+const VERSAO = 'alpha 0.6'; // mudar junto com a do index.html
 const CACHE = 'gaveta-' + VERSAO;
 const RECEBIDO = 'gaveta-compartilhado';
-const ARQUIVOS = ['./', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
+const ARQUIVOS = ['./', 'editor/editor.js?v=' + VERSAO.split(' ')[1], 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
   'fonte/hanken-grotesk-latin-wght-normal.woff2', 'fonte/hanken-grotesk-latin-ext-wght-normal.woff2'];
 
 self.addEventListener('install', e => e.waitUntil(

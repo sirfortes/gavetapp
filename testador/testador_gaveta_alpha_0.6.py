@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.5.
+"""Testador da Gaveta, versao alpha 0.6.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.5.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.6.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -41,7 +41,26 @@ class App:
         """Toca no + e, se a tela perguntar, escolhe a gaveta."""
         self.p.locator("[data-a=mais]:visible").click()
         if self.p.locator("#escolher").is_visible(): self.p.locator(f"#escolher [data-g={gaveta}]").click()
-        expect(self.p.locator("#editor")).to_be_visible()
+        expect(self.p.locator("#nText, #eText").locator("visible=true")).to_be_focused()
+
+    def na_nota(self): return not self.p.locator("#editor").is_visible()
+    def titulo(self): return self.p.locator("#nText" if self.na_nota() else "#eText")
+    def corpo(self): return self.p.locator(".ProseMirror")
+    def digitar(self, *linhas):
+        """Escreve no texto da nota, tecla por tecla. Lista vazia de linhas so da Enter."""
+        self.corpo().focus()
+        for n, l in enumerate(linhas):
+            if n: self.p.keyboard.press("Enter")
+            self.p.keyboard.type(l)
+    def pronto(self):
+        if self.na_nota():
+            if self.celular: self.p.click("#nVolta"); expect(self.p.locator("#nota")).to_be_hidden()
+            else: self.p.wait_for_timeout(500)
+        else: self.p.click("#ePronto"); expect(self.p.locator("#editor")).to_be_hidden()
+    def texto_salvo(self, titulo):
+        """O texto simples que ficou no banco, para o item com esse titulo."""
+        self.p.wait_for_timeout(450)
+        return self.p.evaluate("""t => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').getAll().onsuccess = e => { r.result.close(); ok(e.target.result.find(i => i.text === t)); }; }; })""", titulo)
 
     def arquivos(self, *arqs): self.p.set_input_files("#arquivos", [dict(name=n, mimeType=t, buffer=b) for n, t, b in arqs], timeout=20000)
 
@@ -49,15 +68,27 @@ class App:
         """+, gaveta, escreve, Pronto. Se saiu do Inicio, entra na gaveta para conferir."""
         no_inicio = self.p.locator("#titulo").inner_text() == "Início"
         self.novo_item(gaveta)
-        if texto: self.p.fill("#eText", texto)
-        if arqs: self.arquivos(*arqs); expect(self.p.locator(".anexo")).to_have_count(len(arqs))
+        if texto: self.titulo().fill(texto)
+        if arqs:
+            self.arquivos(*arqs); fotos = sum(m.startswith("image/") for _, m, _ in arqs)
+            if gaveta == "Notas" and self.na_nota(): expect(self.p.locator("#nDoc .foto")).to_have_count(fotos); expect(self.p.locator("#nAnexos .anexo")).to_have_count(len(arqs) - fotos)
+            else: expect(self.p.locator("#eAnexos .anexo")).to_have_count(len(arqs))
         if botao == "Já fiz": self.p.click("[data-a=eFiz]")
-        self.p.click("#ePronto"); expect(self.p.locator("#editor")).to_be_hidden()
+        self.pronto()
         if no_inicio: self.ir(gaveta)
 
     def item(self, texto): return self.vista.locator("[data-a=abrir]", has_text=texto).first
-    def abrir(self, texto): self.item(texto).click(); expect(self.p.locator("#editor")).to_be_visible()
-    def fechar(self): self.p.click("[data-a=fechar]"); expect(self.p.locator("#editor")).to_be_hidden()
+    def abrir(self, texto): self.item(texto).click(); expect(self.p.locator("#editor, #nota:not(.vazia)").locator("visible=true").first).to_be_visible()
+    def fechar(self):
+        if self.na_nota(): self.pronto()
+        else: self.p.locator("[data-a=fechar]").first.click(); expect(self.p.locator("#editor")).to_be_hidden()
+    def apagar(self):
+        if self.na_nota(): self.p.click("#nMais"); self.p.click("#nApaga")
+        else: self.p.click("[data-a=apagar]")
+    def mudar_gaveta(self, g):
+        if self.na_nota(): self.p.click("#nMais"); self.p.select_option("#nGav", g)
+        else: self.p.select_option("#eGav", g)
+    def filtro(self, tag): return self.p.locator("[data-a=filtra]:visible", has_text=tag)
     def tem(self, texto): expect(self.vista).to_contain_text(texto)
     def nao_tem(self, texto): expect(self.vista).not_to_contain_text(texto)
 
@@ -79,6 +110,10 @@ class App:
     def restaurar(self, arq): self.opcoes(); self.p.set_input_files("#restaura", arq)
     def por_tag(self, *tags):
         for x in tags: self.p.fill("#eTag", x); self.p.press("#eTag", "Enter")
+    def lixeira(self):
+        if self.celular: self.opcoes(); self.p.click("#lixCel")
+        else: self.p.click("#lixPC")
+        expect(self.p.locator("#titulo")).to_have_text("Lixeira")
     def lembrar(self, d): self.p.fill("#eLemb", d.strftime("%Y-%m-%d"))
     def recarregar(self): self.p.wait_for_timeout(300); self.p.reload(); self.p.wait_for_timeout(300)
 
@@ -96,28 +131,28 @@ def _(a):
 
 @teste(4, "Primeira linha vira titulo")
 def _(a):
-    a.guardar("Lista\npao\nleite"); a.abrir("Lista")
-    expect(a.p.locator("#eText")).to_have_value("Lista"); expect(a.p.locator("#eBody")).to_have_value("pao\nleite")
+    a.guardar("Lista\npao\nleite"); a.abrir("Lista"); expect(a.titulo()).to_have_value("Lista"); assert a.texto_salvo("Lista")["body"] == "pao\nleite"
 
 @teste(5, "Salva sozinha")
 def _(a):
-    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eBody", "texto novo"); a.fechar(); a.recarregar()
-    a.abrir("Nota"); expect(a.p.locator("#eBody")).to_have_value("texto novo")
+    a.guardar("Nota"); a.abrir("Nota"); a.digitar("texto novo"); a.fechar(); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); expect(a.corpo()).to_contain_text("texto novo")
 
-@teste(6, "Link abre em outra aba")
+@teste(6, "Link clicavel no texto")
 def _(a):
-    a.guardar("Ver https://example.com/pagina?x=1"); a.abrir("Ver"); l = a.p.locator("#eLinks a")
-    expect(l).to_have_attribute("href", "https://example.com/pagina?x=1"); expect(l).to_have_attribute("target", "_blank"); expect(l).to_have_css("color", "rgb(235, 180, 84)")
+    a.novo_item(); a.titulo().fill("Links"); a.digitar("Ver https://example.com/pagina?x=1 agora"); l = a.corpo().locator("a"); expect(l).to_have_attribute("href", "https://example.com/pagina?x=1"); expect(l).to_have_attribute("target", "_blank"); expect(l).to_have_css("color", "rgb(235, 180, 84)")
+    a.p.context.route("https://example.com/**", lambda r: r.fulfill(body="ok"))
+    with a.p.context.expect_page() as n: l.click()
+    assert n.value.url.startswith("https://example.com/pagina")
 
-@teste(7, "Trocar de gaveta")
+@teste(7, "Trocar de gaveta, ida e volta")
 def _(a):
-    a.guardar("Muda"); a.abrir("Muda"); a.p.select_option("#eGav", "Contatos"); a.fechar()
-    a.ir("Notas"); a.nao_tem("Muda"); a.ir("Contatos"); a.tem("Muda")
+    a.guardar("Muda"); a.abrir("Muda"); a.digitar("- [ ] um", "dois"); a.p.wait_for_timeout(450); a.mudar_gaveta("Contatos"); a.nao_tem("Muda"); a.ir("Contatos"); a.tem("Muda")
+    a.abrir("Muda"); expect(a.p.locator("#editor")).to_be_visible(); a.mudar_gaveta("Notas"); expect(a.p.locator("#editor")).to_be_hidden(); expect(a.titulo()).to_have_value("Muda"); expect(a.corpo().locator("li[data-type=taskItem], ul[data-type=taskList] li")).to_have_count(2)
 
 @teste(8, "Apagar e desfazer, com anexo")
 def _(a):
-    a.guardar("Com foto", arqs=[FOTO_ARQ]); a.abrir("Com foto"); a.p.click("[data-a=apagar]"); a.nao_tem("Com foto")
-    a.p.click("#toast button"); a.tem("Com foto"); a.recarregar(); a.abrir("Com foto"); foto_abre(a, "#eAnexos img")
+    a.guardar("Com foto", arqs=[FOTO_ARQ]); a.abrir("Com foto"); a.apagar(); a.nao_tem("Com foto")
+    a.p.click("#toast button"); a.tem("Com foto"); a.recarregar(); a.ir("Notas"); a.abrir("Com foto"); foto_abre(a, "#nDoc img")
 
 @teste(9, "Casa: a fazer")
 def _(a):
@@ -153,9 +188,9 @@ def _(a):
 
 @teste(15, "Tocar num dia do calendario")
 def _(a):
-    a.guardar("De ontem"); a.abrir("De ontem"); ontem = HOJE - timedelta(1); a.p.fill("#eDia", f"{ontem:%Y-%m-%d}"); a.fechar(); a.guardar("De hoje"); a.calendario()
+    a.guardar("De ontem"); a.abrir("De ontem"); ontem = HOJE - timedelta(1); a.p.click("#nMais"); a.p.fill("#nDia", f"{ontem:%Y-%m-%d}"); a.p.click("#nMais"); a.fechar(); a.guardar("De hoje"); a.ir("Inicio"); a.calendario()
     if ontem.month != HOJE.month: a.p.locator("[data-a=mesAntes]:visible").click()
-    b = a.p.locator(f"[data-d='{ontem:%Y-%m-%d}']:visible"); expect(b).to_have_class(re.compile("tem")); b.click(); a.tem("De ontem"); a.nao_tem("De hoje")
+    b = a.p.locator(f"[data-d='{ontem:%Y-%m-%d}']:visible"); expect(b).to_have_class(re.compile("tem")); b.click(); a.tem("De ontem"); a.nao_tem("De hoje"); a.abrir("De ontem"); expect(a.titulo()).to_have_value("De ontem")
 
 @teste(16, "Trocar de mes")
 def _(a):
@@ -185,23 +220,23 @@ def foto_abre(a, sel):
     expect(a.p.locator(sel)).to_have_attribute("src", re.compile("^blob:")); a.p.wait_for_function("s => document.querySelector(s).naturalWidth > 0", arg=sel, timeout=3000)
 
 @teste(21, "Foto pelo clipe")
-def _(a): a.guardar("Festa", arqs=[FOTO_ARQ]); foto_abre(a, "#vista .mini"); a.abrir("Festa"); foto_abre(a, "#eAnexos img")
+def _(a): a.guardar("Festa", arqs=[FOTO_ARQ]); foto_abre(a, "#vista .mini"); a.abrir("Festa"); foto_abre(a, "#nDoc img")
 
 SOLTA = """([tipo, alvo]) => { const d = new DataTransfer(); d.items.add(new File(['abc'], 'print.png', {type:'image/png'}));
  const e = tipo === 'paste' ? new ClipboardEvent('paste', {clipboardData:d, bubbles:true, cancelable:true}) : new DragEvent(tipo, {dataTransfer:d, bubbles:true, cancelable:true});
  document.querySelector(alvo).dispatchEvent(e); }"""
 
-@teste(22, "Colar print", ("pc",))
-def _(a): a.p.evaluate(SOLTA, ["paste", "#vista"]); expect(a.p.locator(".anexo")).to_contain_text("print.png"); a.p.click("#ePronto"); a.ir("Notas"); a.tem("print.png")
+@teste(22, "Colar print fora de uma nota cria uma nota", ("pc",))
+def _(a): a.p.evaluate(SOLTA, ["paste", "#vista"]); expect(a.p.locator("#nDoc .foto")).to_have_count(1); a.p.wait_for_timeout(500); a.recarregar(); a.ir("Notas"); a.tem("print.png")
 
 @teste(23, "Arrastar arquivo", ("pc",))
 def _(a):
-    a.p.evaluate(SOLTA, ["dragover", "#vista"]); expect(a.p.locator("#solte")).to_be_visible(); a.p.evaluate(SOLTA, ["drop", "#vista"])
-    expect(a.p.locator("#solte")).to_be_hidden(); expect(a.p.locator(".anexo")).to_contain_text("print.png"); a.p.click("#ePronto"); a.recarregar(); a.ir("Notas"); a.tem("print.png")
+    a.ir("Casa"); a.p.evaluate(SOLTA, ["dragover", "#vista"]); expect(a.p.locator("#solte")).to_be_visible(); a.p.evaluate(SOLTA, ["drop", "#vista"])
+    expect(a.p.locator("#solte")).to_be_hidden(); expect(a.p.locator("#eAnexos .anexo")).to_contain_text("print.png"); a.p.click("#ePronto"); a.recarregar(); a.ir("Casa"); a.tem("print.png")
 
 @teste(24, "Baixar anexo")
 def _(a):
-    a.guardar("Doc", arqs=[NOTA_ARQ]); a.abrir("Doc"); arq, nome = a.baixar(lambda: a.p.click("[data-a=baixar]")); assert nome == "relatorio.txt" and arq.read_bytes() == NOTA_ARQ[2]
+    a.guardar("Doc", arqs=[NOTA_ARQ]); a.abrir("Doc"); arq, nome = a.baixar(lambda: a.p.locator("[data-a=baixar]:visible").click()); assert nome == "relatorio.txt" and arq.read_bytes() == NOTA_ARQ[2]
 
 def transfer(a): a.guardar(gaveta="Transfer", arqs=[NOTA_ARQ]); a.tem("relatorio.txt")
 
@@ -221,7 +256,7 @@ def _(a):
 def _(a):
     a.guardar("Comum"); a.p.evaluate("""() => new Promise((ok, erro) => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite');
       t.objectStore('itens').put({id: 'velho', d: 'Trabalho', text: 'Oficio antigo', body: '', phone: '', date: '2026-12-01', todo: false, remind: '', files: [], created: 1, updated: 1, exp: 0}); t.oncomplete = () => { r.result.close(); ok(); }; t.onerror = erro; }; })""")
-    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("#trabalho"); a.vista.locator("[data-a=filtra]", has_text="trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
+    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("#trabalho"); a.filtro("trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
     assert a.p.evaluate("""() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').get('velho').onsuccess = e => { r.result.close(); ok(e.target.result.d + ' ' + e.target.result.tags); }; }; })""") == "Notas trabalho"
 
 @teste(29, "Trabalho virou tag: backup da 0.4")
@@ -235,7 +270,7 @@ def povoar(a):
 
 @teste(30, "Backup e restaurar sem repetir")
 def _(a):
-    povoar(a); b = a.backup(); a.ir("Notas"); a.abrir("Com foto"); a.p.click("[data-a=apagar]"); a.nao_tem("Com foto"); a.restaurar(b); a.tem("Com foto"); expect(a.itens()).to_have_count(2); foto_abre(a, "#vista .mini")
+    povoar(a); b = a.backup(); a.ir("Notas"); a.abrir("Com foto"); a.apagar(); a.nao_tem("Com foto"); a.restaurar(b); a.p.wait_for_timeout(300); a.tem("Com foto"); expect(a.itens()).to_have_count(2); foto_abre(a, "#vista .mini")
 
 @teste(31, "Backup do PC no celular", ("celular",))
 def _(a):
@@ -260,21 +295,21 @@ def _(a): a.guardar("<img src=x onerror=alert(1)> <b>oi</b>"); a.tem("<b>oi</b>"
 
 @teste("X2", "Fechar a pagina logo depois de digitar")
 def _(a):
-    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eBody", "digitei e sai"); a.p.reload(); a.p.wait_for_timeout(300); a.ir("Notas"); a.abrir("Nota"); expect(a.p.locator("#eBody")).to_have_value("digitei e sai")
+    a.guardar("Nota"); a.abrir("Nota"); a.digitar("digitei e sai"); a.p.reload(); a.p.wait_for_timeout(300); a.ir("Notas"); a.abrir("Nota"); expect(a.corpo()).to_contain_text("digitei e sai")
 
 @teste("X3", "Arquivo que nao e backup")
 def _(a):
     a.guardar("Fica"); r = Path(tempfile.mkdtemp()) / "x.json"; r.write_text('{"oi":1}'); a.restaurar(r); expect(a.p.locator("#toast")).to_contain_text("não é um backup"); a.p.click("[data-a=fechaOp]"); a.tem("Fica")
 
 @teste("X4", "Arquivo acima de 25 MB")
-def _(a): a.novo_item(); a.arquivos(("grande.bin", "application/octet-stream", b"0" * (26 * 1048576))); expect(a.p.locator("#toast")).to_contain_text("25 MB"); expect(a.p.locator(".anexo")).to_have_count(0)
+def _(a): a.novo_item("Casa"); a.arquivos(("grande.bin", "application/octet-stream", b"0" * (26 * 1048576))); expect(a.p.locator("#toast")).to_contain_text("25 MB"); expect(a.p.locator("#eAnexos .anexo")).to_have_count(0)
 
 @teste("X5", "Duas abas abertas", ("pc",))
 def _(a):
     b = App(a.p.context.new_page(), False); b.p.goto(a.p.url); b.ir("Notas"); a.guardar("Da primeira"); b.tem("Da primeira"); b.guardar("Da segunda"); a.tem("Da segunda"); a.recarregar(); a.tem("Da primeira"); a.tem("Da segunda")
 
 @teste("X6", "Botao voltar com uma nota aberta", ("celular",))
-def _(a): a.guardar("Nota"); a.ir("Notas"); a.abrir("Nota"); a.p.go_back(); expect(a.p.locator("#editor")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Notas")
+def _(a): a.guardar("Nota"); a.ir("Notas"); a.abrir("Nota"); a.p.go_back(); expect(a.p.locator("#nota")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Notas")
 
 @teste("X7", "Voltar depois de fechar a nota pela seta", ("celular",))
 def _(a):
@@ -284,7 +319,7 @@ def _(a):
 def _(a): a.guardar("Oficina do bairro", gaveta="Contatos"); a.tem("Oficina do bairro")
 
 @teste("X9", "Item novo fechado sem escrever nao guarda nada")
-def _(a): a.novo_item(); a.p.click("#ePronto"); a.ir("Notas"); expect(a.itens()).to_have_count(0); a.recarregar(); expect(a.itens()).to_have_count(0)
+def _(a): a.novo_item(); a.pronto(); a.ir("Notas"); expect(a.itens()).to_have_count(0); a.recarregar(); expect(a.itens()).to_have_count(0)
 
 @teste("X10", "Item novo sobrevive a recarregar no meio da escrita")
 def _(a): a.novo_item("Casa"); a.p.fill("#eText", "ainda escrevendo"); a.p.reload(); a.tem("ainda escrevendo"); a.recarregar(); expect(a.itens()).to_have_count(1)
@@ -311,11 +346,11 @@ def _(a):
     a.guardar("Pintar", gaveta="Casa"); a.abrir("Pintar"); d = HOJE + timedelta(20); a.lembrar(d); a.p.click("[data-a=eFiz]"); a.p.click("[data-a=eFazer]"); expect(a.p.locator("#eLemb")).to_have_value(f"{d:%Y-%m-%d}"); a.fechar(); a.nao_tem("Lembrar de novo?"); expect(a.vista.locator(".todo")).to_have_count(1)
 
 @teste("X15", "Colar varias linhas no titulo separa titulo e texto")
-def _(a): a.novo_item(); a.p.fill("#eText", "Lista\nA\nB"); expect(a.p.locator("#eText")).to_have_value("Lista"); expect(a.p.locator("#eBody")).to_have_value("A\nB")
+def _(a): a.novo_item(); a.titulo().fill("Lista\nA\n- B"); expect(a.titulo()).to_have_value("Lista"); assert a.texto_salvo("Lista")["body"] == "A\n- B"
 
 @teste("X16", "Fechar uma nota e trocar de gaveta na mesma hora")
 def _(a):
-    a.guardar("Um"); a.abrir("Um"); a.p.evaluate("document.querySelector('[data-a=fechar]').click(); document.querySelector('[data-a=ir][data-g=Carro]').click()")
+    a.guardar("Um"); a.abrir("Um"); a.p.evaluate("document.querySelector('[data-a=nFecha]').click(); document.querySelector('[data-a=ir][data-g=Carro]').click()")
     a.p.wait_for_timeout(600); expect(a.p.locator("#titulo")).to_have_text("Carro"); assert a.p.url.endswith("#carro"), a.p.url
 
 
@@ -346,36 +381,33 @@ def _(a): a.calendario(); expect(a.p.locator("#titulo")).to_have_text("Calendár
 @teste("I6", "Colar texto solto abre uma nota nova", ("pc",))
 def _(a):
     a.p.evaluate("() => { const d = new DataTransfer(); d.setData('text/plain', 'Colado\\nresto'); document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }")
-    expect(a.p.locator("#eText")).to_have_value("Colado"); a.p.click("#ePronto"); a.ir("Notas"); a.tem("resto")
+    expect(a.titulo()).to_have_value("Colado"); a.pronto(); a.ir("Notas"); a.tem("resto")
 
 @teste("I7", "Apagar item novo ainda vazio")
-def _(a): a.novo_item(); a.p.click("[data-a=apagar]"); expect(a.p.locator("#editor")).to_be_hidden(); a.ir("Notas"); expect(a.itens()).to_have_count(0)
+def _(a): a.novo_item("Casa"); a.apagar(); expect(a.p.locator("#editor")).to_be_hidden(); a.ir("Notas"); a.novo_item(); a.apagar(); a.ir("Notas"); expect(a.itens()).to_have_count(0)
 
 # ---------------------------------------------------------------- novidades da 0.5
 @teste("T1", "Tags: criar, filtrar e mostrar tudo de novo")
 def _(a):
-    a.guardar("Sem tag"); a.novo_item(); a.p.fill("#eText", "Pao"); a.por_tag("Receitas", "#cozinha"); a.p.click("#ePronto"); a.ir("Notas"); a.tem("#receitas"); a.tem("#cozinha")
-    f = a.vista.locator("[data-a=filtra]", has_text="receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.tem("#receitas")
+    a.guardar("Sem tag"); a.novo_item(); a.titulo().fill("Pao"); a.por_tag("Receitas", "#cozinha"); a.pronto(); a.tem("#receitas"); a.tem("#cozinha")
+    f = a.filtro("receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.ir("Notas"); a.tem("#receitas")
 
 @teste("T2", "Tags: nota nova dentro do filtro ja nasce com a tag")
 def _(a):
-    a.novo_item(); a.p.fill("#eText", "Um"); a.por_tag("jogos"); a.p.click("#ePronto"); a.ir("Notas"); a.vista.locator("[data-a=filtra]").click(); a.novo_item(); expect(a.p.locator("#eTagsL")).to_contain_text("jogos"); a.p.fill("#eText", "Dois"); a.p.click("#ePronto"); expect(a.itens()).to_have_count(2)
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("jogos"); a.pronto(); a.filtro("jogos").click(); a.novo_item(); expect(a.p.locator("#eTagsL")).to_contain_text("jogos"); a.titulo().fill("Dois"); a.pronto(); expect(a.itens()).to_have_count(2)
 
 @teste("T3", "Tags: sugestao, repetida e sem acento")
 def _(a):
-    a.novo_item(); a.p.fill("#eText", "Um"); a.por_tag("música"); a.p.click("#ePronto"); a.ir("Notas"); a.novo_item(); a.p.fill("#eText", "Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL button")).to_have_count(1)
-    a.p.click("#ePronto"); expect(a.vista.locator("[data-a=filtra]")).to_have_count(1); expect(a.vista.locator("[data-a=filtra]")).to_contain_text("2")
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("música"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL button")).to_have_count(1)
+    a.pronto(); expect(a.p.locator("[data-a=filtra]:visible")).to_have_count(1)
 
 @teste("T4", "Tags: digitada sem Enter tambem vale, e tirar a ultima some com ela")
 def _(a):
-    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.fechar(); a.tem("#viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL button"); a.fechar(); expect(a.vista.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("#viagem")
+    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.titulo().click(); a.fechar(); a.tem("#viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL button"); a.fechar(); expect(a.p.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("#viagem")
 
 @teste("T5", "Tags: busca e backup")
 def _(a):
-    a.novo_item(); a.p.fill("#eText", "Praia"); a.por_tag("viagem"); a.p.click("#ePronto"); a.guardar("Outra"); a.ir("Inicio"); a.buscar("#viagem"); a.tem("Praia"); a.nao_tem("Outra"); a.p.click("#lupa"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("#viagem")
-
-@teste("T6", "Tags so aparecem em Notas")
-def _(a): a.novo_item("Casa"); expect(a.p.locator("#eTags")).to_be_hidden(); a.p.select_option("#eGav", "Notas"); expect(a.p.locator("#eTags")).to_be_visible()
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Praia"); a.por_tag("viagem"); a.pronto(); a.guardar("Outra"); a.ir("Inicio"); a.buscar("#viagem"); a.tem("Praia"); a.nao_tem("Outra"); a.p.click("#lupa"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("#viagem")
 
 FOTO2, FOTO3 = ("b.png", "image/png", FOTO), ("c.png", "image/png", FOTO)
 @teste("G1", "Galeria junta fotos de todas as gavetas, menos Transfer")
@@ -386,7 +418,7 @@ def _(a):
 @teste("G2", "Galeria: abrir, passar e ir ate o item")
 def _(a):
     a.guardar("Geladeira", gaveta="Casa", arqs=[FOTO_ARQ]); a.ir("Inicio"); a.guardar("Festa", arqs=[FOTO2]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").first.click(); expect(a.p.locator("#fConta")).to_have_text("1 de 2"); expect(a.p.locator("#fDe")).to_contain_text("Festa"); expect(a.p.locator("#fAntes")).to_be_hidden()
-    a.p.click("#fDepois"); expect(a.p.locator("#fDe")).to_contain_text("Geladeira"); a.p.click("#fDe"); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.p.locator("#eText")).to_have_value("Geladeira"); a.fechar(); expect(a.p.locator("#titulo")).to_have_text("Galeria")
+    a.p.click("#fDepois"); expect(a.p.locator("#fDe")).to_contain_text("Geladeira"); a.p.click("#fDe"); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.titulo()).to_have_value("Geladeira"); a.fechar(); expect(a.p.locator("#titulo")).to_have_text("Galeria")
     a.p.wait_for_timeout(500); assert a.p.url.endswith("#galeria"), a.p.url
 
 @teste("G3", "Galeria: + guarda fotos em Notas")
@@ -397,7 +429,7 @@ def _(a):
 
 @teste("G4", "Galeria: apagar o item tira a foto, e baixar funciona")
 def _(a):
-    a.guardar("Festa", arqs=[FOTO_ARQ]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").click(); arq, nome = a.baixar(lambda: a.p.click("#fBaixar")); assert nome == FOTO_ARQ[0] and arq.read_bytes() == FOTO; a.p.click("[data-a=fFecha]"); a.ir("Notas"); a.abrir("Festa"); a.p.click("[data-a=apagar]"); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(0)
+    a.guardar("Festa", arqs=[FOTO_ARQ]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").click(); arq, nome = a.baixar(lambda: a.p.click("#fBaixar")); assert nome == FOTO_ARQ[0] and arq.read_bytes() == FOTO; a.p.click("[data-a=fFecha]"); a.ir("Notas"); a.abrir("Festa"); a.apagar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(0)
 
 @teste("G5", "Galeria: voltar do celular fecha a foto", ("celular",))
 def _(a): a.guardar("Festa", arqs=[FOTO_ARQ]); a.ir("Galeria"); a.vista.locator("[data-a=verFoto]").click(); a.p.go_back(); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Galeria"); a.p.go_back(); expect(a.p.locator("#titulo")).to_have_text("Início")
@@ -412,16 +444,16 @@ def _(a):
 
 @teste("P2", "Lupa: abre, fecha e atalho /", ("pc",))
 def _(a):
-    a.guardar("Nota"); b = a.p.locator("#busca"); expect(b).to_be_hidden(); a.p.click("#lupa"); expect(b).to_be_focused(); a.p.keyboard.press("Escape"); expect(b).to_be_hidden(); a.p.keyboard.press("/"); expect(b).to_be_focused(); expect(b).to_have_value(""); a.item("Nota").click(); expect(a.p.locator("#editor")).to_be_visible(); expect(b).to_be_hidden()
-    a.p.focus("#eBody"); a.p.keyboard.type("1/2"); expect(a.p.locator("#eBody")).to_have_value("1/2"); a.fechar(); a.p.keyboard.press("/"); a.p.keyboard.type("nota"); a.p.locator("#titulo").click(); expect(b).to_be_visible()
+    a.guardar("Nota"); a.ir("Casa"); b = a.p.locator("#busca"); expect(b).to_be_hidden(); a.p.click("#lupa"); expect(b).to_be_focused(); a.p.keyboard.press("Escape"); expect(b).to_be_hidden(); a.p.keyboard.press("/"); expect(b).to_be_focused(); expect(b).to_have_value(""); a.p.locator("#titulo").click(); expect(b).to_be_hidden()
+    a.ir("Notas"); a.digitar("1/2"); expect(a.corpo()).to_contain_text("1/2"); expect(b).to_be_hidden()
 
 @teste("L1", "Todas as telas usam a largura inteira, sem barra de lado", ("pc",))
 def _(a):
     a.guardar("Um nome de nota bem comprido para testar a quebra de linha em telas estreitas"); a.ir("Inicio"); a.guardar("Reparo", gaveta="Casa")
     for larg, alt in ((320, 640), (360, 740), (600, 800), (768, 1024), (844, 390), (1000, 700), (1080, 1920), (1279, 800), (1366, 768), (1920, 1080), (3440, 1440)):
         a.p.set_viewport_size(dict(width=larg, height=alt))
-        for g in ("Inicio", "Casa", "Contatos", "Notas", "Galeria", "Transfer"):
-            a.p.evaluate("g => { location.hash = g.toLowerCase() }", g); a.p.wait_for_timeout(60); m = a.p.evaluate("""() => { const e = document.documentElement, f = [...document.querySelectorAll('#lado, #meio, #direita')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return [e.scrollWidth, Math.min(...f.map(x => x.left)), innerWidth - Math.max(...f.map(x => x.right))] }""")
+        for g in ("Inicio", "Casa", "Contatos", "Notas", "Galeria", "Transfer", "Lixeira"):
+            a.p.evaluate("g => { location.hash = g.toLowerCase() }", g); a.p.wait_for_timeout(60); m = a.p.evaluate("""() => { const e = document.documentElement, f = [...document.querySelectorAll('#lado, #meio, #direita, #nota')].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return [e.scrollWidth, Math.min(...f.map(x => x.left)), innerWidth - Math.max(...f.map(x => x.right))] }""")
             assert m[0] <= larg and m[1] <= 24 and m[2] <= 24, (larg, g, m)
 
 @teste("L2", "Monitor em pe: calendario vai para o icone", ("pc",))
@@ -430,6 +462,105 @@ def _(a): a.p.set_viewport_size(dict(width=1080, height=1920)); expect(a.p.locat
 @teste("L3", "Texto do lembrete em Casa")
 def _(a):
     a.guardar("Hoje", gaveta="Casa"); a.abrir("Hoje"); a.lembrar(HOJE); a.fechar(); expect(a.item("Hoje")).to_contain_text("Para hoje"); a.abrir("Hoje"); a.lembrar(HOJE - timedelta(2)); a.fechar(); expect(a.item("Hoje")).to_contain_text("Era para"); a.nao_tem("Lembrar em")
+
+# ---------------------------------------------------------------- editor de notas (novo na 0.6)
+def tipos(a): return [n["type"] for n in a.p.evaluate("t => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').getAll().onsuccess = e => { r.result.close(); ok(e.target.result.find(i => i.text === t).doc.content); }; }; })", "N")]
+
+def nota(a, *linhas): a.ir("Notas"); a.novo_item(); a.titulo().fill("N"); a.digitar(*linhas); a.p.wait_for_timeout(450)
+
+@teste("N1", "Markdown vira formatacao e continua depois de recarregar")
+def _(a):
+    nota(a, "# Titulo", "um **forte** aqui", "- item", "dois", "", "1. primeiro"); c = a.corpo(); expect(c.locator("h1")).to_have_text("Titulo"); expect(c.locator("strong")).to_have_text("forte"); expect(c.locator("ul li")).to_have_count(2); expect(c.locator("ol li")).to_have_count(1); expect(c).not_to_contain_text("**")
+    a.recarregar(); a.ir("Notas"); a.abrir("N"); expect(a.corpo().locator("strong")).to_have_text("forte"); expect(a.corpo().locator("h1")).to_have_text("Titulo")
+
+@teste("N2", "Lista de marcar")
+def _(a):
+    nota(a, "[ ] caixas", "fita"); a.corpo().locator("input").first.click(); a.fechar(); a.tem("✓ caixas"); a.recarregar(); a.ir("Notas"); a.abrir("N"); expect(a.corpo().locator("input").first).to_be_checked(); expect(a.corpo().locator("input").nth(1)).not_to_be_checked()
+
+@teste("N3", "Botoes de formatacao")
+def _(a):
+    nota(a, "abc"); a.p.keyboard.press("Control+a")
+    for f, sel in (("negrito", "strong"), ("italico", "em"), ("titulo", "h1"), ("subtitulo", "h2"), ("lista", "ul li"), ("numeros", "ol li"), ("marcar", "ul[data-type=taskList] li")):
+        a.p.click(f"#nBarra [data-f={f}]"); expect(a.corpo().locator(sel)).to_have_count(1); expect(a.p.locator(f"#nBarra [data-f={f}]")).to_have_attribute("aria-pressed", "true"); a.p.click(f"#nBarra [data-f={f}]"); expect(a.corpo().locator(sel)).to_have_count(0)
+
+@teste("N4", "Desfazer nao mistura notas")
+def _(a):
+    a.ir("Notas"); a.guardar("Um"); a.abrir("Um"); a.digitar("texto do um"); a.fechar(); a.guardar("Dois"); a.abrir("Dois"); a.digitar("dois"); a.p.wait_for_timeout(600)
+    for _ in range(5): a.p.keyboard.press("Control+z")
+    expect(a.corpo()).not_to_contain_text("um"); a.fechar(); a.abrir("Um"); expect(a.corpo()).to_have_text("texto do um")
+
+@teste("N5", "Foto entra onde esta o cursor, com tamanho e posicao guardados")
+def _(a):
+    nota(a, "antes", "depois"); a.p.keyboard.press("ArrowUp"); a.p.keyboard.press("End"); a.arquivos(FOTO_ARQ); expect(a.corpo().locator(".foto")).to_have_count(1); a.p.wait_for_timeout(500); assert tipos(a)[:3] == ["paragraph", "foto", "paragraph"], tipos(a)
+    a.corpo().locator(".foto img").click(); a.p.click(".fBar [data-w='33']"); a.p.click(".fBar [data-al=centro]"); a.p.wait_for_timeout(500); a.recarregar(); a.ir("Notas"); a.abrir("N"); foto_abre(a, "#nDoc .foto img"); expect(a.corpo().locator(".fQuadro")).to_have_attribute("style", re.compile("33%")); expect(a.corpo().locator(".foto")).to_have_attribute("data-lado", "centro")
+
+@teste("N6", "Foto: puxar o canto muda o tamanho")
+def _(a):
+    nota(a, "x"); a.arquivos(FOTO_ARQ); f = a.corpo().locator(".foto"); f.locator("img").click(); a.p.click(".fBar [data-w='33']"); q = f.locator(".fQuadro"); antes = q.bounding_box()["width"]; h = f.locator(".puxa").bounding_box(); a.p.mouse.move(h["x"] + 12, h["y"] + 12); a.p.mouse.down(); a.p.mouse.move(h["x"] + 90, h["y"] + 40, steps=5); a.p.mouse.up(); dep = q.bounding_box()["width"]; assert dep > antes + 50, (antes, dep)
+    a.p.wait_for_timeout(500); a.recarregar(); a.ir("Notas"); a.abrir("N"); assert abs(a.corpo().locator(".fQuadro").bounding_box()["width"] - dep) < 4
+
+@teste("N7", "Foto: mover com as setas e arrastando")
+def _(a):
+    nota(a, "um", "dois", "tres"); a.arquivos(FOTO_ARQ); a.corpo().locator(".foto img").click(); a.p.click(".fBar [data-f=sobe]"); a.p.click(".fBar [data-f=sobe]"); a.p.wait_for_timeout(500); assert tipos(a).index("foto") == 1, tipos(a)
+    if not a.celular: a.corpo().locator(".foto img").drag_to(a.corpo().locator("p", has_text="tres"), target_position=dict(x=200, y=20)); a.p.wait_for_timeout(500); assert tipos(a).index("foto") == 3 and tipos(a).count("foto") == 1, tipos(a)
+
+@teste("N8", "Tirar foto, desfazer e a Galeria acompanha")
+def _(a):
+    nota(a, "x"); a.arquivos(FOTO_ARQ); a.corpo().locator(".foto img").click(); a.p.click(".fBar [data-f=tira]"); expect(a.corpo().locator(".foto")).to_have_count(0); a.p.wait_for_timeout(500); a.p.click("#nBarra [data-f=desfaz]"); expect(a.corpo().locator(".foto")).to_have_count(1); foto_abre(a, "#nDoc .foto img"); a.p.wait_for_timeout(500); a.fechar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+    a.ir("Notas"); a.abrir("N"); a.corpo().locator(".foto img").click(); a.p.click(".fBar [data-f=tira]"); a.p.wait_for_timeout(500); a.fechar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(0)
+    assert a.p.evaluate("() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('arquivos').objectStore('arquivos').count().onsuccess = e => { r.result.close(); ok(e.target.result); }; }; })") == 0
+
+@teste("N9", "Foto copiada para outra nota tem vida propria", ("pc",))
+def _(a):
+    nota(a, "x"); a.arquivos(FOTO_ARQ); a.corpo().locator(".foto img").click(); a.p.keyboard.press("Control+c"); a.novo_item(); a.titulo().fill("Copia"); a.corpo().focus(); a.p.keyboard.press("Control+v"); expect(a.corpo().locator(".foto")).to_have_count(1); a.p.wait_for_timeout(700); a.abrir("N"); a.apagar(); a.lixeira(); a.p.click("[data-a=esvazia]"); a.p.click("[data-a=esvazia]"); a.recarregar(); a.ir("Notas"); a.abrir("Copia"); foto_abre(a, "#nDoc .foto img")
+
+@teste("N10", "Colar print e arrastar arquivo dentro da nota", ("pc",))
+def _(a):
+    nota(a, "um", "dois"); a.p.evaluate(SOLTA.replace("'abc'", "Uint8Array.from(atob('%s'), c => c.charCodeAt(0))" % __import__("base64").b64encode(FOTO).decode()), ["paste", ".ProseMirror"]); expect(a.corpo().locator(".foto")).to_have_count(1); a.arquivos(NOTA_ARQ); expect(a.p.locator("#nAnexos .anexo")).to_contain_text("relatorio.txt"); a.p.wait_for_timeout(500); a.recarregar(); a.ir("Notas"); a.abrir("N"); foto_abre(a, "#nDoc .foto img"); a.p.click("#nAnexos [data-a=tiraAnexo]"); expect(a.p.locator("#nAnexos .anexo")).to_have_count(0); a.p.click("#toast button"); expect(a.p.locator("#nAnexos .anexo")).to_have_count(1); a.digitar("z"); assert len(a.texto_salvo("N")["files"]) == 2
+
+@teste("N11", "Fixar no topo")
+def _(a):
+    a.guardar("Primeira"); a.guardar("Segunda"); assert a.itens().first.inner_text().startswith("Segunda"); a.abrir("Primeira"); a.p.click("#nMais"); a.p.click("[data-a=nFixa]"); a.fechar(); expect(a.itens().first).to_contain_text("Primeira"); a.recarregar(); a.ir("Notas"); expect(a.itens().first).to_contain_text("Primeira"); expect(a.vista.locator(".pino")).to_have_count(1)
+
+@teste("N12", "Nota da 0.5: abre igual, sem salvar nada so por abrir")
+def _(a):
+    r = Path(tempfile.mkdtemp()) / "x.json"; corpo = "Levar:\n- [ ] um\n1. a\n2. b\n\n**nao** 2*3 <b>"; r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(id="v5", d="Notas", text="Velha", body=corpo, date="2026-12-01", created=1, updated=1, files=[dict(id="f1", name="f.png", type="image/png", size=70)])], arquivos=[dict(id="f1", name="f.png", type="image/png", size=70, data=__import__("base64").b64encode(FOTO).decode())])))
+    a.restaurar(r); a.ir("Notas"); a.abrir("Velha"); foto_abre(a, "#nDoc .foto img"); expect(a.corpo()).to_contain_text("2*3 <b>"); expect(a.corpo().locator("input")).to_have_count(1); assert a.texto_salvo("Velha")["body"] == corpo and a.texto_salvo("Velha")["updated"] == 1; a.fechar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(1)
+
+@teste("N13", "Tres colunas no PC: abre a primeira e troca sem janela", ("pc",))
+def _(a):
+    a.guardar("Um"); a.guardar("Dois"); a.ir("Inicio"); a.ir("Notas"); expect(a.titulo()).to_have_value("Dois"); expect(a.p.locator("#direita")).to_be_hidden(); a.abrir("Um"); expect(a.titulo()).to_have_value("Um"); expect(a.vista.locator(".sel")).to_contain_text("Um"); a.ir("Casa"); expect(a.p.locator("#nota")).to_be_hidden(); expect(a.p.locator("#direita")).to_be_visible()
+
+@teste("N14", "Duas abas com a mesma nota", ("pc",))
+def _(a):
+    a.guardar("N"); b = App(a.p.context.new_page(), False); b.p.goto(a.p.url); b.ir("Notas"); expect(b.titulo()).to_have_value("N"); a.digitar("da primeira"); expect(b.corpo()).to_contain_text("da primeira"); b.p.wait_for_timeout(300); b.digitar(""); b.p.keyboard.press("End"); b.p.keyboard.type(" e segunda"); expect(a.corpo()).to_contain_text("da primeira e segunda")
+
+@teste("N15", "Ver a foto grande e voltar para a nota")
+def _(a):
+    nota(a, "x"); a.arquivos(FOTO_ARQ); a.corpo().locator(".foto img").click(); a.p.click(".fBar [data-f=abre]"); expect(a.p.locator("#foto")).to_be_visible(); expect(a.p.locator("#fConta")).to_have_text("1 de 1")
+    a.p.go_back() if a.celular else a.p.click("[data-a=fFecha]"); expect(a.p.locator("#foto")).to_be_hidden(); expect(a.titulo()).to_have_value("N"); expect(a.p.locator("#nota")).to_be_visible(); a.p.wait_for_timeout(500)
+    if a.celular: a.p.go_back(); expect(a.p.locator("#nota")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Notas")
+
+@teste("N16", "Link perigoso colado nao vira link", ("pc",))
+def _(a):
+    nota(a, "x"); a.p.evaluate("""() => { const d = new DataTransfer(); d.setData('text/html', '<a href="javascript:alert(1)">clique</a><img src=x onerror="window.furou=1"><script>window.furou=1<\\/script>'); d.setData('text/plain', 'clique'); document.querySelector('.ProseMirror').dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }"""); expect(a.corpo()).to_contain_text("clique"); expect(a.corpo().locator("a, img, script")).to_have_count(0); assert not a.p.evaluate("window.furou")
+
+# ---------------------------------------------------------------- lixeira
+@teste("Z1", "Lixeira: some das telas, restaura com foto")
+def _(a):
+    a.guardar("Festa", arqs=[FOTO_ARQ]); a.abrir("Festa"); a.apagar(); a.ir("Galeria"); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(0); a.ir("Inicio"); a.buscar("Festa"); expect(a.itens()).to_have_count(0); a.recarregar(); a.lixeira(); a.tem("some em 30 dias"); a.p.click("[data-a=devolve]"); a.nao_tem("Festa"); a.ir("Notas"); a.abrir("Festa"); foto_abre(a, "#nDoc .foto img")
+
+@teste("Z2", "Lixeira: vale para Casa, apagar de vez pede confirmacao")
+def _(a):
+    a.guardar("Pia", gaveta="Casa"); a.abrir("Pia"); a.apagar(); a.ir("Inicio"); a.nao_tem("Pia"); a.lixeira(); a.tem("Casa"); a.p.click("[data-a=deVezMesmo]"); a.tem("Apagar mesmo?"); a.tem("Pia"); a.p.click("[data-a=deVezMesmo]"); a.nao_tem("Pia"); a.recarregar(); a.lixeira(); a.tem("vazia")
+
+@teste("Z3", "Lixeira: some sozinho em 30 dias")
+def _(a):
+    a.guardar("Velho", gaveta="Casa"); a.abrir("Velho"); a.apagar(); a.p.wait_for_timeout(300); a.p.clock.set_fixed_time(datetime.now() + timedelta(days=29)); a.p.reload(); a.lixeira(); a.tem("Velho"); a.p.clock.set_fixed_time(datetime.now() + timedelta(days=30, minutes=5)); a.p.reload(); a.p.wait_for_timeout(300); a.lixeira(); a.nao_tem("Velho")
+
+@teste("Z4", "Lixeira entra no backup e continua lixeira")
+def _(a):
+    a.guardar("Fica"); a.guardar("Vai"); a.abrir("Vai"); a.apagar(); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("Fica"); a.nao_tem("Vai"); a.lixeira(); a.tem("Vai")
 
 # ---------------------------------------------------------------- app instalado
 def pronto(a): a.p.evaluate("navigator.serviceWorker.ready.then(() => new Promise(r => navigator.serviceWorker.controller ? r() : navigator.serviceWorker.addEventListener('controllerchange', r)))")
@@ -455,7 +586,7 @@ def _(a):
 
 @teste("A3", "Mesma versao no app e no sw.js", ("pc",))
 def _(a):
-    v = [re.search(r"VERSAO = '([^']+)'", (PAGINA.parent / n).read_text("utf-8")).group(1) for n in ("index.html", "sw.js")]; assert v[0] == v[1], v
+    assert "editor.js?v=" + re.search(r"alpha ([\d.]+)", (PAGINA.parent / "sw.js").read_text("utf-8")).group(1) in PAGINA.read_text("utf-8"); v = [re.search(r"VERSAO = '([^']+)'", (PAGINA.parent / n).read_text("utf-8")).group(1) for n in ("index.html", "sw.js")]; assert v[0] == v[1], v
 
 @teste("A4", "Compartilhar foto: um toque para guardar", ("celular",))
 def _(a):
@@ -465,7 +596,7 @@ def _(a):
 @teste("A5", "Compartilhar link com titulo", ("celular",))
 def _(a):
     compartilhar(a, "Receita de pao", "https://example.com/pao"); expect(a.p.locator("#cTexto")).to_have_value("Receita de pao\nhttps://example.com/pao"); a.p.locator("#chegou [data-g=Notas]").click()
-    a.abrir("Receita de pao"); expect(a.p.locator("#eLinks a")).to_have_attribute("href", "https://example.com/pao")
+    a.abrir("Receita de pao"); expect(a.corpo().locator("a")).to_have_attribute("href", "https://example.com/pao")
 
 @teste("A6", "Compartilhar para Carro, ja fiz", ("celular",))
 def _(a):

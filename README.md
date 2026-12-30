@@ -1,6 +1,6 @@
 # Gaveta
 
-> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.5**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
+> 🚧 **Projeto em estágio inicial (early stage).** Versão atual: **alpha 0.6**. Telas, funções e formato dos dados ainda podem mudar, e pode haver erros. Não deixe aqui a única cópia de nada importante: faça backup.
 
 Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depois. É um bloco de notas com regras, feito para substituir o grupo do WhatsApp comigo mesmo.
 
@@ -10,9 +10,10 @@ Um lugar só para jogar qualquer coisa (texto, foto, link, arquivo) e achar depo
 
 - **Início:** o que está por fazer em Casa e Carro, começando pelo que é para hoje
 - **Botão +:** escolhe a gaveta e já abre o item para escrever
+- **Lixeira:** guarda por 30 dias o que for apagado
 - Calendário e busca em todas as gavetas
 - **Casa e Carro:** o que está por fazer e o que já foi feito, com lembrete dentro do app
-- **Notas:** notas livres, que salvam sozinhas, organizadas por tags
+- **Notas:** lista e nota lado a lado no PC, com tags, texto formatado, listas de marcar e imagens no meio do texto. Salvam sozinhas e aceitam atalhos do Markdown
 - **Galeria:** todas as fotos guardadas, venham de qual gaveta vierem
 - **Contatos:** nome, telefone e observação, digitados numa linha só
 - Tela que se adapta do celular ao monitor grande
@@ -45,17 +46,19 @@ Abra o endereço acima no Chrome do Android e, no menu do navegador, escolha a o
 | `index.html` | O app inteiro: telas, visual e código |
 | `sw.js` | Faz abrir sem internet e recebe o Compartilhar do Android |
 | `manifest.webmanifest` | Nome, ícone e cores do app instalado |
+| `editor/` | Editor das notas. `fonte.js` é o código e `editor.js` é o arquivo pronto, com [Tiptap](https://tiptap.dev) dentro (licença MIT) |
 | `icones/` | Ícones do app |
 | `fonte/` | Fonte Hanken Grotesk, com licença OFL |
 | `testador/` | Testes automáticos, em Python com Playwright |
 
 ## Lançar uma versão
 
-1. Mudar `VERSAO` em `index.html` e em `sw.js`, e a versão deste README.
-2. Rodar o testador:
+1. Mudar `VERSAO` em `index.html` e em `sw.js`, o `?v=` do `editor.js` no `index.html` e a versão deste README.
+2. Se mexer em `editor/fonte.js`, gerar o `editor.js` de novo: `cd editor && npm install && npm run monta`.
+3. Rodar o testador:
 
 ```
 pip install playwright
 playwright install chromium
-python testador/testador_gaveta_alpha_0.5.py index.html
+python testador/testador_gaveta_alpha_0.6.py index.html
 ```

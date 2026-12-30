@@ -1,0 +1,7 @@
+{
+  "name": "gaveta-editor",
+  "private": true,
+  "type": "module",
+  "scripts": { "monta": "esbuild fonte.js --bundle --minify --format=iife --global-name=EditorNota --charset=utf8 --legal-comments=none --banner:js=\"/* Editor da Gaveta. Inclui Tiptap e ProseMirror, licenca MIT: veja LICENCA-MIT.txt */\" --outfile=editor.js" },
+  "devDependencies": { "esbuild": "0.28.2", "@tiptap/core": "3.35.3", "@tiptap/pm": "3.35.3", "@tiptap/starter-kit": "3.35.3", "@tiptap/extension-list": "3.35.3", "@tiptap/extensions": "3.35.3" }
+}

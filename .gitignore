@@ -1,3 +1,4 @@
 resultado.json
 __pycache__/
 *-backup-*.json
+node_modules/

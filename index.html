@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Gaveta</title>
-<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que está por fazer em Casa e Carro, calendário, busca, gavetas de Casa, Carro, Contatos, Notas com tags e Transfer, galeria com todas as fotos, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Gaveta é um bloco de notas pessoal em português para guardar textos, fotos, links e arquivos e achar depois. Tem uma tela de início com o que está por fazer em Casa e Carro, calendário, busca, gavetas de Casa, Carro, Contatos, Notas com tags, texto formatado e imagens, e Transfer, galeria com todas as fotos, lixeira, lembretes e backup. Visual escuro suave com destaque âmbar. Lembra um app de notas ou diário.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#232524">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png">
@@ -126,6 +126,50 @@ dialog::backdrop{background:#161817b8}
 #cArqs span{background:var(--campo);border-radius:12px;padding:10px 14px;font-size:15px;overflow-wrap:anywhere}
 #cTexto{width:100%;min-height:52px;max-height:30dvh;border:0;border-radius:14px;background:var(--campo);padding:13px 14px;font-size:16px;resize:none;field-sizing:content}
 .gavs button{background:var(--sel)}
+/* Nota aberta: tela cheia no celular, coluna ao lado da lista no PC */
+#nota{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+#nTopo{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#nSalvo{flex:1}
+#nBarra{order:3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 8px;background:var(--painel);border-top:1px solid var(--campo)}
+#nBarra button{width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--sec)}
+#nBarra button[aria-pressed=true]{background:var(--sel);color:var(--ambar)}#nBarra button:disabled{opacity:.35}
+#nCorpo{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent;padding:4px 20px 32px}
+#nFolha{max-width:880px;display:flex;flex-direction:column;gap:12px;min-height:100%}
+#nText{width:100%;border:0;background:none;resize:none;outline:0;padding:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;field-sizing:content;flex:none}
+#nDoc{flex:1 0 auto;display:flex;flex-direction:column}
+#nAnexos{display:grid;gap:10px}
+#nVazio{margin:auto;color:var(--sec)}
+#nota.vazia>:not(#nVazio),#nota:not(.vazia) #nVazio{display:none!important}
+#nMenuCx{position:absolute;right:12px;top:58px;width:250px;max-width:calc(100vw - 24px);z-index:3;background:var(--sel);border-radius:16px;padding:6px;display:flex;flex-direction:column}
+#nMenuCx>*{min-height:46px;padding:0 12px;border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+#nMenuCx button:hover{background:#565C58}
+#nMenuCx select,#nMenuCx input{height:36px;border:0;border-radius:9px;background:var(--campo);padding:0 8px;font-size:15px;width:138px;font-weight:500}
+#nApaga{color:#F2A09A}
+.ProseMirror{flex:1;outline:0;font-size:17px;line-height:1.6;overflow-wrap:anywhere;min-height:180px;padding-bottom:40px}
+.ProseMirror>*{margin:0 0 6px}.ProseMirror p{margin:0 0 6px}
+.ProseMirror h1,.ProseMirror h2{line-height:1.25;margin:18px 0 6px;font-weight:700;letter-spacing:-.01em}.ProseMirror h1{font-size:22px}.ProseMirror h2{font-size:18px}
+.ProseMirror ul,.ProseMirror ol{padding-left:24px;margin:0 0 8px}.ProseMirror li p{margin:0 0 3px}
+.ProseMirror ul[data-type=taskList]{list-style:none;padding:0}.ProseMirror ul[data-type=taskList] li{display:flex;gap:10px;align-items:flex-start}
+.ProseMirror li>label{flex:none;height:27px;display:flex;align-items:center;padding:0 4px 0 0}.ProseMirror li>div{flex:1}
+.ProseMirror input[type=checkbox]{appearance:none;width:22px;height:22px;margin:0;border:2px solid var(--ambar);border-radius:7px;cursor:pointer;display:grid;place-items:center}
+.ProseMirror input:checked{background:var(--ambar)}.ProseMirror input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ProseMirror li[data-checked=true]>div{color:var(--sec);text-decoration:line-through}
+.ProseMirror a{color:var(--ambar);cursor:pointer}.ProseMirror code{background:var(--campo);border-radius:5px;padding:1px 5px;font-size:.92em}
+.ProseMirror pre{background:var(--painel);border-radius:12px;padding:12px 14px;white-space:pre-wrap}.ProseMirror pre code{background:none;padding:0}
+.ProseMirror blockquote{padding-left:16px;color:var(--sec);border-left:2px solid #6A706C;margin-left:0}.ProseMirror hr{border:0;border-top:1px solid #6A706C;margin:16px 0}
+.ProseMirror .is-editor-empty:first-child::before{content:attr(data-placeholder);color:var(--sec);float:left;height:0;pointer-events:none}
+.foto{margin:10px 0!important;display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:grab}
+.foto[data-lado=centro]{align-items:center}.foto[data-lado=dir]{align-items:flex-end}
+.fQuadro{position:relative;display:block;line-height:0;min-height:44px}.fQuadro img{width:100%;border-radius:10px;background:var(--painel)}
+.foto.falta .fQuadro::before{content:"Foto não encontrada";line-height:44px;color:var(--sec);font-size:14px}.foto.falta img{display:none}
+.foto.sel img{outline:3px solid var(--ambar);outline-offset:2px}
+.puxa{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;border-radius:9px;background:var(--ambar);border:4px solid var(--bg);cursor:nwse-resize;touch-action:none;display:none}
+.foto[data-lado=dir] .puxa{right:auto;left:-9px;cursor:nesw-resize}
+.fBar{display:none;position:absolute;z-index:4;top:calc(100% + 8px);left:0;max-width:100%;box-shadow:0 6px 20px #0006;flex-wrap:wrap;gap:2px;background:var(--sel);border-radius:13px;padding:4px;line-height:1;cursor:default}
+.fBar button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700}.fBar button[aria-pressed=true]{background:var(--ambar);color:var(--bg)}
+.foto{position:relative}.foto.sel:not(.leva) .fBar{display:flex}.foto[data-lado=centro] .fBar{left:50%;transform:translateX(-50%);width:max-content}.foto[data-lado=dir] .fBar{left:auto;right:0}.foto.sel .puxa{display:block}
+@media(hover:hover){.foto:hover .puxa{display:block}}
+.pino{color:var(--ambar);width:18px;height:18px}
 @media(min-width:700px){#tiles{grid-template-columns:repeat(6,minmax(0,1fr))}#tiles button{padding:0 12px;font-size:15px}.fotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.agenda{max-width:440px}}
 @media(max-width:700px){.folha{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:26px}#editor[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0}}
 @media(max-width:999px) and (max-height:520px){body{overflow:auto}#app{height:auto;min-height:100dvh}#vista{overflow:visible}}
@@ -139,7 +183,7 @@ dialog::backdrop{background:#161817b8}
 #lado nav button{height:48px;flex:none;padding:0 14px;border-radius:14px;font-weight:600;display:flex;align-items:center;gap:12px}
 #lado nav button[aria-current]{background:var(--campo)}
 #lado nav span{flex:1}#lado nav em{font-style:normal;font-size:13px;color:var(--ambar)}
-#lado #opPC{background:none;color:var(--sec);flex:none;margin-top:auto}
+#lado #opPC{background:none;color:var(--sec);flex:none;justify-content:flex-start}
 #topo{grid-column:2;grid-row:1}#topo h1{font-size:24px}#busca{flex:0 1 380px}
 #topo .ico{background:none;color:var(--sec)}#topo .ico:hover{background:var(--painel);color:var(--ink)}
 #voltar,#menu,#tiles,#mais{display:none!important}
@@ -149,6 +193,19 @@ dialog::backdrop{background:#161817b8}
 .tags{flex-wrap:wrap}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
 #toast{top:auto;bottom:28px}
+#lado .sub{height:38px;padding:0 14px 0 48px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
+#lixPC{height:44px;flex:none;margin-top:auto;padding:0 14px;border-radius:14px;color:var(--sec);font-weight:600;font-size:15px;display:flex;align-items:center;gap:12px}#lixPC[aria-current]{background:var(--campo);color:var(--ink)}
+#lixCel{display:none}
+.emNotas{grid-template-columns:208px 280px minmax(0,1fr)!important}
+.emNotas #direita{display:none!important}
+.emNotas .tags{display:none}
+.emNotas .cols{grid-template-columns:1fr;gap:4px}.emNotas .card{background:none;padding:11px 12px;border-radius:13px}.emNotas .card b{font-size:16px}
+.emNotas .card .corpo{-webkit-line-clamp:2;font-size:14px}.emNotas .card:hover{background:var(--painel)}.emNotas .card.sel{background:var(--sel)}.emNotas .mini{width:44px;height:44px}
+#nota{position:relative;inset:auto;z-index:1;grid-column:3;grid-row:1/3;background:var(--painel);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#nBarra{order:0;grid-column:1;grid-row:1;background:none;border:0;padding:12px 0 8px 18px;flex-wrap:wrap}#nBarra button{width:38px;height:38px}#nBarra button:hover{background:var(--campo)}
+#nTopo{grid-column:2;grid-row:1;padding:12px 14px 8px;align-items:flex-start}#nTopo #nVolta{display:none}#nSalvo{line-height:44px;white-space:nowrap}
+#nCorpo{grid-column:1/3;grid-row:2;padding:6px 28px 40px}#nText{font-size:30px}
+#nota.vazia{display:flex}
 #escolher[open]{position:fixed;margin:0;width:208px;padding:6px;border-radius:16px;background:var(--sel);gap:0;max-height:none}
 #escolher::backdrop{background:none}
 #escolher .cab{display:none}
@@ -159,6 +216,7 @@ dialog::backdrop{background:#161817b8}
 @media(min-width:1280px){
 #app{grid-template-columns:208px minmax(0,1fr) 316px}
 #agenda{display:none!important}
+.emNotas{grid-template-columns:208px 330px minmax(0,1fr)!important}
 #direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto}
 #calPC{background:var(--painel);border-radius:22px;padding:14px;flex:none}
 #transPC{flex:1 0 auto;padding:18px;border:2px dashed #6A706C;border-radius:22px;display:flex;flex-direction:column;gap:10px}
@@ -171,6 +229,7 @@ dialog::backdrop{background:#161817b8}
   <aside id="lado"><h1>Gaveta</h1>
     <button id="novo" class="btn p" data-a="mais"><svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
     <nav id="nav" aria-label="Gavetas"></nav>
+    <button id="lixPC" data-a="ir" data-g="Lixeira"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg><span></span></button>
     <button id="opPC" class="btn" data-a="opcoes">Backup e opções</button></aside>
   <header id="topo">
     <button id="voltar" class="ico" data-a="voltar" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -185,6 +244,24 @@ dialog::backdrop{background:#161817b8}
     <div id="tiles"></div>
     <section id="vista" aria-live="off"></section>
   </main>
+  <section id="nota" aria-label="Nota aberta" hidden>
+    <div id="nTopo"><button id="nVolta" class="ico" data-a="nFecha" aria-label="Fechar nota"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="nSalvo" class="sec" role="status"></span><button id="nMais" class="ico" data-a="nMenu" aria-label="Opções da nota" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button></div>
+    <div id="nBarra" role="toolbar" aria-label="Formatação"></div>
+    <div id="nCorpo"><div id="nFolha">
+      <textarea id="nText" rows="1" aria-label="Título da nota" placeholder="Título"></textarea>
+      <div id="eTags"><span id="eTagsL"></span><input id="eTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="eSug"></span></div>
+      <div id="nDoc"></div>
+      <div id="nAnexos"></div>
+    </div></div>
+    <div id="nMenuCx" hidden>
+      <button data-a="nFixa"><span id="nFixaT"></span><svg class="pino" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg></button>
+      <button data-a="nCopia">Copiar texto</button>
+      <label>Gaveta<select id="nGav"></select></label>
+      <label>Dia<input id="nDia" type="date"></label>
+      <button id="nApaga" data-a="nApaga">Apagar</button>
+    </div>
+    <p id="nVazio">Nenhuma nota aberta.</p>
+  </section>
   <aside id="direita"><div id="calPC"></div><div id="transPC"></div></aside>
 </div>
 <button id="mais" data-a="mais" aria-label="Novo item"><svg width="28" height="28" viewBox="0 0 24 24" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -199,7 +276,6 @@ dialog::backdrop{background:#161817b8}
     <textarea id="eText" rows="1" aria-label="Título" placeholder="Título"></textarea>
     <label class="campo" id="eFoneL">Telefone<input id="eFone" type="tel" autocomplete="off"></label>
     <textarea id="eBody" aria-label="Texto" placeholder="Escreva aqui"></textarea>
-    <div id="eTags"><span id="eTagsL"></span><input id="eTag" aria-label="Adicionar tag" placeholder="+ tag" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="30"><span id="eSug"></span></div>
     <div id="eLinks"></div><div id="eAnexos" style="display:grid;gap:10px"></div>
     <div class="linha"><button class="btn" data-a="clipeE">Anexar</button><button class="btn p" id="eGuardar" data-a="guardarE">Guardar de vez</button></div>
     <div class="linha">
@@ -232,16 +308,18 @@ dialog::backdrop{background:#161817b8}
   <div class="cab"><h2>Backup e opções</h2><button class="ico" data-a="fechaOp" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="btn p" data-a="instalar" id="instalar" hidden>Instalar na tela inicial</button>
   <button class="btn p" data-a="backup">Baixar backup</button>
+  <button class="btn" id="lixCel" data-a="ir" data-g="Lixeira"></button>
   <button class="btn" data-a="restaurar">Restaurar backup</button>
   <p class="sec">Restaurar junta com o que já existe. Se um item estiver nos dois, fica o mais recente.</p>
   <button class="btn" data-a="limpar" id="limpar">Apagar tudo deste aparelho</button>
   <p class="sec" id="conta"></p>
 </dialog>
 
+<script src="editor/editor.js?v=0.6"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.5'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.6'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -264,11 +342,11 @@ const ICO = {
   Carro: 'M5.5 17H3v-4l3-1 2-5h8l2 5 3 1v4h-2.5M14.5 17h-5M6 12h12M5.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14.5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   Contatos: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-5 4-7 8-7s8 2 8 7', Notas: 'M5 3h10l4 4v14H5zM9 11h6M9 15h6',
   Galeria: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15 8.500h.01',
-  Transfer: 'M4 8h15l-4-4M20 16H5l4 4'
+  Transfer: 'M4 8h15l-4-4M20 16H5l4 4', Lixeira: 'M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3'
 };
 const GAV = ['Casa','Carro','Contatos','Notas','Transfer'];               // onde se guarda
 const MENU = ['Casa','Carro','Contatos','Notas','Galeria','Transfer'];    // o que aparece no menu: a Galeria só mostra
-const TELAS = ['Inicio','Calendario', ...MENU];
+const TELAS = ['Inicio','Calendario','Lixeira', ...MENU];
 const svg = n => `<svg width="23" height="23" viewBox="0 0 24 24" style="color:var(--ambar);stroke-width:1.8" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const ehLog = d => d === 'Casa' || d === 'Carro';
 
@@ -305,7 +383,7 @@ const guardaLocal = (k, v) => { try { v ? localStorage.setItem(k, v) : localStor
 const leLocal = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 
 /* ---------- Estado ---------- */
-let itens = [], at = 'Inicio', dia = '', q = '', buscando = false, limite = 60;
+let itens = [], lixo = [], at = 'Inicio', dia = '', q = '', buscando = false, limite = 60;
 let mes = hoje().slice(0, 7), aberto = null, perguntando = '', tag = '', vendo = null, dl = null;
 const pc = matchMedia('(min-width:1000px)'), larga = matchMedia('(min-width:1280px)'); // mesmos cortes do CSS
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
@@ -317,20 +395,22 @@ function toast(t, acao, f) {
 }
 
 /* ---------- Itens ---------- */
-const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', tags: [], files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
+const novo = (d, x = {}) => ({ id: uid(), d, text: '', body: '', phone: '', date: hoje(), todo: false, remind: '', tags: [], doc: null, pin: false, lixo: 0, files: [], created: Date.now(), updated: Date.now(), exp: d === 'Transfer' ? Date.now() + SEMANA_MS : 0, ...x });
 const rotulo = d => ({ Inicio: 'Início', Calendario: 'Calendário' }[d] || d);
 const aqui = () => GAV.includes(at) ? at : 'Notas'; // gaveta de quem cola ou solta algo sem escolher
 const jeito = d => ({ todo: ehLog(d), tags: d === 'Notas' && at === 'Notas' && tag ? [tag] : [] }); // como um item novo começa
-const nome = i => i.text || i.body.split('\n')[0] || i.files[0]?.name || 'Sem título';
+// O texto simples das notas usa '- [ ]', '- ' e '#': nas prévias isso vira sinais discretos
+const limpo = t => t.replace(/^(\s*)- \[x\] /gm, '$1✓ ').replace(/^(\s*)- \[ \] /gm, '$1○ ').replace(/^(\s*)- /gm, '$1• ').replace(/^#{1,2} /gm, '').replace(/\n{2,}/g, '\n').trim();
+const nome = i => i.text || limpo(i.body).split('\n')[0] || i.files[0]?.name || 'Sem título';
 function salvar(i, desenha = true) { i.updated = Date.now(); if (!itens.includes(i)) itens.push(i); const p = gravar([i]); if (desenha) desenhar(); return p; }
-async function apagar(i) {
-  const arqs = (await Promise.all(i.files.map(f => arquivo(f.id)))).filter(Boolean);
-  itens = itens.filter(x => x !== i); await remover([i.id], i.files.map(f => f.id)); desenhar();
-  toast('Apagado', 'Desfazer', async () => { itens.push(i); await gravar([i], arqs); desenhar(); });
-}
-function limparVencidos() {
-  const v = itens.filter(i => i.d === 'Transfer' && i.exp && i.exp < Date.now() && i !== aberto);
+const LIXO_MS = 30 * 864e5;
+function apagar(i) { i.lixo = i.updated = Date.now(); itens = itens.filter(x => x !== i); lixo.push(i); gravar([i]); desenhar(); toast('Foi para a lixeira', 'Desfazer', () => devolve(i)); }
+function devolve(i) { if (!lixo.includes(i)) return; lixo = lixo.filter(x => x !== i); i.lixo = 0; if (i.d === 'Transfer') i.exp = Date.now() + SEMANA_MS; itens.push(i); salvar(i); autoNota(); }
+function acabaCom(l) { lixo = lixo.filter(i => !l.includes(i)); return remover(l.map(i => i.id), l.flatMap(i => i.files.map(f => f.id))); }
+function limparVencidos() { // Transfer com mais de 7 dias e lixeira com mais de 30
+  const v = itens.filter(i => i.d === 'Transfer' && i.exp && i.exp < Date.now() && i !== aberto), l = lixo.filter(i => i.lixo + LIXO_MS < Date.now());
   if (v.length) { itens = itens.filter(i => !v.includes(i)); remover(v.map(i => i.id), v.flatMap(i => i.files.map(f => f.id))); }
+  if (l.length) acabaCom(l);
 }
 function separaContato(t) {
   const m = t.match(/\+?\(?\d[\d\s().-]{6,}\d/); if (!m) return null;
@@ -354,9 +434,10 @@ const preparar = lista => {
   if (grandes.length) toast('Arquivo acima de 25 MB não entra: ' + grandes[0].name);
   return [...lista].filter(f => f.size <= MAX).map(f => ({ id: uid(), name: f.name || 'arquivo', type: f.type, size: f.size, blob: f }));
 };
-async function receber(lista, onde) {
+async function receber(lista, onde, pos) {
   const a = preparar(lista); if (!a.length) return;
   if (onde === 'editor' && aberto) { aberto.files.push(...a.map(({ id, name, type, size }) => ({ id, name, type, size }))); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
+  else if (onde === 'nota' && nota) await poeNaNota(a, pos);
   else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [{ id: f.id, name: f.name, type: f.type, size: f.size }] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
   else if (onde === 'galeria') { const i = novo('Notas', { files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); if (await g) toast(a.length > 1 ? a.length + ' fotos guardadas em Notas' : 'Foto guardada em Notas'); }
   else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
@@ -364,6 +445,7 @@ async function receber(lista, onde) {
 
 /* ---------- Imagens: carrega do banco e guarda o endereço ---------- */
 const urls = new Map();
+async function endereco(id) { if (!urls.has(id)) { const a = await arquivo(id).catch(() => null); if (!a) return ''; urls.set(id, URL.createObjectURL(a.blob)); } return urls.get(id); }
 async function carregaImgs(raiz) {
   for (const im of raiz.querySelectorAll('img[data-f]:not([src])')) {
     const id = im.dataset.f;
@@ -391,7 +473,7 @@ const mini = i => { const f = i.files.find(ehImg); return f ? `<img class="mini"
 
 /* ---------- Desenho das telas ---------- */
 const lembra = i => !i.remind ? '' : i.remind === hoje() ? 'para hoje' : i.remind < hoje() ? 'era para ' + porExtenso(i.remind) : (i.todo ? 'para ' : 'lembrar em ') + porExtenso(i.remind);
-const resumo = i => [!GAV.includes(at) || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? i.body.split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', lembra(i)].filter(Boolean).join(', ');
+const resumo = i => [!GAV.includes(at) || q ? i.d : '', i.phone, i.d !== 'Contatos' && i.text ? limpo(i.body).split('\n')[0].slice(0, 90) : '', i.files.length && (i.text || i.body) ? (i.files.length > 1 ? i.files.length + ' anexos' : 'anexo') : '', lembra(i)].filter(Boolean).join(', ');
 const reg = i => { const s = resumo(i); return `<button class="reg" data-a="abrir" data-id="${esc(i.id)}"><span><b>${esc(nome(i))}</b><span class="sec">${esc(s)}${i.todo ? (s ? ', ' : '') + '<span class="amb">a fazer</span>' : ''}</span></span>${mini(i)}</button>`; };
 function grupos(pares) {
   const g = new Map(); pares.forEach(([d, i]) => { if (!g.has(d)) g.set(d, []); g.get(d).push(i); });
@@ -432,10 +514,17 @@ function agenda() {
 }
 // Notas: tags no alto e cartões embaixo
 const listaTags = () => { const c = new Map(); itens.filter(i => i.d === 'Notas').forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
-function notas(l) {
-  const ts = listaTags(), so = tag ? l.filter(i => i.tags.includes(tag)) : l;
-  return (ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `<button class="tag" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : '')
-    + (dia ? doDia(so) : so.length ? `<div class="cols">${so.sort((a, b) => b.updated - a.updated).slice(0, limite).map(i => `<button class="card" data-a="abrir" data-id="${esc(i.id)}"><span class="abre"><b>${esc(nome(i))}</b>${i.body && i.text ? `<span class="corpo">${esc(i.body)}</span>` : ''}${i.files.length || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), i.files.length ? (i.files.length > 1 ? i.files.length + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${mini(i)}</button>`).join('')}</div>` + mais(so.length) : vazio('Nenhuma nota aqui.'));
+const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
+const botaoTag = (t, n, c) => `<button class="${c}" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">`;
+const PINO = '<svg class="pino" viewBox="0 0 24 24" role="img" aria-label="Fixada"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg>';
+function notas() {
+  const ts = listaTags(), l = listaNotas();
+  return (ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `${botaoTag(t, n, 'tag')}${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : '')
+    + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const corpo = limpo(i.body), an = i.files.filter(f => !ehImg(f)).length; return `<button class="card${i === nota ? ' sel' : ''}" data-a="abrir" data-id="${esc(i.id)}"${i === nota ? ' aria-current="true"' : ''}><span class="abre"><b>${esc(nome(i))}</b>${corpo && i.text ? `<span class="corpo">${esc(corpo.slice(0, 300))}</span>` : ''}${an || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), an ? (an > 1 ? an + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${i.pin ? PINO : ''}${mini(i)}</button>`; }).join('')}</div>` + mais(l.length) : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nenhuma nota aqui.'));
+}
+function lixeira() {
+  const l = [...lixo].sort((a, b) => b.lixo - a.lixo);
+  return l.length ? `<div class="cab"><p class="sec" style="font-size:15px">Cada item some 30 dias depois de apagado.</p><button class="btn" data-a="esvazia">Esvaziar</button></div><div class="cols">${l.map(i => { const n = Math.max(1, Math.ceil((i.lixo + LIXO_MS - Date.now()) / 864e5)); return `<div class="card col"><div class="linha" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(nome(i))}</b><span class="sec">${i.d}, some em ${n} ${n > 1 ? 'dias' : 'dia'}</span></div>${mini(i)}</div><div class="linha"><button class="btn" data-a="devolve" data-id="${esc(i.id)}">Restaurar</button><button class="btn" data-a="deVezMesmo" data-id="${esc(i.id)}">Apagar de vez</button></div></div>`; }).join('')}</div>` : vazio('A lixeira está vazia.');
 }
 // Galeria: todas as fotos, menos as do Transfer, que são temporárias
 const fotos = () => base().sort(recentes).flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia));
@@ -455,7 +544,8 @@ function gaveta() {
   const l = itens.filter(i => i.d === at);
   if (at === 'Transfer') return vazio(AVISO_T) + `<div class="cols">${transfers().map(cartaoTransfer).join('')}</div>`;
   if (at === 'Galeria') return galeria();
-  if (at === 'Notas') return notas(l);
+  if (at === 'Notas') return notas();
+  if (at === 'Lixeira') return lixeira();
   if (dia) return doDia(l);
   if (ehLog(at)) {
     const fazer = l.filter(i => i.todo).sort((a, b) => (a.remind || '9') < (b.remind || '9') ? -1 : (a.remind || '9') > (b.remind || '9') ? 1 : b.created - a.created), ok = l.filter(i => !i.todo).sort(recentes);
@@ -475,16 +565,18 @@ function achados() {
 function desenhar() {
   const L = larga.matches; if ((L && at === 'Calendario') || !TELAS.includes(at)) at = 'Inicio';
   if (tag && !listaTags().some(x => x[0] === tag)) tag = '';
-  const home = at === 'Inicio', nota = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
+  const home = at === 'Inicio', conta = d => { const n = itens.filter(i => i.d === d && (ehLog(d) ? i.todo : d === 'Transfer')).length; return n ? n + (ehLog(d) ? ' a fazer' : '') : ''; };
   $('titulo').textContent = L && dia ? cap(porExtenso(dia)) + (home ? '' : ', ' + at) : rotulo(at);
-  $('voltar').hidden = home; $('lupa').hidden = at === 'Calendario'; $('agenda').hidden = !home || buscando;
-  $('titulo').hidden = !pc.matches && buscando; $('busca').hidden = !buscando;
+  $('voltar').hidden = home; $('lupa').hidden = at === 'Calendario' || at === 'Lixeira'; $('app').classList.toggle('emNotas', pc.matches && at === 'Notas'); $('agenda').hidden = !home || buscando;
+  $('titulo').hidden = buscando && (!pc.matches || at === 'Notas'); $('busca').hidden = !buscando;
   $('busca').placeholder = home ? 'Buscar em tudo' : 'Buscar em ' + at; $('busca').ariaLabel = $('busca').placeholder;
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
   $('tiles').hidden = !home || buscando;
   $('tiles').innerHTML = MENU.map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
-  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${nota(d)}</em></button>`).join('');
-  const v = $('vista'); v.className = at !== 'Galeria' && (q || (dia && at !== 'Notas') || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && at !== 'Galeria' ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
+  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${d === 'Notas' && at === d ? listaTags().map(([t, n]) => `${botaoTag(t, n, 'sub')}<span>#${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button>`).join('') : ''}`).join('');
+  $('lixPC').lastChild.textContent = 'Lixeira' + (lixo.length ? ' (' + lixo.length + ')' : ''); $('lixPC').toggleAttribute('aria-current', at === 'Lixeira'); $('lixCel').textContent = $('lixPC').lastChild.textContent;
+  $('nota').hidden = !(nota || (pc.matches && at === 'Notas')); $('nota').classList.toggle('vazia', !nota);
+  const v = $('vista'); v.className = !['Galeria', 'Notas', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && at !== 'Galeria' && at !== 'Notas' ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
   if (L) {
     $('calPC').innerHTML = calendario();
     $('transPC').innerHTML = `<h2 style="font-size:18px">Transfer</h2><p class="sec">Solte arquivos aqui. ${AVISO_T}</p>` + transfers().slice(0, 6).map(cartaoTransfer).join('');
@@ -497,31 +589,33 @@ function limpaBusca() { q = ''; buscando = false; $('busca').value = ''; }
 let voltando = 0;
 const chegou = () => { clearTimeout(voltando); voltando = 0; irHash(); };
 function saiDaNota() { if (voltando) return; if (location.hash !== '#aberto') return irHash(); voltando = setTimeout(chegou, 400); try { history.back(); } catch { chegou(); } }
-const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
-function ir(d) { at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; tag = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; }
+const irHash = () => { if (voltando) return; try { const h = '#' + (aberto || vendo || (nota && !pc.matches) ? 'aberto' : at.toLowerCase()); if (location.hash !== h) location.hash = h; } catch {} };
+function ir(d, semAuto) { if (nota && d !== 'Notas') soltaNota(); at = d; dia = ''; limite = 60; mes = hoje().slice(0, 7); perguntando = ''; tag = ''; limpaBusca(); irHash(); desenhar(); $('vista').scrollTop = 0; if (!semAuto) autoNota(); }
 addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
+  if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
   if (aberto) fechar(false);
-  if (vendo) fechaFoto(false);
+  if (nota && !pc.matches) fechaNota(false);
   const g = TELAS.find(x => x.toLowerCase() === h); if (g && g !== at) ir(g);
 });
 
 /* ---------- Editor ---------- */
 let espera, ehNovo = false, fezAgora = false, lembAntes = '';
-function novoItem(d) { abrirItem(novo(d, jeito(d)), true); }
+function novoItem(d) { const x = jeito(d); d === 'Notas' ? novaNota(x) : abrirItem(novo(d, x), true); }
 function abrirItem(i, n = false) {
+  if (i.d === 'Notas') return mostraNota(i, n);
   aberto = i; ehNovo = n; fezAgora = false; $('eCopiar').hidden = n; $('ePronto').hidden = !n; $('eText').value = i.text; $('eBody').value = i.body; $('eFone').value = i.phone; $('eDia').value = i.date; $('eDia').max = hoje(); $('eLemb').value = i.remind;
-  $('eTag').value = ''; $('eGav').innerHTML = GAV.map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
+  $('eGav').innerHTML = GAV.map(d => `<option${d === i.d ? ' selected' : ''}>${d}</option>`).join('');
   $('eSalvo').textContent = 'Salva sozinho'; ajustaEditor(); desenhaAnexos(); desenhaLinks();
-  if (!$('editor').open) $('editor').showModal(); if (n) $('eText').focus(); irHash();
+  if (!$('editor').open) $('editor').showModal(); if (n) $('eText').focus(); cresce('eText'); cresce('eBody'); irHash();
 }
 function ajustaEditor() {
-  const i = aberto; $('eTags').hidden = i.d !== 'Notas'; desenhaTags(); $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
+  const i = aberto; $('eFoneL').hidden = i.d !== 'Contatos'; $('eLembL').hidden = !ehLog(i.d); $('eFeito').hidden = !ehLog(i.d); document.querySelectorAll('#eFeito button').forEach((b, n) => b.setAttribute('aria-pressed', !n === i.todo)); $('eGuardar').hidden = i.d !== 'Transfer';
   $('eDia').parentElement.hidden = i.d === 'Transfer'; $('eText').placeholder = i.d === 'Contatos' ? 'Nome' : ehLog(i.d) ? 'O que precisa ser feito?' : 'Título'; $('eBody').placeholder = i.d === 'Contatos' ? 'Observação' : 'Escreva aqui';
 }
 function desenhaTags() {
-  const usa = aberto.tags, p = norm($('eTag').value.replace(/^#/, '').trim()), foco = document.activeElement === $('eTag');
+  const usa = nota.tags, p = norm($('eTag').value.replace(/^#/, '').trim()), foco = document.activeElement === $('eTag');
   $('eTagsL').innerHTML = usa.map(t => `<button class="tag" data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button>`).join('');
   $('eSug').innerHTML = foco ? listaTags().map(x => x[0]).filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
 }
@@ -530,27 +624,29 @@ function poeTag(t) {
   for (let x of t.split(',')) {
     x = x.replace(/^[\s#]+/, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 30); if (!x) continue;
     x = listaTags().map(y => y[0]).find(y => norm(y) === norm(x)) || x; // reaproveita a que já existe, mesmo sem acento
-    if (!aberto.tags.some(y => norm(y) === norm(x))) { aberto.tags.push(x); mudou = true; }
+    if (!nota.tags.some(y => norm(y) === norm(x))) { nota.tags.push(x); mudou = true; }
   }
-  if (mudou && itens.includes(aberto)) salvar(aberto, false); desenhaTags();
+  if (mudou && itens.includes(nota)) salvar(nota); desenhaTags();
 }
 $('eTag').addEventListener('input', e => e.target.value.includes(',') ? poeTag(e.target.value) : desenhaTags());
-$('eTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poeTag(e.target.value); } else if (e.key === 'Backspace' && !e.target.value && aberto.tags.length) { aberto.tags.pop(); if (itens.includes(aberto)) salvar(aberto, false); desenhaTags(); } });
+$('eTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poeTag(e.target.value); } else if (e.key === 'Backspace' && !e.target.value && nota.tags.length) { nota.tags.pop(); if (itens.includes(nota)) salvar(nota); desenhaTags(); } });
 $('eTag').addEventListener('focus', () => desenhaTags());
-$('eTag').addEventListener('blur', e => { if (aberto) e.target.value.trim() ? poeTag(e.target.value) : desenhaTags(); });
+$('eTag').addEventListener('blur', e => { if (nota) e.target.value.trim() ? poeTag(e.target.value) : desenhaTags(); });
 $('eSug').addEventListener('mousedown', e => e.preventDefault()); // escolher uma sugestão não tira o cursor do campo
 function desenhaAnexos() {
-  $('eAnexos').innerHTML = aberto.files.map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs($('eAnexos'));
+  const cx = $(aberto ? 'eAnexos' : 'nAnexos'); cx.innerHTML = (aberto ? aberto.files : nota.files.filter(f => !ehImg(f))).map(f => `<div class="anexo">${ehImg(f) ? `<img data-f="${esc(f.id)}" alt="${esc(f.name)}">` : ''}<div><span>${esc(f.name)}, ${tam(f.size)}</span><button class="btn" data-a="baixar" data-id="${esc(f.id)}">Baixar</button><button class="ico" data-a="tiraAnexo" data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.name)}">×</button></div></div>`).join(''); carregaImgs(cx);
 }
 function desenhaLinks() { const l = [...new Set(($('eText').value + '\n' + $('eBody').value).match(/https?:\/\/[^\s<>"]+/g) || [])]; $('eLinks').innerHTML = l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(''); }
 function lerEditor() { if (!aberto) return; clearTimeout(espera); espera = 0; const i = aberto; i.text = $('eText').value; i.body = $('eBody').value; i.phone = $('eFone').value; salvar(i, false).then(ok => { if (ok && !espera) guardaLocal('gaveta-urgente', ''); $('eSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; }); }
 for (const id of ['eText', 'eBody', 'eFone']) $(id).addEventListener('input', () => {
   if (id === 'eText' && $('eText').value.includes('\n')) { const [t, ...x] = $('eText').value.split('\n'); $('eText').value = t; $('eBody').value = [x.join('\n').trim(), $('eBody').value].filter(Boolean).join('\n'); }
-   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, tags: aberto.tags, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); desenhaLinks(); });
+   $('eSalvo').textContent = 'Salvando…'; guardaLocal('gaveta-urgente', JSON.stringify({ id: aberto.id, novo: !itens.includes(aberto), d: aberto.d, todo: aberto.todo, tags: aberto.tags, em: Date.now(), text: $('eText').value, body: $('eBody').value, phone: $('eFone').value })); clearTimeout(espera); espera = setTimeout(lerEditor, 350); if (id !== 'eFone') cresce(id); desenhaLinks(); });
 $('eText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('eBody').focus(); } });
 $('eDia').addEventListener('change', e => { if (e.target.value && e.target.value <= hoje()) { aberto.date = e.target.value; salvar(aberto); } else e.target.value = aberto.date; });
 $('eLemb').addEventListener('change', e => { aberto.remind = e.target.value; salvar(aberto); });
-$('eGav').addEventListener('change', e => { const i = aberto; i.d = e.target.value; i.exp = i.d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (!ehLog(i.d)) { i.todo = false; i.remind = ''; $('eLemb').value = ''; fezAgora = false; } else if (ehNovo && !fezAgora) i.todo = true; ajustaEditor(); if (!ehNovo || itens.includes(i)) salvar(i); });
+$('eGav').addEventListener('change', e => { const i = aberto; i.d = e.target.value;
+  if (i.d === 'Notas') { if (espera) lerEditor(); i.todo = false; i.remind = ''; i.exp = 0; fezAgora = false; ehNovo = false; if (itens.includes(i)) salvar(i, false); fechar(); return itens.includes(i) ? mostraNota(i) : novaNota({}); }
+  i.exp = i.d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (!ehLog(i.d)) { i.todo = false; i.remind = ''; $('eLemb').value = ''; fezAgora = false; } else if (ehNovo && !fezAgora) i.todo = true; ajustaEditor(); if (!ehNovo || itens.includes(i)) salvar(i); });
 function fechar(hash = true) {
   if (!aberto) return; if ($('eTag').value.trim()) poeTag($('eTag').value); if (espera) lerEditor(); const i = aberto, n = ehNovo; aberto = null; ehNovo = false; $('editor').close();
   const vazia = !i.text.trim() && !i.body.trim() && !i.phone.trim() && !i.files.length;
@@ -573,9 +669,70 @@ $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
 for (const d of ['editor', 'opcoes', 'escolher']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
+/* ---------- Nota aberta ---------- */
+// Firefox ainda não faz a caixa crescer sozinha pelo CSS
+const cresce = CSS.supports('field-sizing', 'content') ? () => {} : id => { const c = $(id); c.style.height = 'auto'; c.style.height = c.scrollHeight + 'px'; };
+let nota = null, nNova = false, nSuja = false, esperaN = 0, ed = null, nFiles = new Map(); // nFiles: tudo que passou pela nota aberta, para o desfazer funcionar
+const adotando = new Set(), E = self.EditorNota;
+const FERRAMENTAS = [['negrito', 'Negrito', 'B'], ['italico', 'Itálico', '<i style="font-weight:600">I</i>'], ['titulo', 'Título', 'T'], ['subtitulo', 'Subtítulo', '<span style="font-size:13px">T</span>'], ['lista', 'Lista', 'M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01'], ['numeros', 'Lista numerada', 'M10 6h10M10 12h10M10 18h10M4 5l1.500-1v5M4 14.500c0-1.500 2.500-1.500 2.500 0 0 1.200-2.500 2-2.500 3.500h2.500'], ['marcar', 'Lista de marcar', 'M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 6h8M12 13h8M5 19.500h15'], ['anexa', 'Pôr foto ou arquivo', 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a1.800 1.800 0 0 1-2.500-2.500L14.500 7.500'], ['desfaz', 'Desfazer', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['refaz', 'Refazer', 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3']];
+$('nBarra').innerHTML = FERRAMENTAS.map(([a, n, d]) => `<button data-a="nFaz" data-f="${a}" aria-label="${n}" title="${n}">${d[0] === 'M' ? `<svg width="20" height="20" viewBox="0 0 24 24"><path d="${d}"/></svg>` : d}</button>`).join('');
+$('nBarra').addEventListener('mousedown', e => e.preventDefault()); // não tira o cursor do texto
+function pintaBarra() { if (ed) $('nBarra').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', ed.ativo(b.dataset.f)); b.disabled = !ed.pode(b.dataset.f); }); }
+const metaDe = ({ id, name, type, size }) => ({ id, name, type, size });
+const vaziaNota = i => !i.text.trim() && !i.body.trim() && !i.files.length;
+
+function abrirNota(i, nova = false) {
+  if (nota === i) return; soltaNota(); if (!E) return toast('O editor não carregou. Recarregue a página.');
+  nota = i; nNova = nova; nSuja = false; nFiles = new Map(i.files.map(f => [f.id, f]));
+  $('nText').value = i.text; $('nSalvo').textContent = ''; $('eTag').value = ''; $('nMenuCx').hidden = true; $('nMais').setAttribute('aria-expanded', false);
+  ed = E.criar({ onde: $('nDoc'), doc: i.doc && E.paraTexto(i.doc) === i.body ? i.doc : null, texto: i.body, mudou: mudouNota, selecao: pintaBarra, carrega: endereco, abre: verFoto, arquivos: (f, pos) => receber(f, 'nota', pos) });
+  const dentro = new Set(E.fotosDe(ed.doc())), fora = i.files.filter(f => ehImg(f) && !dentro.has(f.id)); // fotos de antes do editor, ou do Compartilhar, vão para o fim
+  if (fora.length) ed.foto(fora.map(f => ({ id: f.id, w: pc.matches ? 60 : 100 })), 0, true);
+  desenhaTags(); desenhaAnexos(); pintaBarra(); $('nCorpo').scrollTop = 0; $('nota').hidden = false; $('nota').classList.remove('vazia'); cresce('nText');
+}
+function mostraNota(i, nova = false) { if (pc.matches && at !== 'Notas') ir('Notas', true); abrirNota(i, nova); irHash(); desenhar(); }
+function novaNota(x) { mostraNota(novo('Notas', x), true); $('nText').focus(); }
+function autoNota() { if (pc.matches && at === 'Notas' && !nota) { const i = listaNotas()[0]; if (i) { abrirNota(i); desenhar(); } } }
+function mudouNota() {
+  if (!nota || !ed) return; nSuja = true; $('nSalvo').textContent = 'Salvando…'; const doc = ed.doc();
+  for (const id of E.fotosDe(doc)) if (!nFiles.has(id)) adota(id);
+  guardaLocal('gaveta-urgente', JSON.stringify({ id: nota.id, novo: !itens.includes(nota), d: 'Notas', tags: nota.tags, em: Date.now(), text: $('nText').value, body: E.paraTexto(doc), phone: '', doc }));
+  clearTimeout(esperaN); esperaN = setTimeout(lerNota, 350);
+}
+function lerNota() {
+  clearTimeout(esperaN); esperaN = 0; if (!nota || !nSuja) return; const i = nota; nSuja = false;
+  i.text = $('nText').value; i.doc = ed.doc(); i.body = E.paraTexto(i.doc); const dentro = new Set(E.fotosDe(i.doc)); i.files = [...nFiles.values()].filter(f => !ehImg(f) || dentro.has(f.id));
+  if (vaziaNota(i) && !itens.includes(i)) { guardaLocal('gaveta-urgente', ''); $('nSalvo').textContent = ''; return; }
+  salvar(i).then(ok => { if (ok && !esperaN) guardaLocal('gaveta-urgente', ''); if (nota === i && !esperaN) $('nSalvo').textContent = ok ? (banco ? 'Salvo' : 'Só na memória') : 'Não salvou'; });
+}
+// Foto copiada de outra nota ganha uma cópia própria, para apagar uma não estragar a outra
+async function adota(id) {
+  if (adotando.has(id)) return; adotando.add(id); const n = nota, a = await arquivo(id).catch(() => null);
+  if (a && nota === n) { const c = { ...a, id: uid() }; nFiles.set(c.id, metaDe(c)); await gravar([], [c]); if (nota === n) ed.trocaFoto(id, c.id); } adotando.delete(id);
+}
+async function poeNaNota(a, pos) {
+  const n = nota, im = a.filter(ehImg); a.forEach(f => nFiles.set(f.id, metaDe(f))); const g = gravar([], a);
+  const ws = await Promise.all(im.map(async f => { try { const m = await createImageBitmap(f.blob), w = m.width; m.close(); return Math.max(20, Math.min(pc.matches ? 60 : 100, Math.round(w / devicePixelRatio / ed.largura() * 100))); } catch { return 60; } }));
+  if (nota !== n) return; if (im.length) ed.foto(im.map((f, k) => ({ id: f.id, w: ws[k] })), pos);
+  mudouNota(); lerNota(); desenhaAnexos(); await g;
+}
+// Solta a nota: salva o que falta, joga fora as fotos tiradas e descarta nota em branco
+function soltaNota() {
+  if (!nota) return; if ($('eTag').value.trim()) poeTag($('eTag').value); lerNota(); const i = nota, usa = new Set(i.files.map(f => f.id)), sobra = [...nFiles.keys()].filter(id => !usa.has(id));
+  if (sobra.length) remover([], sobra); if (vaziaNota(i) && itens.includes(i)) { itens = itens.filter(x => x !== i); remover([i.id], []); }
+  nota = null; const e = ed; ed = null; e.fim(); $('nMenuCx').hidden = true;
+}
+function fechaNota(hash = true) { if (!nota) return; const n = nNova && nota; soltaNota(); if (n && itens.includes(n)) toast('Guardado em Notas'); if (hash) saiDaNota(); desenhar(); }
+$('nText').addEventListener('input', () => { const v = $('nText').value; if (v.includes('\n')) { const [t, ...x] = v.split('\n'); $('nText').value = t; const c = x.join('\n').trim(); if (c) ed.editor.commands.insertContentAt(0, E.deTexto(c).content); } cresce('nText'); mudouNota(); });
+$('nText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ed.foco('start'); } });
+$('nDoc').addEventListener('mousedown', e => { if (e.target === $('nDoc')) { e.preventDefault(); ed?.foco('end'); } });
+$('nDia').addEventListener('change', e => { if (e.target.value && e.target.value <= hoje()) { nota.date = e.target.value; if (itens.includes(nota)) salvar(nota); } else e.target.value = nota.date; });
+$('nGav').addEventListener('change', e => { const i = nota, d = e.target.value; soltaNota(); i.d = d; i.todo = ehLog(d); i.exp = d === 'Transfer' ? Date.now() + SEMANA_MS : 0; if (itens.includes(i)) { salvar(i, false); toast('Foi para ' + d); } saiDaNota(); desenhar(); autoNota(); });
+
 /* ---------- Foto aberta ---------- */
 function verFoto(id) {
-  const l = fotos().map(x => ({ f: x.f, id: x.i.id })), n = l.findIndex(x => x.f.id === id); if (n < 0) return;
+  if (nota) lerNota();
+  const l = nota ? E.fotosDe(ed.doc()).filter(x => nFiles.has(x)).map(x => ({ f: nFiles.get(x), id: nota.id })) : fotos().map(x => ({ f: x.f, id: x.i.id })), n = l.findIndex(x => x.f.id === id); if (n < 0) return;
   vendo = { l, n }; mostraFoto(); if (!$('foto').open) $('foto').showModal(); irHash();
 }
 async function mostraFoto() {
@@ -602,8 +759,8 @@ async function baixar(nomeArq, blob) {
 }
 const b64 = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = erro; r.readAsDataURL(blob); });
 async function backup() {
-  toast('Preparando o backup…'); const partes = ['{"app":"gaveta","v":1,"em":"' + new Date().toISOString() + '","itens":' + JSON.stringify(itens) + ',"arquivos":['];
-  let n = 0; for (const f of itens.flatMap(i => i.files)) { const a = await arquivo(f.id); if (a) partes.push((n++ ? ',' : '') + JSON.stringify({ id: a.id, name: a.name, type: a.type, size: a.size, data: await b64(a.blob) })); }
+  if (nota) lerNota(); const todos = itens.concat(lixo); toast('Preparando o backup…'); const partes = ['{"app":"gaveta","v":1,"em":"' + new Date().toISOString() + '","itens":' + JSON.stringify(todos) + ',"arquivos":['];
+  let n = 0; for (const f of todos.flatMap(i => i.files)) { const a = await arquivo(f.id); if (a) partes.push((n++ ? ',' : '') + JSON.stringify({ id: a.id, name: a.name, type: a.type, size: a.size, data: await b64(a.blob) })); }
   partes.push(']}'); if (await baixar('gaveta-' + VERSAO.replace(' ', '-') + '-backup-' + hoje() + '.json', new Blob(partes, { type: 'application/json' }))) toast('Backup baixado');
 }
 const DATA = /^\d{4}-\d{2}-\d{2}$/, txt = v => typeof v === 'string' ? v : '';
@@ -611,15 +768,18 @@ const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t)
 function confere(x) {
   if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
   if (!x || typeof x.id !== 'string' || !GAV.includes(x.d)) return null;
-  return { id: x.id, d: x.d, tags: confereTags(x.tags), text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
+  return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
 async function restaurar(f) {
   try {
     const j = JSON.parse(await f.text()); if (j.app !== 'gaveta' || !Array.isArray(j.itens)) throw 0;
-    const entram = j.itens.map(confere).filter(x => x && !(itens.find(i => i.id === x.id)?.updated >= x.updated)), ids = new Set(entram.flatMap(i => i.files.map(a => a.id))), arqs = [];
+    soltaNota();
+    // O mais recente vence; mas item vivo no backup volta mesmo que aqui esteja na lixeira, e nunca o contrário
+    const entra = x => { const v = itens.find(i => i.id === x.id), m = lixo.find(i => i.id === x.id); return v ? !x.lixo && x.updated > v.updated : m ? !x.lixo || x.updated > m.updated : true; };
+    const entram = j.itens.map(confere).filter(x => x && entra(x)), ids = new Set(entram.flatMap(i => i.files.map(a => a.id))), arqs = [];
     for (const a of j.arquivos || []) if (ids.has(a.id)) arqs.push({ id: a.id, name: txt(a.name), type: txt(a.type), size: Number(a.size) || 0, blob: new Blob([Uint8Array.from(atob(a.data), c => c.charCodeAt(0))], { type: txt(a.type) }) });
     if (!await gravar(entram, arqs)) return;
-    const novos = new Set(entram.map(i => i.id)); itens = itens.filter(i => !novos.has(i.id)).concat(entram); limparVencidos(); $('opcoes').close(); desenhar(); toast(entram.length ? entram.length + (entram.length > 1 ? ' itens restaurados' : ' item restaurado') : 'Já estava tudo aqui');
+    const novos = new Set(entram.map(i => i.id)); itens = itens.filter(i => !novos.has(i.id)).concat(entram.filter(i => !i.lixo)); lixo = lixo.filter(i => !novos.has(i.id)).concat(entram.filter(i => i.lixo)); limparVencidos(); $('opcoes').close(); desenhar(); autoNota(); toast(entram.length ? entram.length + (entram.length > 1 ? ' itens restaurados' : ' item restaurado') : 'Já estava tudo aqui');
   } catch { toast('Este arquivo não é um backup da Gaveta'); }
 }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch { toast('O navegador não deixou copiar'); } }
@@ -661,13 +821,21 @@ const acoes = {
   cOnde: (i, b) => perguntaOnde(b.dataset.g), cSair: () => $('chegou').close(),
   cGuardar: async (i, b) => { const arqs = vindos, t = $('cTexto').value; $('chegou').close(); if (await criar(b.dataset.g, t, arqs, !!b.dataset.t) && instalado()) navigator.storage?.persist?.().catch(() => {}); },
   instalar: async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; },
-  ir: (i, b) => ir(b.dataset.g), voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
+  ir: (i, b) => { if ($('opcoes').open) $('opcoes').close(); ir(b.dataset.g); }, voltar: () => ir('Inicio'), abrir: i => { if (vendo) { vendo = null; $('foto').close(); $('fImg').removeAttribute('src'); } abrirItem(i); }, fechar: () => fechar(),
   lupa: () => { buscando = !buscando; q = ''; $('busca').value = ''; desenhar(); if (buscando) $('busca').focus(); },
   dia: (i, b) => { dia = dia === b.dataset.d ? '' : b.dataset.d; if (at === 'Transfer') { at = 'Inicio'; irHash(); } limpaBusca(); desenhar(); },
   mesAntes: () => mudaMes(-1), mesDepois: () => mudaMes(1), mesHoje: () => { mes = hoje().slice(0, 7); dia = ''; desenhar(); },
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
   filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
-  poeTag: (i, b) => { poeTag(b.dataset.t); $('eTag').focus(); }, tiraTag: (i, b) => { aberto.tags = aberto.tags.filter(t => t !== b.dataset.t); if (itens.includes(aberto)) salvar(aberto, false); desenhaTags(); },
+  poeTag: (i, b) => { poeTag(b.dataset.t); $('eTag').focus(); }, tiraTag: (i, b) => { nota.tags = nota.tags.filter(t => t !== b.dataset.t); if (itens.includes(nota)) salvar(nota); desenhaTags(); },
+  nFecha: () => fechaNota(), nFaz: (i, b) => b.dataset.f === 'anexa' ? $('arquivos').click() : ed.faz(b.dataset.f),
+  nMenu: () => { const m = $('nMenuCx'); m.hidden = !m.hidden; $('nMais').setAttribute('aria-expanded', !m.hidden); if (!m.hidden) { $('nFixaT').textContent = nota.pin ? 'Tirar do topo' : 'Fixar no topo'; $('nGav').innerHTML = GAV.map(d => `<option${d === 'Notas' ? ' selected' : ''}>${d}</option>`).join(''); $('nDia').max = hoje(); $('nDia').value = nota.date; } },
+  nFixa: () => { const i = nota, u = i.updated; i.pin = !i.pin; $('nMenuCx').hidden = true; if (itens.includes(i)) { gravar([i]); i.updated = u; desenhar(); } toast(i.pin ? 'Fixada no topo' : 'Saiu do topo'); },
+  nCopia: () => { lerNota(); $('nMenuCx').hidden = true; copiar([$('nText').value, nota.body].filter(Boolean).join('\n')); },
+  nApaga: () => { const i = nota; soltaNota(); saiDaNota(); if (itens.includes(i)) apagar(i); else desenhar(); autoNota(); },
+  devolve: (i, b) => { const x = lixo.find(y => y.id === b.dataset.id); if (x) { devolve(x); toast('Voltou para ' + x.d); } },
+  deVezMesmo: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; return; } await acabaCom(lixo.filter(y => y.id === b.dataset.id)); desenhar(); },
+  esvazia: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Esvaziar mesmo?'; return; } await acabaCom([...lixo]); desenhar(); toast('Lixeira vazia'); },
   verFoto: (i, b) => verFoto(b.dataset.f), fFecha: () => fechaFoto(), fAntes: () => passaFoto(-1), fDepois: () => passaFoto(1),
   mais: () => { if (at === 'Galeria') return $('fotosIn').click(); if (GAV.includes(at)) return novoItem(at); $('escolhas').innerHTML = GAV.map(d => `<button data-a="escolhe" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join(''); const e = $('escolher'), c = $('novo').getBoundingClientRect(); e.style.left = pc.matches ? c.left + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); pc.matches ? $('escolhas').firstChild.focus() : e.focus(); },
   escolhe: (i, b) => { $('escolher').close(); novoItem(b.dataset.g); }, naoEscolher: () => $('escolher').close(),
@@ -680,53 +848,66 @@ const acoes = {
   copiar: () => copiar([$('eText').value, $('eFoneL').hidden ? '' : $('eFone').value, $('eBody').value].filter(Boolean).join('\n')), copiaFone: i => copiar(i.phone),
   clipeE: () => $('arquivos').click(),
   baixar: async (i, b) => { const a = await arquivo(b.dataset.id); a ? baixar(a.name, a.blob) : toast('Não achei este arquivo'); },
-  tiraAnexo: async (i, b) => { const it = aberto, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); await gravar([it], a ? [a] : []); if (aberto === it) desenhaAnexos(); desenhar(); }); },
-  opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
+  tiraAnexo: async (i, b) => { if (nota && !aberto) lerNota(); const it = aberto || nota, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); if (nota === it) nFiles.delete(f.id); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); if (nota === it) nFiles.set(f.id, f); await gravar([it], a ? [a] : []); if (aberto === it || nota === it) desenhaAnexos(); desenhar(); }); },
+  opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = (lixo.length ? lixo.length + ' na lixeira. ' : '') + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
   backup, restaurar: () => $('restaura').click(),
-  limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } const l = itens; itens = []; guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
+  limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } soltaNota(); const l = itens.concat(lixo); itens = []; lixo = []; guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
 };
 function mudaMes(n) { const [a, m] = mes.split('-').map(Number); mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7); dia = ''; desenhar(); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a](i, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a]?.(i, b); });
+document.addEventListener('click', e => { if (!$('nMenuCx').hidden && !e.target.closest('#nMenuCx,#nMais')) { $('nMenuCx').hidden = true; $('nMais').setAttribute('aria-expanded', false); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nMenuCx').hidden) { $('nMenuCx').hidden = true; $('nMais').focus(); } });
 // Busca aberta e vazia fecha ao clicar fora
 document.addEventListener('click', e => { if (buscando && !q && !e.target.closest('#busca,#lupa')) { limpaBusca(); desenhar(); } });
 $('busca').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); limpaBusca(); desenhar(); } });
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && pc.matches && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector('dialog[open]') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (!buscando) acoes.lupa(); $('busca').focus(); }
+  if (e.key === '/' && pc.matches && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (!buscando) acoes.lupa(); $('busca').focus(); }
   const o = [...$('escolhas').children], n = o.indexOf(document.activeElement);
   if ($('escolher').open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); o[(n + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length].focus(); }
 });
 $('busca').addEventListener('input', e => { q = e.target.value.trim(); dia = ''; limite = 60; desenhar(); });
-$('arquivos').addEventListener('change', e => { receber(e.target.files, 'editor'); e.target.value = ''; });
+$('arquivos').addEventListener('change', e => { receber(e.target.files, aberto ? 'editor' : 'nota'); e.target.value = ''; });
 $('fotosIn').addEventListener('change', e => { receber(e.target.files, 'galeria'); e.target.value = ''; });
 $('restaura').addEventListener('change', e => { if (e.target.files[0]) restaurar(e.target.files[0]); e.target.value = ''; });
 document.addEventListener('paste', e => {
+  if (e.defaultPrevented) return;
   if (['opcoes', 'chegou', 'escolher', 'foto'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])], t = e.clipboardData?.getData('text/plain') || '';
+  if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : at === 'Transfer' ? 'transfer' : 'item'); }
-  else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); novoItem(aqui()); $('eText').value = t.trim(); $('eText').dispatchEvent(new Event('input')); }
+  else if (t.trim() && !aberto && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); const d = aqui(), c = $(d === 'Notas' ? 'nText' : 'eText'); novoItem(d); c.value = t.trim(); c.dispatchEvent(new Event('input')); }
 });
-const alvo = e => aberto ? 'editor' : at === 'Transfer' || e.target.closest?.('#transPC') ? 'transfer' : 'item';
+const alvo = e => aberto ? 'editor' : nota && e.target.closest?.('#nota') ? 'nota' : at === 'Transfer' || e.target.closest?.('#transPC') ? 'transfer' : 'item';
 const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
-document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui() }[alvo(e)]; });
+document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui() }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
-document.addEventListener('drop', e => { if (!temArq(e)) return; e.preventDefault(); $('solte').hidden = true; receber(e.dataTransfer.files, alvo(e)); });
-for (const m of [pc, larga]) m.addEventListener('change', () => { if ($('escolher').open) $('escolher').close(); desenhar(); });
-addEventListener('pagehide', () => espera && lerEditor());
+document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); receber(e.dataTransfer.files, alvo(e)); });
+for (const m of [pc, larga]) m.addEventListener('change', () => { if ($('escolher').open) $('escolher').close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
+addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); });
 let diaAtual = hoje();
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); } else virada(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });
 function virada() { const n = itens.length; limparVencidos(); if (hoje() !== diaAtual || n !== itens.length) { diaAtual = hoje(); desenhar(); } }
 setInterval(virada, 6e4);
-const ler = async () => { const l = await mexer('readonly', i => i.getAll()); itens = l.map(confere).filter(Boolean); return new Set(l.filter(x => x.d === 'Trabalho').map(x => x.id)); };
-if (canal) canal.onmessage = async () => { if (aberto || vendo || !banco) return; await ler(); desenhar(); };
+const ler = async () => { const l = await mexer('readonly', i => i.getAll()); const t = l.map(confere).filter(Boolean); itens = t.filter(i => !i.lixo); lixo = t.filter(i => i.lixo); return new Set(l.filter(x => x.d === 'Trabalho').map(x => x.id)); };
+if (canal) canal.onmessage = async () => { // outra aba mudou alguma coisa
+  if (aberto || vendo || !banco) return; await ler();
+  if (nota) { const v = nota, k = itens.findIndex(i => i.id === v.id); if (k >= 0 && (nSuja || itens[k].updated <= v.updated)) itens[k] = v; else if (k >= 0) { const e = ed; nota = null; ed = null; e.fim(); abrirNota(itens[k]); } else if (lixo.some(i => i.id === v.id)) { const e = ed; nota = null; ed = null; e.fim(); if (!pc.matches) saiDaNota(); } }
+  desenhar(); autoNota();
+};
 
 /* ---------- Início ---------- */
 function recuperaUrgente() {
   try {
     const u = JSON.parse(leLocal('gaveta-urgente') || 'null'); if (u?.d === 'Trabalho') { u.d = 'Notas'; u.tags = ['trabalho']; }
     const i = u && (itens.find(x => x.id === u.id) || (u.novo && GAV.includes(u.d) && (u.text + u.body + u.phone).trim() ? novo(u.d, { id: u.id, todo: u.todo === true, tags: confereTags(u.tags), updated: 0 }) : null));
-    if (i && u.em > i.updated) { i.text = txt(u.text); i.body = txt(u.body); i.phone = txt(u.phone); salvar(i, false).then(ok => ok && guardaLocal('gaveta-urgente', '')); }
+    if (i && u.em > i.updated) { i.text = txt(u.text); i.body = txt(u.body); i.phone = txt(u.phone); if (u.doc?.type === 'doc') i.doc = u.doc; salvar(i, false).then(ok => ok && guardaLocal('gaveta-urgente', '')); }
     else if (u) guardaLocal('gaveta-urgente', '');
   } catch { guardaLocal('gaveta-urgente', ''); }
+}
+// Fotos que ficaram sem dono (página fechada no meio de uma edição) são apagadas depois de um dia
+async function faxina() {
+  if (!banco) return; try { const ids = await mexer('readonly', (i, a) => a.getAllKeys()), usa = new Set(itens.concat(lixo).flatMap(i => i.files.map(f => f.id)));
+  const v = ids.filter(k => !usa.has(k) && !nFiles.has(k) && /^[0-9a-z]{13,15}$/.test(k) && parseInt(k.slice(0, 8), 36) < Date.now() - 864e5); if (v.length) remover([], v); } catch {}
 }
 async function iniciar(s = {}) {
   desenhar();
@@ -737,14 +918,14 @@ async function iniciar(s = {}) {
   const h = location.hash.slice(1); at = s?.at || TELAS.find(x => x.toLowerCase() === h) || 'Inicio';
   guardaLocal('gaveta-rascunho', ''); guardaLocal('gaveta-trabalho', '');
   recuperaUrgente();
-  desenhar(); const i = itens.find(x => x.id === s?.aberto); if (i) abrirItem(i);
+  desenhar(); const i = itens.find(x => x.id === s?.aberto); if (i) abrirItem(i); autoNota(); faxina();
   await chegada();
   if (instalado()) navigator.storage?.persist?.().catch(() => {}); // pede ao celular para não apagar os dados sozinho
   try { dl = await self.claude?.use?.('downloads') || null; } catch {}
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sem modo offline', e));
 const hot = self.claude?.hot;
-hot?.snapshot?.(() => { if (espera) lerEditor(); return { at, aberto: aberto?.id }; });
+hot?.snapshot?.(() => { if (espera) lerEditor(); lerNota(); return { at, aberto: aberto?.id }; });
 hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data ?? {});
 }
 </script>
