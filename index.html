@@ -14,7 +14,9 @@
 @font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fonte/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:dark;--bg:#232524;--painel:#2D302F;--campo:#393D3B;--sel:#414543;--ink:#E6E5E0;--sec:#AEB1AB;--ambar:#EBB454;
 /* cor de cada tipo de arquivo: um tema novo só precisa trocar estas variáveis */
---t-pdf:#E8736A;--t-texto:#74A9E6;--t-planilha:#6FBF82;--t-slides:#E8975A;--t-zip:#E6CF62;--t-arte:#AB8FE0;--t-midia:#DE8BB4;--t-outro:#A5A9A5;--t-ink:#1B1C1C}
+--t-pdf:#E8736A;--t-texto:#74A9E6;--t-planilha:#6FBF82;--t-slides:#E8975A;--t-zip:#E6CF62;--t-arte:#AB8FE0;--t-midia:#DE8BB4;--t-outro:#A5A9A5;--t-ink:#1B1C1C;
+/* bolinhas das tags */
+--b-cinza:#8D928D;--b-vermelho:#E8655B;--b-laranja:#EC9147;--b-amarelo:#EFCF4D;--b-verde:#68C07C;--b-ciano:#4FC1C4;--b-azul:#6AA3EA;--b-roxo:#A886E6;--b-rosa:#E585B5}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
@@ -47,8 +49,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .cols .card{align-items:flex-start}
 .tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .tag{min-height:44px;padding:0 14px;border-radius:14px;background:var(--painel);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;flex:none;max-width:100%;overflow-wrap:anywhere}
+.pinta{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--b);flex:none}
+.tg{display:inline-flex;align-items:center;gap:6px;margin-left:10px;max-width:100%;vertical-align:bottom}.tg:first-child{margin-left:0}
+.duo{padding:0}.duo button{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding-right:14px;overflow-wrap:anywhere}.duo .cor{width:34px;padding:0 8px 0 14px;flex:none}
+#corMenu h2{font-size:16px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}#cores{display:grid;grid-template-columns:repeat(5,44px);gap:6px;justify-content:start}
+#cores button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#cores .pinta{width:28px;height:28px}#cores [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .tag i{font-style:normal;color:var(--sec);font-weight:500}
-.tag[aria-pressed=true]{background:var(--ambar);color:var(--bg)}.tag[aria-pressed=true] i{color:inherit}
+.tag.on{background:var(--ambar);color:var(--bg)}.tag.on i{color:inherit}.tag.on .pinta{box-shadow:0 0 0 2px var(--bg)}
 #eTags,#dTags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #eTags .tag,#dTags .tag{background:var(--sel)}#eTags .sug,#dTags .sug{background:none;box-shadow:inset 0 0 0 1px #6A706C;color:var(--sec)}
 #eTagsL,#eSug,#dTagsL,#dSug{display:contents}
@@ -214,16 +221,22 @@ dialog::backdrop{background:#161817b8}
 #topo .ico{background:none;color:var(--sec)}#topo .ico:hover{background:var(--painel);color:var(--ink)}
 #voltar,#menu,#tiles,#mais{display:none!important}
 #vista{padding-bottom:26px!important}
+#nText{scrollbar-width:none}
+#vista:not(.painel),#lado,#direita{scrollbar-gutter:stable;margin-right:-18px;padding-right:8px} /* a barra fica no vão entre as colunas, longe do conteúdo */
 #meio{grid-column:2;grid-row:2}
 #vista.painel{border-radius:22px;padding:22px 26px}
 .tags{display:none}
 .lin{padding:0 6px 0 10px;border-radius:0}.lin .abre{min-height:50px;padding:4px 0}.lin .tipo{width:36px;height:36px}.lin .sub2{display:none}
-.lin .col,.cabLin .col{display:block;width:80px}.lin .cD,.cabLin .cD{width:150px}
+.listaCx{container-type:inline-size}
+.lin .col,.cabLin .col{display:block;width:72px}.lin .c-tipo,.cabLin .c-tipo{width:56px}.lin .c-data,.cabLin .c-data{width:138px}.lin .c-tag,.cabLin .c-tag{width:130px}.lin .c-tag{overflow:hidden;white-space:nowrap}.lin .c-tag .tg{margin:0 8px 0 0}
+@container(max-width:760px){.lin .c-tipo,.cabLin .c-tipo{display:none}.lin .c-tag,.cabLin .c-tag{width:104px}}
 .cabLin{display:flex;align-items:center;gap:12px;padding:0 50px 0 58px;border-bottom:1px solid var(--sel)}.cabLin button{height:36px;color:var(--sec);font-size:14px;font-weight:600;white-space:nowrap}.cabLin button:first-child{flex:1}.cabLin [aria-pressed=true]{color:var(--ambar)}
-#verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop{background:none}#verMenu .cab{display:none}
+#verMenu[open]{position:fixed;margin:0;width:300px;padding:14px;border-radius:18px;background:var(--campo)}#verMenu::backdrop,#corMenu::backdrop{background:none}#verMenu .cab{display:none}
+#corMenu[open]{position:fixed;margin:0;width:auto;max-width:290px;padding:8px 14px 14px;gap:6px;border-radius:18px;background:var(--campo)}
 .dia{gap:22px}.dia>div:first-child{width:70px}.num{font-size:46px}.reg b{font-size:18px}
 #toast{bottom:28px}
-#lado .sub{height:38px;padding:0 14px 0 48px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
+#lado .subL .pinta{flex:none}#lado .subL{display:flex;align-items:center;padding-left:5px;flex:none}#lado .subL .cor{width:42px;height:38px;padding:0;justify-content:center;border-radius:12px}#lado .subL .cor:hover{background:var(--painel)}
+#lado .sub{flex:1;height:38px;padding:0 14px 0 1px;color:var(--sec);font-weight:500;font-size:15px}#lado .sub[aria-pressed=true]{color:var(--ambar);font-weight:600}
 #lixPC{height:44px;flex:none;margin-top:auto;padding:0 14px;border-radius:14px;color:var(--sec);font-weight:600;font-size:15px;display:flex;align-items:center;gap:12px}#lixPC[aria-current]{background:var(--campo);color:var(--ink)}
 #lixCel{display:none}
 .emNotas{grid-template-columns:208px 280px minmax(0,1fr)!important}
@@ -246,7 +259,7 @@ dialog::backdrop{background:#161817b8}
 #app{grid-template-columns:208px minmax(0,1fr) 316px}
 #agenda{display:none!important}
 .emNotas{grid-template-columns:208px 330px minmax(0,1fr)!important}
-#direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto}
+#direita{display:flex;flex-direction:column;gap:16px;grid-column:3;grid-row:1/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--sel) transparent}
 #calPC{background:var(--painel);border-radius:22px;padding:14px;flex:none}
 #transPC{flex:1 0 auto;padding:18px;border:2px dashed #6A706C;border-radius:22px;display:flex;flex-direction:column;gap:10px}
 #transPC .card{padding:10px 8px 10px 14px}#transPC .card b{font-size:15px}
@@ -344,6 +357,11 @@ dialog::backdrop{background:#161817b8}
   <div id="verOrdens" role="group" aria-label="Ordenar por"></div>
 </dialog>
 
+<dialog id="corMenu" class="folha" aria-label="Cor da tag">
+  <div class="cab"><h2 id="corTit"></h2><button class="ico" data-a="corFecha" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="cores" role="group" aria-label="Cores"></div>
+</dialog>
+
 <dialog id="chegou" class="folha" aria-label="Guardar na Gaveta">
   <div class="cab"><h2>Guardar na Gaveta</h2><button class="ico" data-a="cSair" aria-label="Não guardar"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cArqs"></div>
@@ -363,11 +381,11 @@ dialog::backdrop{background:#161817b8}
   <p class="sec" id="conta"></p>
 </dialog>
 
-<script src="editor/editor.js?v=0.8"></script>
+<script src="editor/editor.js?v=0.9"></script>
 <script>
 {
 /* ---------- Básico ---------- */
-const VERSAO = 'alpha 0.8'; // aparece nas opções e no nome do backup
+const VERSAO = 'alpha 0.9'; // aparece nas opções e no nome do backup
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -414,6 +432,7 @@ const mexer = (modo, f) => new Promise((ok, erro) => {
   t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => erro(t.error);
   r = f(t.objectStore('itens'), t.objectStore('arquivos'));
 });
+addEventListener('storage', e => { if (e.key === 'gaveta-cores') { leCores(); repinta(); } }); // cor mudada em outra aba
 const canal = 'BroadcastChannel' in self ? new BroadcastChannel('gaveta') : null;
 const falhou = e => { console.error(e); aviso('Não consegui salvar a última mudança. O espaço do navegador pode ter acabado. Baixe um backup agora.'); };
 async function gravar(itens, arqs = []) {
@@ -474,7 +493,7 @@ function criar(d, t, arqs, todo) {
   const [l1, ...resto] = t.trim().split('\n');
   let x = { text: l1.trim(), body: resto.join('\n').trim(), todo: ehLog(d) && todo };
   if (d === 'Contatos') x = { ...x, ...separaContato(t.trim()) };
-  const i = novo(d, x); i.files = arqs.map(({ id, name, type, size }) => ({ id, name, type, size }));
+  const i = novo(d, x); i.files = arqs.map(metaDe);
   const gravou = gravar([i], arqs); // antes de desenhar, para a miniatura já achar a foto
   itens.push(i); ir(d);
   return gravou.then(ok => { if (ok) toast('Guardado em ' + d); return ok; });
@@ -482,12 +501,12 @@ function criar(d, t, arqs, todo) {
 function concluir(i) { i.todo = false; i.date = hoje(); i.remind = ''; perguntando = i.id; dia = ''; limpaBusca(); if (at !== 'Inicio') at = i.d; irHash(); salvar(i); $('vista').scrollTop = 0; }
 function deVez(i) { // arquivo sem texto vira arquivo solto; com texto, vira nota
   i.exp = 0; i.date = hoje(); if (!i.files.length || i.text || i.body) { i.d = 'Notas'; salvar(i); return toast('Guardado em Notas'); }
-  const [f, ...r] = i.files; i.files = [f]; i.d = casaDe(f); const ns = r.map(x => novo(casaDe(x), { files: [x] })); itens.push(...ns); gravar(ns); salvar(i); avisaSoltos([i, ...ns]);
+  const [f, ...r] = i.files.map(x => ({ ...x, em: Date.now() })); i.files = [f]; i.d = casaDe(f); const ns = r.map(x => novo(casaDe(x), { files: [x] })); itens.push(...ns); gravar(ns); salvar(i); avisaSoltos([i, ...ns]);
 }
 const preparar = lista => {
   const grandes = [...lista].filter(f => f.size > MAX);
   if (grandes.length) toast('Arquivo acima de 25 MB não entra: ' + grandes[0].name);
-  return [...lista].filter(f => f.size <= MAX).map(f => ({ id: uid(), name: f.name || 'arquivo', type: f.type, size: f.size, blob: f }));
+  return [...lista].filter(f => f.size <= MAX).map(f => ({ id: uid(), name: f.name || 'arquivo', type: f.type, size: f.size, em: Date.now(), arq: f.lastModified || 0, blob: f }));
 };
 // Arquivos jogados: cada um vira um item, separado pelo tipo, sem abrir nada
 const casaDe = f => ehImg(f) ? 'Galeria' : 'Documentos';
@@ -501,11 +520,11 @@ async function guardaSoltos(a, d = '', body = '') {
 }
 async function receber(lista, onde, pos) {
   const a = preparar(lista); if (!a.length) return;
-  if (onde === 'editor' && aberto) { aberto.files.push(...a.map(({ id, name, type, size }) => ({ id, name, type, size }))); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
+  if (onde === 'editor' && aberto) { aberto.files.push(...a.map(metaDe)); await gravar([], a); await salvar(aberto); desenhaAnexos(); }
   else if (onde === 'nota' && nota) await poeNaNota(a, pos);
-  else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [{ id: f.id, name: f.name, type: f.type, size: f.size }] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
+  else if (onde === 'transfer') { const ns = a.map(f => novo('Transfer', { files: [metaDe(f)] })); itens.push(...ns); desenhar(); if (await gravar(ns, a)) toast('Está no Transfer por 7 dias'); }
   else if (onde === 'solto' || onde === 'documentos') await guardaSoltos(a, onde === 'solto' ? '' : 'Documentos');
-  else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(({ id, name, type, size }) => ({ id, name, type, size })) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
+  else { const i = novo(aqui(), { ...jeito(aqui()), files: a.map(metaDe) }); itens.push(i); const g = gravar([i], a); desenhar(); abrirItem(i, true); await g; }
 }
 
 /* ---------- Imagens: carrega do banco e guarda o endereço ---------- */
@@ -551,11 +570,18 @@ const mais = n => n > limite ? '<button class="btn" data-a="ver">Mostrar mais</b
 const vazio = t => `<p class="sec" style="font-size:16px;padding:8px 4px">${t}</p>`;
 function calendario() {
   const [a, m] = mes.split('-').map(Number), ini = new Date(a, m - 1, 1).getDay(), n = new Date(a, m, 0).getDate();
-  const tem = new Set(at === 'Documentos' ? docs().map(i => i.date) : at === 'Galeria' ? base().filter(i => i.files.some(ehImg)).map(i => i.date) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
+  const tem = new Set(at === 'Documentos' ? docs().map(i => diaDe({ f: i.files[0], i })) : at === 'Galeria' ? base().flatMap(i => i.files.filter(ehImg).map(f => diaDe({ f, i }))) : base().filter(i => !GAV.includes(at) || at === 'Transfer' || i.d === at).flatMap(datas));
   let h = `<div class="cab"><button class="ico" data-a="mesAntes" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="mesHoje" style="min-height:44px;font-size:17px;font-weight:700">${cap(MES[m - 1])}${a === new Date().getFullYear() ? '' : ' de ' + a}</button><button class="ico" data-a="mesDepois" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal">` + ['D','S','T','Q','Q','S','S'].map(l => `<span aria-hidden="true">${l}</span>`).join('') + '<div></div>'.repeat(ini);
   for (let k = 1; k <= n; k++) { const d = mes + '-' + pad(k); h += `<button data-a="dia" data-d="${d}" class="${tem.has(d) ? 'tem ' : ''}${d === hoje() ? 'hoje' : ''}" aria-pressed="${d === dia}" aria-label="${k} de ${MES[m - 1]}${tem.has(d) ? ', com itens' : ''}">${k}<i></i></button>`; }
   return h + '</div>';
 }
+// Dia e hora de um arquivo. Se você mudou o dia do item, vale o dia que você pôs
+const diaMs = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const entrou = ({ f, i }) => f.em || i.created, diaDe = x => x.i.date === diaMs(x.i.created) ? diaMs(entrou(x)) : x.i.date;
+const horaDe = x => { const ms = entrou(x), d = new Date(ms); return diaDe(x) === diaMs(ms) ? ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''; };
+const quando = x => porExtenso(diaDe(x)) + horaDe(x);
+const quandoCurto = x => { const s = diaDe(x), d = data(s); return (s === hoje() ? 'hoje' : d.getDate() + ' ' + MES[d.getMonth()].slice(0, 3) + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear())) + horaDe(x); };
+const novosArq = (a, b) => { const x = diaDe(a), y = diaDe(b); return x !== y ? (x < y ? 1 : -1) : entrou(b) - entrou(a) || (b.f.arq || 0) - (a.f.arq || 0); };
 const recentes = (a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.created - a.created;
 // Início: o que está por fazer em Casa e Carro, mais os lembretes de repetir algo já feito
 function pendente(i) {
@@ -580,9 +606,15 @@ function agenda() {
 // Notas: tags no alto e cartões embaixo
 const listaTags = (...ds) => { const c = new Map(); itens.filter(i => ds.includes(i.d)).forEach(i => i.tags.forEach(t => c.set(t, (c.get(t) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt')); };
 const listaNotas = () => itens.filter(i => i.d === 'Notas' && (!tag || i.tags.includes(tag)) && (!q || bate(i))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
+const CORES = ['cinza', 'vermelho', 'laranja', 'amarelo', 'verde', 'ciano', 'azul', 'roxo', 'rosa']; // os tons vêm do tema (--b-cor)
+const confereCores = o => Object.entries(o && typeof o === 'object' ? o : {}).filter(([t, c]) => CORES.includes(c) && c !== 'cinza');
+let corDe; const leCores = () => { let o; try { o = JSON.parse(leLocal('gaveta-cores')); } catch {} corDe = new Map(confereCores(o)); }; leCores();
+const guardaCores = () => guardaLocal('gaveta-cores', corDe.size ? JSON.stringify(Object.fromEntries(corDe)) : '');
+const bola = t => `<span class="pinta" style="--b:var(--b-${corDe.get(t) || 'cinza'})"></span>`, tagsDe = i => i.tags.map(t => `<span class="tg">${bola(t)}<span>${esc(t)}</span></span>`).join('');
+const botaoCor = t => `<button class="cor" data-a="cor" data-t="${esc(t)}" aria-label="Mudar a cor da tag ${esc(t)}">${bola(t)}</button>`;
 const botaoTag = (t, n, c) => `<button class="${c}" data-a="filtra" data-t="${esc(t)}" aria-pressed="${t === tag}">`;
 const PINO = '<svg class="pino" viewBox="0 0 24 24" role="img" aria-label="Fixada"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg>';
-const filtros = () => { const ts = listaTags(at); return ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `${botaoTag(t, n, 'tag')}${esc(t)} <i>${t === tag ? '×' : n}</i></button>`).join('')}</div>` : ''; };
+const filtros = () => { const ts = listaTags(at); return ts.length ? `<div class="tags" role="group" aria-label="Filtrar por tag">${ts.map(([t, n]) => `<span class="tag duo${t === tag ? ' on' : ''}">${botaoCor(t)}${botaoTag(t, n, '')}${esc(t)} <i>${t === tag ? '×' : n}</i></button></span>`).join('')}</div>` : ''; };
 // Documentos: só os arquivos soltos; o que está em nota, Casa ou Carro fica lá
 const docs = () => itens.filter(i => i.d === 'Documentos' && i.files.length);
 const ext = n => (n.match(/\.([a-z0-9]{1,5})$/i) || [, ''])[1];
@@ -609,53 +641,54 @@ const VISTAS = {
   Documentos: { blocos: ['Blocos', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z'], icones: ['Ícones', 'M7 4h10v10H7zM6 19h12'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] },
   Galeria: { grandes: ['Grandes', 'M4 4h16v7H4zM4 13h16v7H4z'], pequenas: ['Pequenas', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'], lista: ['Lista', 'M4 6h.01M9 6h11M4 12h.01M9 12h11M4 18h.01M9 18h11'] }
 };
-const ORDENS = { nome: ['Nome', 'A a Z', 'Z a A'], data: ['Data', 'mais novos', 'mais antigos'], tipo: ['Tipo', 'agrupa iguais', 'ao contrário'], tamanho: ['Tamanho', 'maiores', 'menores'] };
+const ORDENS = { nome: ['Nome', 'A a Z', 'Z a A'], data: ['Data', 'mais novos', 'mais antigos'], tipo: ['Tipo', 'agrupa iguais', 'ao contrário'], tamanho: ['Tamanho', 'maiores', 'menores'], tag: ['Tag', 'A a Z', 'Z a A'] };
+const ordensDe = d => Object.entries(ORDENS).filter(([k]) => k !== 'tag' || d === 'Documentos');
 const verDe = (() => {
   let v = {}; try { v = JSON.parse(leLocal('gaveta-ver')) || {}; } catch {}
-  const certo = Object.fromEntries(Object.entries(VISTAS).map(([d, m]) => { const x = v[d] || {}; return [d, { modo: Object.hasOwn(m, x.modo) ? x.modo : d === 'Galeria' ? 'pequenas' : 'blocos', ord: Object.hasOwn(ORDENS, x.ord) ? x.ord : 'data', inv: x.inv === true }]; }));
+  const certo = Object.fromEntries(Object.entries(VISTAS).map(([d, m]) => { const x = v[d] || {}; return [d, { modo: Object.hasOwn(m, x.modo) ? x.modo : d === 'Galeria' ? 'pequenas' : 'blocos', ord: ordensDe(d).some(([k]) => k === x.ord) ? x.ord : 'data', inv: x.inv === true }]; }));
   return d => certo[d]; })();
 const guardaVer = () => guardaLocal('gaveta-ver', JSON.stringify(Object.fromEntries(Object.keys(VISTAS).map(d => [d, verDe(d)]))));
 const letras = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' }), GRUPOS = Object.keys(TIPOS);
 function ordena(l, d) { // l: [{ f, i }]
-  const { ord, inv } = verDe(d), porNome = (a, b) => letras.compare(a.f.name, b.f.name), novos = (a, b) => recentes(a.i, b.i);
-  const c = { nome: porNome, data: novos, tamanho: (a, b) => b.f.size - a.f.size, tipo: (a, b) => GRUPOS.indexOf(grupoDe(a.f)) - GRUPOS.indexOf(grupoDe(b.f)) || letras.compare(ext(a.f.name), ext(b.f.name)) }[ord];
-  return l.sort((a, b) => (inv ? -c(a, b) : c(a, b)) || (ord === 'nome' ? novos(a, b) : porNome(a, b)));
+  const { ord, inv } = verDe(d), porNome = (a, b) => letras.compare(a.f.name, b.f.name), semTag = (a, b) => !a.i.tags.length - !b.i.tags.length;
+  const c = { nome: porNome, data: novosArq, tag: (a, b) => a.i.tags.length && b.i.tags.length ? letras.compare(a.i.tags[0], b.i.tags[0]) : 0, tamanho: (a, b) => b.f.size - a.f.size, tipo: (a, b) => GRUPOS.indexOf(grupoDe(a.f)) - GRUPOS.indexOf(grupoDe(b.f)) || letras.compare(ext(a.f.name), ext(b.f.name)) }[ord];
+  return l.sort((a, b) => (ord === 'tag' && semTag(a, b)) || (inv ? -c(a, b) : c(a, b)) || (ord === 'nome' || ord === 'tag' ? novosArq(a, b) || porNome(a, b) : porNome(a, b))); // sem tag fica sempre no fim
 }
-const cabLista = () => { const v = verDe(at); return `<div class="cabLin">${['nome', 'tipo', 'tamanho', 'data'].map(o => `<button class="col ${o === 'data' ? 'cD' : ''}" data-a="ordena" data-o="${o}" aria-pressed="${v.ord === o}" aria-label="Ordenar por ${ORDENS[o][0].toLowerCase()}">${ORDENS[o][0]}${v.ord === o ? (v.inv ? ' ↑' : ' ↓') : ''}</button>`).join('')}</div>`; };
-const linhaLista = ({ f, i }, a) => { const tg = i.tags.length && ehSolto(i) ? i.tags.map(t => '#' + t).join(', ') : ''; return `<div class="lin"><button class="abre" ${a} title="${esc(f.name)}">${quadro(f)}<span class="nm"><b>${esc(f.name)}</b><span class="sec sub2">${esc([sigla(f), tam(f.size), porExtenso(i.date), tg].filter(Boolean).join(', '))}</span></span>${tg ? `<span class="col" style="width:auto;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(tg)}</span>` : ''}<span class="col">${esc(sigla(f))}</span><span class="col">${tam(f.size)}</span><span class="col cD">${porExtenso(i.date)}</span></button>${botaoBaixa(f)}</div>`; };
+const cabLista = () => { const v = verDe(at); return `<div class="cabLin">${['nome', ...(at === 'Documentos' ? ['tag'] : []), 'tipo', 'tamanho', 'data'].map(o => `<button class="col c-${o}" data-a="ordena" data-o="${o}" aria-pressed="${v.ord === o}" aria-label="Ordenar por ${ORDENS[o][0].toLowerCase()}">${ORDENS[o][0]}${v.ord === o ? (v.inv ? ' ↑' : ' ↓') : ''}</button>`).join('')}</div>`; };
+const linhaLista = (x, a) => { const { f, i } = x, tg = ehSolto(i) ? tagsDe(i) : ''; return `<div class="lin"><button class="abre" ${a} title="${esc(f.name)}">${quadro(f)}<span class="nm"><b>${esc(f.name)}</b><span class="sec sub2"><span>${esc([sigla(f), tam(f.size), quandoCurto(x)].join(', '))}</span>${tg}</span></span>${at === 'Documentos' ? `<span class="col c-tag">${tg}</span>` : ''}<span class="col c-tipo">${esc(sigla(f))}</span><span class="col c-tamanho">${tam(f.size)}</span><span class="col c-data">${quandoCurto(x)}</span></button>${botaoBaixa(f)}</div>`; };
 function pintaVer() {
   const v = verDe(at);
   $('verModos').innerHTML = Object.entries(VISTAS[at]).map(([k, [n, d]]) => `<button data-a="modo" data-m="${k}" aria-pressed="${v.modo === k}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
-  $('verOrdens').innerHTML = Object.entries(ORDENS).map(([k, [n, a, b]]) => `<button data-a="ordena" data-o="${k}" aria-pressed="${v.ord === k}">${n}${v.ord === k ? `<em>${v.inv ? b : a} ⇅</em>` : ''}</button>`).join('');
+  $('verOrdens').innerHTML = ordensDe(at).map(([k, [n, a, b]]) => `<button data-a="ordena" data-o="${k}" aria-pressed="${v.ord === k}">${n}${v.ord === k ? `<em>${v.inv ? b : a} ⇅</em>` : ''}</button>`).join('');
 }
 function mudaVer(f) { // redesenha sem perder o foco de quem usa o teclado
   const b = document.activeElement?.closest('[data-a=modo],[data-a=ordena]'), onde = b?.closest('#verMenu,#vista')?.id, sel = b && `#${onde} [data-a=${b.dataset.a}]` + (b.dataset.o ? `[data-o=${b.dataset.o}]` : `[data-m=${b.dataset.m}]`);
   f(verDe(at)); guardaVer(); limite = 60; desenhar(); $('vista').scrollTop = 0; if ($('verMenu').open) pintaVer(); if (sel) document.querySelector(sel)?.focus();
 }
 function documentos() {
-  const l = ordena(docs().filter(i => (!tag || i.tags.includes(tag)) && (!dia || i.date === dia) && (!q || bate(i))).map(i => ({ f: i.files[0], i })), 'Documentos'), modo = verDe('Documentos').modo, p = l.slice(0, limite), abre = i => `data-a="abrir" data-id="${esc(i.id)}"`;
-  return filtros() + (l.length ? (modo === 'lista' ? cabLista() + p.map(x => linhaLista(x, abre(x.i))).join('')
+  const l = ordena(docs().filter(i => (!tag || i.tags.includes(tag)) && (!q || bate(i))).map(i => ({ f: i.files[0], i })).filter(x => !dia || diaDe(x) === dia), 'Documentos'), modo = verDe('Documentos').modo, p = l.slice(0, limite), abre = i => `data-a="abrir" data-id="${esc(i.id)}"`;
+  return filtros() + (l.length ? (modo === 'lista' ? `<div class="listaCx">${cabLista() + p.map(x => linhaLista(x, abre(x.i))).join('')}</div>`
     : modo === 'icones' ? `<div class="icones">${p.map(({ f, i }) => `<button ${abre(i)} title="${esc(f.name)}">${quadro(f)}<b>${esc(f.name)}</b></button>`).join('')}</div>`
-    : `<div class="cols">${p.map(({ f, i }) => `<div class="card doc"><button class="abre" ${abre(i)}>${quadro(f)}<span><b>${esc(f.name)}</b><span class="sec" style="display:block">${esc([tam(f.size), porExtenso(i.date), ...i.tags.map(t => '#' + t)].join(', '))}</span></span></button>${botaoBaixa(f)}</div>`).join('')}</div>`) + mais(l.length)
+    : `<div class="cols">${p.map(({ f, i }) => `<div class="card doc"><button class="abre" ${abre(i)}>${quadro(f)}<span><b>${esc(f.name)}</b><span class="sec" style="display:block"><span>${esc([tam(f.size), porExtenso(diaDe({ f, i }))].join(', '))}</span>${tagsDe(i)}</span></span></button>${botaoBaixa(f)}</div>`).join('')}</div>`) + mais(l.length)
     : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : dia ? 'Nenhum documento em ' + porExtenso(dia) + '.' : pc.matches ? 'Nenhum documento. Arraste um arquivo para cá.' : 'Nenhum documento. Toque no + para escolher um arquivo.'));
 }
 function notas() {
   const l = listaNotas();
-  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const corpo = limpo(i.body), an = i.files.filter(f => !ehImg(f)).length; return `<button class="card${i === nota ? ' sel' : ''}" data-a="abrir" data-id="${esc(i.id)}"${i === nota ? ' aria-current="true"' : ''}><span class="abre"><b>${esc(nome(i))}</b>${corpo && i.text ? `<span class="corpo">${esc(corpo.slice(0, 300))}</span>` : ''}${an || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${esc([...i.tags.map(t => '#' + t), an ? (an > 1 ? an + ' anexos' : 'Um anexo') : ''].filter(Boolean).join(', '))}</span>` : ''}</span>${i.pin ? PINO : ''}${mini(i)}</button>`; }).join('')}</div>` + mais(l.length) : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nenhuma nota aqui.'));
+  return filtros() + (l.length ? `<div class="cols">${l.slice(0, limite).map(i => { const corpo = limpo(i.body), an = i.files.filter(f => !ehImg(f)).length; return `<button class="card${i === nota ? ' sel' : ''}" data-a="abrir" data-id="${esc(i.id)}"${i === nota ? ' aria-current="true"' : ''}><span class="abre"><b>${esc(nome(i))}</b>${corpo && i.text ? `<span class="corpo">${esc(corpo.slice(0, 300))}</span>` : ''}${an || i.tags.length ? `<span class="sec" style="display:block;margin-top:4px">${tagsDe(i)}${an ? `<span class="tg">${an > 1 ? an + ' anexos' : 'Um anexo'}</span>` : ''}</span>` : ''}</span>${i.pin ? PINO : ''}${mini(i)}</button>`; }).join('')}</div>` + mais(l.length) : vazio(q ? 'Não achei nada com “' + esc(q) + '”.' : 'Nenhuma nota aqui.'));
 }
 function lixeira() {
   const l = [...lixo].sort((a, b) => b.lixo - a.lixo);
   return l.length ? `<div class="cab"><p class="sec" style="font-size:15px">Cada item some 30 dias depois de apagado.</p><button class="btn" data-a="esvazia">Esvaziar</button></div><div class="cols">${l.map(i => { const n = Math.max(1, Math.ceil((i.lixo + LIXO_MS - Date.now()) / 864e5)); return `<div class="card col"><div class="linha" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(nome(i))}</b><span class="sec">${i.d}, some em ${n} ${n > 1 ? 'dias' : 'dia'}</span></div>${mini(i)}</div><div class="linha"><button class="btn" data-a="devolve" data-id="${esc(i.id)}">Restaurar</button><button class="btn" data-a="deVezMesmo" data-id="${esc(i.id)}">Apagar de vez</button></div></div>`; }).join('')}</div>` : vazio('A lixeira está vazia.');
 }
 // Galeria: todas as fotos, menos as do Transfer, que são temporárias
-const fotos = () => ordena(base().flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || x.i.date === dia) && (!tag || at !== 'Galeria' || x.i.d === 'Galeria' && x.i.tags.includes(tag))), 'Galeria');
+const fotos = () => ordena(base().flatMap(i => i.files.filter(ehImg).map(f => ({ f, i }))).filter(x => (!q || bate(x.i)) && (!dia || diaDe(x) === dia) && (!tag || at !== 'Galeria' || x.i.d === 'Galeria' && x.i.tags.includes(tag))), 'Galeria');
 function galeria() {
   const l = fotos(), { modo, ord } = verDe('Galeria'), abre = f => `data-a="verFoto" data-f="${esc(f.id)}"`;
   if (!l.length) return filtros() + vazio(q ? 'Nenhuma foto com “' + esc(q) + '”.' : dia ? 'Nenhuma foto em ' + porExtenso(dia) + '.' : 'Nenhuma foto ainda. As que você jogar no app ou anexar em qualquer gaveta aparecem aqui.');
-  if (modo === 'lista') return filtros() + cabLista() + l.slice(0, limite).map(x => linhaLista(x, abre(x.f))).join('') + mais(l.length);
+  if (modo === 'lista') return filtros() + `<div class="listaCx">${cabLista() + l.slice(0, limite).map(x => linhaLista(x, abre(x.f))).join('')}</div>` + mais(l.length);
   const grade = l => `<div class="fotos ${modo}">${l.map(({ f, i }) => `<button ${abre(f)} aria-label="Foto de ${esc(nome(i))}"><img data-m="${esc(f.id)}" alt=""></button>`).join('')}</div>`;
   if (ord !== 'data') return filtros() + grade(l);
-  const m = new Map(); l.forEach(x => { const k = x.i.date.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  const m = new Map(); l.forEach(x => { const k = diaDe(x).slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
   return filtros() + [...m].map(([k, l]) => { const d = data(k + '-01'); return `<h2 class="tit p">${cap(MES[d.getMonth()])}${d.getFullYear() === new Date().getFullYear() ? '' : ' de ' + d.getFullYear()}</h2>${grade(l)}`; }).join('');
 }
 const doDia = l => grupos(l.filter(i => datas(i).includes(dia)).map(i => [dia, i])) || vazio('Nada em ' + porExtenso(dia) + '.');
@@ -699,7 +732,7 @@ function desenhar() {
   $('lupa').ariaLabel = buscando ? 'Fechar busca' : 'Buscar'; $('lupaP').setAttribute('d', buscando ? 'M6 6l12 12M18 6L6 18' : 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0M20 20l-4-4');
   $('tiles').hidden = !home || buscando;
   $('tiles').innerHTML = MENU.map(d => `<button data-a="ir" data-g="${d}">${svg(d)}<span>${d}</span></button>`).join('');
-  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${COM_TAG.includes(d) && at === d ? listaTags(d).map(([t, n]) => `${botaoTag(t, n, 'sub')}<span>#${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button>`).join('') : ''}`).join('');
+  $('nav').innerHTML = ['Inicio', ...MENU].map(d => `<button data-a="ir" data-g="${d}"${d === at ? ' aria-current="page"' : ''}>${svg(d)}<span>${rotulo(d)}</span><em>${conta(d)}</em></button>${COM_TAG.includes(d) && at === d ? listaTags(d).map(([t, n]) => `<div class="subL">${botaoCor(t)}${botaoTag(t, n, 'sub')}<span>${esc(t)}</span><em>${t === tag ? '×' : ''}</em></button></div>`).join('') : ''}`).join('');
   $('lixPC').lastChild.textContent = 'Lixeira' + (lixo.length ? ' (' + lixo.length + ')' : ''); $('lixPC').toggleAttribute('aria-current', at === 'Lixeira'); $('lixCel').textContent = $('lixPC').lastChild.textContent;
   $('nota').hidden = !(nota || (pc.matches && at === 'Notas')); $('nota').classList.toggle('vazia', !nota);
   const v = $('vista'); v.className = !['Galeria', 'Notas', 'Documentos', 'Lixeira'].includes(at) && (q || dia || at === 'Calendario') ? 'painel' : ''; v.innerHTML = q && !COM_TAG.includes(at) ? achados() : at === 'Calendario' ? agenda() : home ? (dia ? doDia(base()) : inicio()) : gaveta(); carregaImgs(v); v.querySelectorAll('img[data-m]').forEach(im => minis.has(im.dataset.m) || !olho ? fazMini(im) : olho.observe(im));
@@ -721,7 +754,7 @@ addEventListener('hashchange', () => {
   if (voltando) return chegou();
   const h = location.hash.slice(1) || 'inicio'; if (h === 'aberto') return;
   if (vendo) { fechaFoto(false); if (aberto || (nota && !pc.matches)) return irHash(); }
-  if ($('verMenu').open) $('verMenu').close();
+  for (const d of ['verMenu', 'corMenu']) if ($(d).open) $(d).close();
   if (doc) fechaDoc(false);
   if (aberto) fechar(false);
   if (nota && !pc.matches) fechaNota(false);
@@ -750,8 +783,8 @@ function campoTags(l, c, sug, donos) {
   const guarda = () => { const v = donos().filter(i => itens.includes(i)); if (v.length) { v.forEach(i => i.updated = Date.now()); gravar(v); desenhar(); } desenha(); };
   function desenha() {
     const usa = usadas(), p = norm(c.value.replace(/^#/, '').trim());
-    l.innerHTML = usa.map(t => `<button class="tag" data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button>`).join('');
-    sug.innerHTML = document.activeElement === c ? todas().filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
+    l.innerHTML = usa.map(t => `<span class="tag duo">${botaoCor(t)}<button data-a="tiraTag" data-t="${esc(t)}" aria-label="Tirar a tag ${esc(t)}">${esc(t)} <i>×</i></button></span>`).join('');
+    sug.innerHTML = document.activeElement === c ? todas().filter(t => !usa.includes(t) && norm(t).includes(p)).slice(0, 8).map(t => `<button class="tag sug" data-a="poeTag" data-t="${esc(t)}">${bola(t)}${esc(t)}</button>`).join('') : '';
   }
   function poe(t) {
     c.value = ''; let mudou = false;
@@ -767,16 +800,17 @@ function campoTags(l, c, sug, donos) {
   c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); poe(c.value); } else if (e.key === 'Backspace' && !c.value && usadas().length) tira(usadas().at(-1)); });
   c.addEventListener('focus', desenha);
   c.addEventListener('blur', () => { if (donos().length) c.value.trim() ? poe(c.value) : desenha(); });
-  sug.addEventListener('mousedown', e => e.preventDefault()); // escolher uma sugestão não tira o cursor do campo
+  for (const x of [l, sug]) x.addEventListener('mousedown', e => e.preventDefault()); // clicar numa tag não tira o cursor do campo, senão a lista se refaz no meio do clique
   return { desenha, poe, tira, foco: () => c.focus(), fecha: () => { if (c.value.trim()) poe(c.value); } };
 }
+const repinta = () => { desenhar(); tagsNota.desenha(); tagsDoc.desenha(); };
 const tagsNota = campoTags('eTagsL', 'eTag', 'eSug', () => nota ? [nota] : []), tagsDoc = campoTags('dTagsL', 'dTag', 'dSug', () => doc || []);
 
 /* ---------- Arquivo solto aberto: nome, tags e baixar ---------- */
 function abreDoc(l, naTag = false) {
   doc = l; const i = l[0], f = i.files[0], um = l.length === 1, im = $('dImg');
   $('dTit').textContent = um ? 'Guardado em ' + i.d : l.length + ' arquivos'; $('dNomeL').hidden = $('dBotoes').hidden = !um; $('dObsL').hidden = !um || !i.body;
-  $('dInfo').textContent = um ? [ext(f.name).toUpperCase(), tam(f.size), porExtenso(i.date)].filter(Boolean).join(', ') : 'A tag vale para todos eles.';
+  $('dInfo').textContent = um ? [ext(f.name).toUpperCase(), tam(f.size), quando({ f, i })].filter(Boolean).join(', ') : 'A tag vale para todos eles.';
   $('dNome').value = ext(f.name) ? f.name.slice(0, -ext(f.name).length - 1) : f.name; $('dObs').value = i.body; $('dBaixar').dataset.id = f.id; $('dTag').value = '';
   im.hidden = !um || !ehImg(f); im.removeAttribute('src'); if (!im.hidden) endereco(f.id).then(u => { if (u && doc === l) im.src = u; });
   tagsDoc.desenha(); if (!$('doc').open) $('doc').showModal(); naTag ? tagsDoc.foco() : $('doc').focus(); irHash();
@@ -823,7 +857,7 @@ function situacao(fiz) {
 }
 $('editor').addEventListener('cancel', e => { e.preventDefault(); fechar(); });
 $('editor').addEventListener('close', () => fechar());
-for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
+for (const d of ['editor', 'opcoes', 'escolher', 'doc', 'verMenu', 'corMenu']) $(d).addEventListener('mousedown', e => { if (e.target === $(d)) { const r = $(d).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d === 'editor' ? fechar() : $(d).close(); } });
 
 /* ---------- Nota aberta ---------- */
 // Firefox ainda não faz a caixa crescer sozinha pelo CSS
@@ -834,7 +868,7 @@ const FERRAMENTAS = [['negrito', 'Negrito', 'B'], ['italico', 'Itálico', '<i st
 $('nBarra').innerHTML = FERRAMENTAS.map(([a, n, d]) => `<button data-a="nFaz" data-f="${a}" aria-label="${n}" title="${n}">${d[0] === 'M' ? `<svg width="20" height="20" viewBox="0 0 24 24"><path d="${d}"/></svg>` : d}</button>`).join('');
 $('nBarra').addEventListener('mousedown', e => e.preventDefault()); // não tira o cursor do texto
 function pintaBarra() { if (ed) $('nBarra').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', ed.ativo(b.dataset.f)); b.disabled = !ed.pode(b.dataset.f); }); }
-const metaDe = ({ id, name, type, size }) => ({ id, name, type, size });
+const metaDe = ({ id, name, type, size, em, arq }) => ({ id, name, type, size, em, arq }); // em: quando entrou na Gaveta; arq: data do próprio arquivo, para desempatar
 const vaziaNota = i => !i.text.trim() && !i.body.trim() && !i.files.length;
 
 function abrirNota(i, nova = false) {
@@ -864,7 +898,7 @@ function lerNota() {
 // Foto copiada de outra nota ganha uma cópia própria, para apagar uma não estragar a outra
 async function adota(id) {
   if (adotando.has(id)) return; adotando.add(id); const n = nota, a = await arquivo(id).catch(() => null);
-  if (a && nota === n) { const c = { ...a, id: uid() }; nFiles.set(c.id, metaDe(c)); await gravar([], [c]); if (nota === n) ed.trocaFoto(id, c.id); } adotando.delete(id);
+  if (a && nota === n) { const c = { ...a, id: uid(), em: Date.now() }; nFiles.set(c.id, metaDe(c)); await gravar([], [c]); if (nota === n) ed.trocaFoto(id, c.id); } adotando.delete(id);
 }
 async function poeNaNota(a, pos) {
   const n = nota, im = a.filter(ehImg); a.forEach(f => nFiles.set(f.id, metaDe(f))); const g = gravar([], a);
@@ -894,7 +928,7 @@ function verFoto(id) {
 async function mostraFoto() {
   const { l, n } = vendo, { f, id } = l[n], i = itens.find(x => x.id === id);
   $('fConta').textContent = (n + 1) + ' de ' + l.length; $('fAntes').style.visibility = n ? '' : 'hidden'; $('fDepois').style.visibility = n < l.length - 1 ? '' : 'hidden';
-  $('fBaixar').dataset.id = f.id; $('fDe').dataset.id = id; $('fDe').innerHTML = i ? `<b>${esc(nome(i))}</b><span class="sec">${i.d}, ${porExtenso(i.date)}</span>` : '';
+  $('fBaixar').dataset.id = f.id; $('fDe').dataset.id = id; $('fDe').innerHTML = i ? `<b>${esc(nome(i))}</b><span class="sec">${i.d}, ${quando({ f, i })}</span>` : '';
   const im = $('fImg'); im.alt = i ? nome(i) : ''; im.src = minis.get(f.id) || urls.get(f.id) || '';
   if (!urls.has(f.id)) { const a = await arquivo(f.id).catch(() => null); if (a) urls.set(f.id, URL.createObjectURL(a.blob)); }
   if (vendo && vendo.l[vendo.n].f.id === f.id && urls.has(f.id)) im.src = urls.get(f.id);
@@ -915,7 +949,7 @@ async function baixar(nomeArq, blob) {
 }
 const b64 = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = erro; r.readAsDataURL(blob); });
 async function backup() {
-  if (nota) lerNota(); const todos = itens.concat(lixo); toast('Preparando o backup…'); const partes = ['{"app":"gaveta","v":1,"em":"' + new Date().toISOString() + '","itens":' + JSON.stringify(todos) + ',"arquivos":['];
+  if (nota) lerNota(); const todos = itens.concat(lixo); toast('Preparando o backup…'); const partes = ['{"app":"gaveta","v":1,"em":"' + new Date().toISOString() + '","cores":' + JSON.stringify(Object.fromEntries(corDe)) + ',"itens":' + JSON.stringify(todos) + ',"arquivos":['];
   let n = 0; for (const f of todos.flatMap(i => i.files)) { const a = await arquivo(f.id); if (a) partes.push((n++ ? ',' : '') + JSON.stringify({ id: a.id, name: a.name, type: a.type, size: a.size, data: await b64(a.blob) })); }
   partes.push(']}'); if (await baixar('gaveta-' + VERSAO.replace(' ', '-') + '-backup-' + hoje() + '.json', new Blob(partes, { type: 'application/json' }))) toast('Backup baixado');
 }
@@ -924,7 +958,7 @@ const confereTags = v => [...new Set((Array.isArray(v) ? v : []).map(t => txt(t)
 function confere(x) {
   if (x?.d === 'Trabalho') x = { ...x, d: 'Notas', tags: ['trabalho', ...(Array.isArray(x.tags) ? x.tags : [])] }; // até a 0.4, Trabalho era uma gaveta
   if (!x || typeof x.id !== 'string' || ![...GAV, ...SOLTOS].includes(x.d)) return null;
-  return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
+  return { id: x.id, d: x.d, tags: confereTags(x.tags), doc: x.doc?.type === 'doc' && Array.isArray(x.doc.content) ? x.doc : null, pin: x.pin === true, lixo: Number(x.lixo) || 0, text: txt(x.text), body: txt(x.body), phone: txt(x.phone), date: DATA.test(x.date) ? x.date : hoje(), todo: x.todo === true, remind: DATA.test(x.remind) ? x.remind : '', files: (Array.isArray(x.files) ? x.files : []).filter(f => f && typeof f.id === 'string').map(f => ({ id: f.id, name: txt(f.name), type: txt(f.type), size: Number(f.size) || 0, em: Number(f.em) || 0, arq: Number(f.arq) || 0 })), created: Number(x.created) || Date.now(), updated: Number(x.updated) || 0, exp: Number(x.exp) || 0 };
 }
 async function restaurar(f) {
   try {
@@ -935,6 +969,7 @@ async function restaurar(f) {
     const entram = j.itens.map(confere).filter(x => x && entra(x)), ids = new Set(entram.flatMap(i => i.files.map(a => a.id))), arqs = [];
     for (const a of j.arquivos || []) if (ids.has(a.id)) arqs.push({ id: a.id, name: txt(a.name), type: txt(a.type), size: Number(a.size) || 0, blob: new Blob([Uint8Array.from(atob(a.data), c => c.charCodeAt(0))], { type: txt(a.type) }) });
     if (!await gravar(entram, arqs)) return;
+    for (const [t, c] of confereCores(j.cores)) if (!corDe.has(t)) corDe.set(t, c); guardaCores(); // a cor escolhida neste aparelho continua valendo
     const novos = new Set(entram.map(i => i.id)); itens = itens.filter(i => !novos.has(i.id)).concat(entram.filter(i => !i.lixo)); lixo = lixo.filter(i => !novos.has(i.id)).concat(entram.filter(i => i.lixo)); limparVencidos(); $('opcoes').close(); desenhar(); autoNota(); toast(entram.length ? entram.length + (entram.length > 1 ? ' itens restaurados' : ' item restaurado') : 'Já estava tudo aqui');
   } catch { toast('Este arquivo não é um backup da Gaveta'); }
 }
@@ -948,7 +983,7 @@ async function chegada() {
   try {
     const c = await caches.open('gaveta-compartilhado'), r = await c.match('dados'); if (!r) throw 0;
     const j = await r.json(), fs = [];
-    for (const [n, a] of j.arquivos.entries()) { const b = await (await c.match('arquivo-' + n)).blob(); fs.push(new File([b], a.name || 'arquivo', { type: a.type })); }
+    for (const [n, a] of j.arquivos.entries()) { const b = await (await c.match('arquivo-' + n)).blob(); fs.push(new File([b], a.name || 'arquivo', { type: a.type, lastModified: a.quando || Date.now() })); }
     vindos = preparar(fs);
     const partes = []; for (const t of [j.titulo, j.texto, j.link].map(x => x.trim())) if (t && !partes.some(x => x.includes(t))) partes.push(t);
     if (partes.length > 1 && partes[1].includes(partes[0])) partes.shift();
@@ -986,6 +1021,10 @@ const acoes = {
   ver: () => { limite += 100; const y = $('vista').scrollTop; desenhar(); $('vista').scrollTop = y; },
   filtra: (i, b) => { tag = tag === b.dataset.t ? '' : b.dataset.t; limite = 60; desenhar(); $('vista').scrollTop = 0; },
   poeTag: (i, b) => { const c = doc ? tagsDoc : tagsNota; c.poe(b.dataset.t); c.foco(); }, tiraTag: (i, b) => (doc ? tagsDoc : tagsNota).tira(b.dataset.t),
+  cor: (i, b) => { const t = b.dataset.t, c = b.getBoundingClientRect(), e = $('corMenu'); e.dataset.t = t; e.dataset.onde = b.closest('#nav,#vista,#eTagsL,#dTagsL')?.id || ''; $('corTit').textContent = 'Cor de ' + t;
+    $('cores').innerHTML = CORES.map(x => `<button data-a="poeCor" data-c="${x}" aria-label="${cap(x)}" aria-pressed="${(corDe.get(t) || 'cinza') === x}"><span class="pinta" style="--b:var(--b-${x})"></span></button>`).join('');
+    e.showModal(); e.focus(); const r = e.getBoundingClientRect(); e.style.left = pc.matches ? Math.min(c.left, innerWidth - r.width - 8) + 'px' : ''; e.style.top = pc.matches ? (c.bottom + 4 + r.height > innerHeight ? Math.max(8, c.top - r.height - 4) : c.bottom + 4) + 'px' : ''; },
+  poeCor: (i, b) => { const { t, onde } = $('corMenu').dataset; leCores(); b.dataset.c === 'cinza' ? corDe.delete(t) : corDe.set(t, b.dataset.c); guardaCores(); $('corMenu').close(); repinta(); [...document.querySelectorAll(`#${onde || 'vista'} [data-a=cor]`)].find(x => x.dataset.t === t)?.focus(); }, corFecha: () => $('corMenu').close(),
   verPor: () => { pintaVer(); const e = $('verMenu'), c = $('verPor').getBoundingClientRect(); e.style.left = pc.matches ? Math.max(8, c.right - 300) + 'px' : ''; e.style.top = pc.matches ? c.bottom + 6 + 'px' : ''; e.showModal(); e.focus(); }, verFecha: () => $('verMenu').close(),
   modo: (i, b) => mudaVer(v => v.modo = b.dataset.m), ordena: (i, b) => mudaVer(v => { const o = b.dataset.o; v.inv = v.ord === o && !v.inv; v.ord = o; }),
   dFecha: () => fechaDoc(), dApaga: () => { const i = doc[0]; fechaDoc(); apagar(i); },
@@ -1012,7 +1051,7 @@ const acoes = {
   tiraAnexo: async (i, b) => { if (nota && !aberto) lerNota(); const it = aberto || nota, k = it.files.findIndex(f => f.id === b.dataset.id), f = it.files[k], a = await arquivo(f.id); it.files.splice(k, 1); if (nota === it) nFiles.delete(f.id); await salvar(it); await remover([], [f.id]); desenhaAnexos(); toast('Anexo tirado', 'Desfazer', async () => { it.files.splice(k, 0, f); if (nota === it) nFiles.set(f.id, f); await gravar([it], a ? [a] : []); if (aberto === it || nota === it) desenhaAnexos(); desenhar(); }); },
   opcoes: () => { const l = $('limpar'); l.textContent = 'Apagar tudo deste aparelho'; delete l.dataset.ok; $('conta').textContent = (lixo.length ? lixo.length + ' na lixeira. ' : '') + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' neste navegador. Versão ' + VERSAO + '.'; $('opcoes').showModal(); }, fechaOp: () => $('opcoes').close(),
   backup, restaurar: () => $('restaura').click(),
-  limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } soltaNota(); const l = itens.concat(lixo); itens = []; lixo = []; guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
+  limpar: async (i, b) => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar ' + itens.length + (itens.length === 1 ? ' item' : ' itens') + ' sem volta'; return; } soltaNota(); const l = itens.concat(lixo); itens = []; lixo = []; corDe.clear(); guardaCores(); guardaLocal('gaveta-urgente', ''); await remover(l.map(x => x.id), l.flatMap(x => x.files.map(f => f.id))); $('opcoes').close(); desenhar(); toast('Tudo apagado deste aparelho'); }
 };
 function mudaMes(n) { const [a, m] = mes.split('-').map(Number); mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7); dia = ''; desenhar(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = itens.find(x => x.id === b.dataset.id); if (['abrir','feito','em','deNovo','adiar','dispensar','deVez','copiaFone'].includes(b.dataset.a) && !i) return; acoes[b.dataset.a]?.(i, b); });
@@ -1036,7 +1075,7 @@ const nomePrint = f => { const d = new Date(); return /^image\.\w+$/i.test(f.nam
 const destino = () => at === 'Transfer' ? 'transfer' : ehLog(at) ? 'item' : at === 'Documentos' ? 'documentos' : 'solto'; // para onde vai o que é jogado nesta tela
 document.addEventListener('paste', e => {
   if (e.defaultPrevented) return;
-  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu'].some(d => $(d).open)) return;
+  if (['opcoes', 'chegou', 'escolher', 'foto', 'doc', 'verMenu', 'corMenu'].some(d => $(d).open)) return;
   const f = [...(e.clipboardData?.files || [])].map(nomePrint), t = e.clipboardData?.getData('text/plain') || '';
   if (!aberto && e.target.closest?.('#nota')) { if (f.length && !t && nota) { e.preventDefault(); receber(f, 'nota'); } return; }
   if (f.length && !t) { e.preventDefault(); receber(f, aberto ? 'editor' : destino()); }
@@ -1048,7 +1087,7 @@ const temArq = e => [...(e.dataTransfer?.types || [])].includes('Files');
 document.addEventListener('dragover', e => { if (!temArq(e)) return; e.preventDefault(); if (alvo(e) === 'nota') { $('solte').hidden = true; return; } $('solte').hidden = false; $('solte').textContent = { editor: 'Solte para anexar', transfer: 'Solte para pôr no Transfer', item: 'Solte para guardar em ' + aqui(), documentos: 'Solte para guardar em Documentos', solto: 'Solte para guardar' + paraOnde(e) }[alvo(e)]; });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('solte').hidden = true; });
 document.addEventListener('drop', e => { if (!temArq(e)) return; $('solte').hidden = true; if (e.defaultPrevented) return; e.preventDefault(); const pasta = [...e.dataTransfer.items].filter(x => x.kind === 'file').map(x => !!x.webkitGetAsEntry?.()?.isDirectory), l = [...e.dataTransfer.files].filter((f, n) => !pasta[n]); if (pasta.includes(true)) toast('Pasta não entra. Solte os arquivos que estão dentro dela.'); if (l.length) receber(l, alvo(e)); });
-for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
+for (const m of [pc, larga]) m.addEventListener('change', () => { for (const d of ['escolher', 'verMenu', 'corMenu']) if ($(d).open) $(d).close(); if (nota && pc.matches) at = 'Notas'; irHash(); desenhar(); autoNota(); });
 addEventListener('pagehide', () => { if (espera) lerEditor(); lerNota(); lerDoc(); });
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (espera) lerEditor(); lerNota(); } else virada(); });

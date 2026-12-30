@@ -1,6 +1,6 @@
 // Roda por trás da página. Faz duas coisas: abre a Gaveta sem internet
 // e recebe o que vem do botão Compartilhar do Android.
-const VERSAO = 'alpha 0.8'; // mudar junto com a do index.html
+const VERSAO = 'alpha 0.9'; // mudar junto com a do index.html
 const CACHE = 'gaveta-' + VERSAO;
 const RECEBIDO = 'gaveta-compartilhado';
 const ARQUIVOS = ['./', 'editor/editor.js?v=' + VERSAO.split(' ')[1], 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
@@ -39,7 +39,7 @@ async function receber(pedido) {
     const f = await pedido.formData(), arqs = f.getAll('arquivos').filter(a => a instanceof File && a.size);
     await caches.delete(RECEBIDO);
     const c = await caches.open(RECEBIDO), lista = [];
-    for (const [n, a] of arqs.entries()) { await c.put('arquivo-' + n, new Response(a)); lista.push({ name: a.name, type: a.type }); }
+    for (const [n, a] of arqs.entries()) { await c.put('arquivo-' + n, new Response(a)); lista.push({ name: a.name, type: a.type, quando: a.lastModified }); }
     await c.put('dados', new Response(JSON.stringify({ titulo: f.get('titulo') || '', texto: f.get('texto') || '', link: f.get('link') || '', arquivos: lista })));
     return Response.redirect('./?compartilhado', 303);
   } catch { return Response.redirect('./?compartilhado=erro', 303); }

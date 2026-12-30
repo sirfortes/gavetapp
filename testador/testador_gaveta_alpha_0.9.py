@@ -1,11 +1,11 @@
-"""Testador da Gaveta, versao alpha 0.8.
+"""Testador da Gaveta, versao alpha 0.9.
 
 Abre a Gaveta num navegador de verdade (Chromium) e faz os testes da planilha,
 clicando e digitando. Cada teste comeca com o app vazio, uma vez em tamanho de
 PC e outra em tamanho de celular.
 
 Instalar:  pip install playwright  &&  playwright install chromium
-Rodar:     python testador_gaveta_alpha_0.8.py caminho/do/index.html
+Rodar:     python testador_gaveta_alpha_0.9.py caminho/do/index.html
 """
 import functools, http.server, json, re, sys, tempfile, threading, traceback
 from datetime import datetime, timedelta
@@ -256,12 +256,12 @@ def _(a):
 def _(a):
     a.guardar("Comum"); a.p.evaluate("""() => new Promise((ok, erro) => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite');
       t.objectStore('itens').put({id: 'velho', d: 'Trabalho', text: 'Oficio antigo', body: '', phone: '', date: '2026-12-01', todo: false, remind: '', files: [], created: 1, updated: 1, exp: 0}); t.oncomplete = () => { r.result.close(); ok(); }; t.onerror = erro; }; })""")
-    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("#trabalho"); a.filtro("trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
+    a.recarregar(); a.ir("Notas"); a.tem("Oficio antigo"); a.tem("trabalho"); a.filtro("trabalho").click(); a.nao_tem("Comum"); expect(a.itens()).to_have_count(1)
     assert a.p.evaluate("""() => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { r.result.transaction('itens').objectStore('itens').get('velho').onsuccess = e => { r.result.close(); ok(e.target.result.d + ' ' + e.target.result.tags); }; }; })""") == "Notas trabalho"
 
 @teste(29, "Trabalho virou tag: backup da 0.4")
 def _(a):
-    r = Path(tempfile.mkdtemp()) / "x.json"; r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(id="t1", d="Trabalho", text="Reuniao", date="2026-12-01", created=1, updated=1)], arquivos=[]))); a.restaurar(r); a.ir("Notas"); a.tem("Reuniao"); a.tem("#trabalho")
+    r = Path(tempfile.mkdtemp()) / "x.json"; r.write_text(json.dumps(dict(app="gaveta", v=1, itens=[dict(id="t1", d="Trabalho", text="Reuniao", date="2026-12-01", created=1, updated=1)], arquivos=[]))); a.restaurar(r); a.ir("Notas"); a.tem("Reuniao"); a.tem("trabalho")
     for g in ("Trabalho",): expect(a.p.locator(f"[data-g={g}]")).to_have_count(0)
     expect(a.p.get_by_text("Modo trabalho")).to_have_count(0)
 
@@ -389,8 +389,8 @@ def _(a): a.novo_item("Casa"); a.apagar(); expect(a.p.locator("#editor")).to_be_
 # ---------------------------------------------------------------- novidades da 0.5
 @teste("T1", "Tags: criar, filtrar e mostrar tudo de novo")
 def _(a):
-    a.guardar("Sem tag"); a.novo_item(); a.titulo().fill("Pao"); a.por_tag("Receitas", "#cozinha"); a.pronto(); a.tem("#receitas"); a.tem("#cozinha")
-    f = a.filtro("receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.ir("Notas"); a.tem("#receitas")
+    a.guardar("Sem tag"); a.novo_item(); a.titulo().fill("Pao"); a.por_tag("Receitas", "#cozinha"); a.pronto(); a.tem("receitas"); a.tem("cozinha")
+    f = a.filtro("receitas"); f.click(); a.nao_tem("Sem tag"); a.tem("Pao"); f.click(); a.tem("Sem tag"); a.recarregar(); a.ir("Notas"); a.tem("receitas")
 
 @teste("T2", "Tags: nota nova dentro do filtro ja nasce com a tag")
 def _(a):
@@ -398,16 +398,16 @@ def _(a):
 
 @teste("T3", "Tags: sugestao, repetida e sem acento")
 def _(a):
-    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("música"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL button")).to_have_count(1)
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Um"); a.por_tag("música"); a.pronto(); a.novo_item(); a.titulo().fill("Dois"); a.p.focus("#eTag"); a.p.locator("#eSug button", has_text="música").click(); a.por_tag("MUSICA", "musica"); expect(a.p.locator("#eTagsL [data-a=tiraTag]")).to_have_count(1)
     a.pronto(); expect(a.p.locator("[data-a=filtra]:visible")).to_have_count(1)
 
 @teste("T4", "Tags: digitada sem Enter tambem vale, e tirar a ultima some com ela")
 def _(a):
-    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.titulo().click(); a.fechar(); a.tem("#viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL button"); a.fechar(); expect(a.p.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("#viagem")
+    a.guardar("Nota"); a.abrir("Nota"); a.p.fill("#eTag", "viagem"); a.titulo().click(); a.fechar(); a.tem("viagem"); a.recarregar(); a.ir("Notas"); a.abrir("Nota"); a.p.click("#eTagsL [data-a=tiraTag]"); a.fechar(); expect(a.p.locator("[data-a=filtra]")).to_have_count(0); a.recarregar(); a.ir("Notas"); a.nao_tem("viagem")
 
 @teste("T5", "Tags: busca e backup")
 def _(a):
-    a.ir("Notas"); a.novo_item(); a.titulo().fill("Praia"); a.por_tag("viagem"); a.pronto(); a.guardar("Outra"); a.ir("Inicio"); a.buscar("#viagem"); a.tem("Praia"); a.nao_tem("Outra"); a.p.click("#lupa"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("#viagem")
+    a.ir("Notas"); a.novo_item(); a.titulo().fill("Praia"); a.por_tag("viagem"); a.pronto(); a.guardar("Outra"); a.ir("Inicio"); a.buscar("#viagem"); a.tem("Praia"); a.nao_tem("Outra"); a.p.click("#lupa"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.restaurar(b); a.ir("Notas"); a.tem("viagem")
 
 FOTO2, FOTO3 = ("b.png", "image/png", FOTO), ("c.png", "image/png", FOTO)
 @teste("G1", "Galeria junta fotos de todas as gavetas, menos Transfer")
@@ -582,7 +582,7 @@ def _(a):
 
 @teste("D3", "Varios de uma vez: cada um no seu lugar, tag em todos e desfazer")
 def _(a):
-    jogar(a, PDF_ARQ, DOCX_ARQ, FOTO_ARQ); aviso(a, "2 em Documentos, 1 na Galeria"); a.p.locator("#toast button", has_text="Pôr tag").click(); expect(a.p.locator("#dTit")).to_have_text("3 arquivos"); expect(a.p.locator("#dTag")).to_be_focused(); a.p.fill("#dTag", "Casa Nova"); a.p.press("#dTag", "Enter"); a.p.click("[data-a=dFecha]"); a.ir("Documentos"); expect(a.vista.locator(".doc", has_text="#casa nova")).to_have_count(2)
+    jogar(a, PDF_ARQ, DOCX_ARQ, FOTO_ARQ); aviso(a, "2 em Documentos, 1 na Galeria"); a.p.locator("#toast button", has_text="Pôr tag").click(); expect(a.p.locator("#dTit")).to_have_text("3 arquivos"); expect(a.p.locator("#dTag")).to_be_focused(); a.p.fill("#dTag", "Casa Nova"); a.p.press("#dTag", "Enter"); a.p.click("[data-a=dFecha]"); a.ir("Documentos"); expect(a.vista.locator(".doc", has_text="casa nova")).to_have_count(2)
     jogar(a, ("outro.pdf", "application/pdf", b"x")); a.tem("outro.pdf"); a.p.locator("#toast button", has_text="Desfazer").click(); a.nao_tem("outro.pdf"); a.filtro("casa nova").click(); expect(a.itens()).to_have_count(2); a.recarregar(); a.nao_tem("outro.pdf"); a.lixeira(); a.nao_tem("outro.pdf")
 
 @teste("D4", "Baixar direto da lista e renomear")
@@ -592,7 +592,7 @@ def _(a):
 
 @teste("D5", "Tags de Documentos separadas das de Notas, e arquivo novo no filtro ja nasce com a tag")
 def _(a):
-    a.novo_item(); a.titulo().fill("N"); a.por_tag("danota"); a.pronto(); a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(0); a.p.fill("#dTag", "contas"); a.p.click("[data-a=dFecha]"); a.tem("#contas"); a.filtro("contas").click(); jogar(a, DOCX_ARQ); a.tem("ata.docx"); expect(a.itens()).to_have_count(2); a.ir("Notas"); expect(a.filtro("contas")).to_have_count(0); expect(a.filtro("danota")).to_have_count(1)
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("danota"); a.pronto(); a.ir("Documentos"); jogar(a, PDF_ARQ); a.itens().first.click(); a.p.focus("#dTag"); expect(a.p.locator("#dSug .tag")).to_have_count(0); a.p.fill("#dTag", "contas"); a.p.click("[data-a=dFecha]"); a.tem("contas"); a.filtro("contas").click(); jogar(a, DOCX_ARQ); a.tem("ata.docx"); expect(a.itens()).to_have_count(2); a.ir("Notas"); expect(a.filtro("contas")).to_have_count(0); expect(a.filtro("danota")).to_have_count(1)
 
 @teste("D14", "Fechar a janela no primeiro clique, mesmo com sugestoes de tag abertas")
 def _(a):
@@ -711,6 +711,50 @@ def _(a):
 
 @teste("V7", "Voltar do celular com o menu de visualizacao aberto", ("celular",))
 def _(a): a.ir("Documentos"); a.p.click("#verPor"); a.p.go_back(); expect(a.p.locator("#verMenu")).to_be_hidden(); expect(a.p.locator("#titulo")).to_have_text("Início")
+
+def mexe_itens(a, js):
+    a.p.evaluate("js => new Promise(ok => { const r = indexedDB.open('gaveta'); r.onsuccess = () => { const t = r.result.transaction('itens', 'readwrite'), o = t.objectStore('itens'), f = eval(js); o.getAll().onsuccess = e => e.target.result.forEach(i => { f(i); o.put(i); }); t.oncomplete = () => { r.result.close(); ok(); }; }; })", js); a.recarregar()
+def cor(a, tag, c, onde="visible"): a.p.locator(f"[data-a=cor][data-t='{tag}']:visible").first.click(); a.p.click(f"#corMenu [data-c={c}]"); expect(a.p.locator("#corMenu")).to_be_hidden()
+def cor_de(a, seletor): return a.p.locator(seletor).first.evaluate("e => getComputedStyle(e).backgroundColor")
+AZUL, VERDE, CINZA = "rgb(106, 163, 234)", "rgb(104, 192, 124)", "rgb(141, 146, 141)"
+
+@teste("H1", "Galeria por data segue a hora de cada foto, e a hora aparece")
+def _(a):
+    a.guardar("Nota velha", arqs=[("velha.png", "image/png", FOTO)]); a.p.wait_for_timeout(30); a.ir("Galeria"); a.p.set_input_files("#fotosIn", [dict(name="meio.png", mimeType="image/png", buffer=FOTO)]); expect(a.vista.locator("[data-a=verFoto]")).to_have_count(2); a.p.wait_for_timeout(30)
+    a.ir("Notas"); a.abrir("Nota velha"); a.arquivos(("nova.png", "image/png", FOTO)); a.p.wait_for_timeout(600); a.fechar(); a.ir("Galeria"); ver(a, "lista"); assert nomes(a) == ["nova.png", "meio.png", "velha.png"], nomes(a); a.recarregar(); a.ir("Galeria"); assert nomes(a) == ["nova.png", "meio.png", "velha.png"], nomes(a)
+    ver(a, ordem=["data"]); assert nomes(a) == ["velha.png", "meio.png", "nova.png"], nomes(a); assert re.search(r"hoje, \d\d:\d\d", a.vista.inner_text()); a.vista.locator("[data-a=verFoto]").first.click(); expect(a.p.locator("#fDe")).to_contain_text(re.compile(r"hoje, \d\d:\d\d"))
+
+@teste("H2", "Fotos jogadas juntas: desempata pela data do arquivo")
+def _(a):
+    a.p.evaluate("b => { const d = new DataTransfer(); for (const [n, h] of [['a.png', 1], ['b.png', 3], ['c.png', 2]]) d.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], n, { type: 'image/png', lastModified: 1.7e12 + h * 36e5 })); document.body.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); }", __import__("base64").b64encode(FOTO).decode())
+    aviso(a, "3 guardados na Galeria"); a.ir("Galeria"); ver(a, "lista"); mexe_itens(a, "i => i.files.forEach(f => f.em = i.created)"); a.ir("Galeria"); assert nomes(a) == ["b.png", "c.png", "a.png"], nomes(a)
+
+@teste("H3", "Item antigo sem hora no arquivo, e item com o dia mudado")
+def _(a):
+    jogar(a, PDF_ARQ, DOCX_ARQ); mexe_itens(a, "i => { delete i.files[0].em; delete i.files[0].arq; if (i.files[0].name === 'ata.docx') i.date = '2025-03-05'; }"); a.ir("Documentos"); ver(a, "lista"); assert nomes(a) == ["conta de luz.pdf", "ata.docx"]; t = a.vista.inner_text(); assert re.search(r"hoje, \d\d:\d\d", t) and "5 mar 2025" in t and "2025, " not in t.replace("2025, reuni", ""), t
+
+@teste("T1", "Ordenar documentos por tag, sem tag no fim nos dois sentidos")
+def _(a):
+    jogar(a, *VARIOS[:4]); a.ir("Documentos")
+    for n, t in (("z.zip", "casa"), ("A.xlsx", "obra"), ("b 2.docx", "casa")): a.vista.get_by_text(n, exact=True).click(); a.p.fill("#dTag", t); a.p.click("[data-a=dFecha]")
+    ver(a, "lista", ["tag"]); n = nomes(a); assert set(n[:2]) == {"z.zip", "b 2.docx"} and n[2:] == ["A.xlsx", "b 10.pdf"], n; ver(a, ordem=["tag"]); n = nomes(a); assert n[0] == "A.xlsx" and n[3] == "b 10.pdf", n
+    a.ir("Galeria"); a.p.click("#verPor"); expect(a.p.locator("#verMenu [data-o=tag]")).to_have_count(0); expect(a.p.locator("#verMenu [data-o]")).to_have_count(4)
+
+@teste("T2", "Bolinha: comeca cinza, muda de cor, nao filtra e continua depois de recarregar")
+def _(a):
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("igreja"); a.pronto(); a.ir("Notas"); assert "#igreja" not in a.p.locator("#app").inner_text(); assert cor_de(a, "#vista .card .pinta") == CINZA; cor(a, "igreja", "azul"); assert cor_de(a, "#vista .card .pinta") == AZUL and cor_de(a, "[data-a=cor]:visible .pinta") == AZUL; assert a.p.locator("#vista .card .pinta").first.bounding_box()["width"] == 11; assert a.p.locator("[data-a=cor]:visible .pinta").first.bounding_box()["width"] == 11; expect(a.p.locator("[data-a=filtra][aria-pressed=true]")).to_have_count(0)
+    a.recarregar(); jogar(a, PDF_ARQ); a.ir("Documentos"); a.itens().first.click(); a.p.fill("#dTag", "igreja"); a.p.press("#dTag", "Enter"); assert cor_de(a, "#dTagsL .pinta") == AZUL; a.p.locator("#dTagsL [data-a=cor]").click(); a.p.click("#corMenu [data-c=verde]"); expect(a.p.locator("#doc")).to_be_visible(); assert cor_de(a, "#dTagsL .pinta") == VERDE; a.p.click("[data-a=dFecha]"); assert cor_de(a, "#vista .card .pinta") == VERDE; cor(a, "igreja", "cinza"); assert cor_de(a, "#vista .card .pinta") == CINZA
+
+@teste("T3", "Cor pela nota aberta, sem tirar a tag")
+def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("estudo"); a.p.locator("#eTagsL [data-a=cor]").click(); a.p.click("#corMenu [data-c=verde]"); assert cor_de(a, "#eTagsL .pinta") == VERDE; expect(a.p.locator("#eTagsL [data-a=tiraTag]")).to_have_count(1); expect(a.titulo()).to_have_value("N")
+
+@teste("T4", "Cores no backup; cor estragada ou tag com nome estranho nao trava")
+def _(a):
+    a.novo_item(); a.titulo().fill("N"); a.por_tag("constructor", "__proto__", 'a"b'); a.pronto(); a.ir("Notas"); cor(a, "constructor", "azul"); cor(a, "__proto__", "verde"); b = a.backup(); a.opcoes(); a.p.click("#limpar"); a.p.click("#limpar"); a.p.wait_for_timeout(300); assert not a.p.evaluate("localStorage.getItem('gaveta-cores')"); a.restaurar(b); a.ir("Notas"); r = a.p.evaluate("[...document.querySelectorAll('#vista .card .tg')].map(t => [t.textContent, getComputedStyle(t.querySelector('.pinta')).backgroundColor])"); assert dict(r) == {"constructor": AZUL, "__proto__": VERDE, 'a"b': CINZA}, r
+    for ruim in ("xx", '["azul"]', '{"n":"url(x)"}', "7"): a.p.evaluate("v => localStorage.setItem('gaveta-cores', v)", ruim); a.recarregar(); a.ir("Notas"); a.tem("constructor")
+
+@teste("T5", "Voltar do celular fecha a paleta", ("celular",))
+def _(a): a.novo_item(); a.titulo().fill("N"); a.por_tag("x"); a.pronto(); a.ir("Notas"); a.vista.locator("[data-a=cor]").first.click(); a.p.go_back(); expect(a.p.locator("#corMenu")).to_be_hidden()
 
 @teste("A9", "Compartilhar PDF: So guardar, um toque", ("celular",))
 def _(a):
